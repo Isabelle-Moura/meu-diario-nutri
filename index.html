@@ -77,6 +77,72 @@
     .btn-chic-pink:active {
       transform: translateY(0);
     }
+
+    /* Botão e popover de ajuda (?) */
+    .help-tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .help-tip-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+      color: #7e22ce;
+      border: 1px solid #d8b4fe;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .help-tip-btn:hover,
+    .help-tip-btn:focus {
+      transform: scale(1.1);
+      background: linear-gradient(135deg, #e9d5ff, #fbcfe8);
+      outline: none;
+    }
+    .help-tip-bubble {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 225px;
+      max-width: 78vw;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: #271722;
+      color: #fdf4ff;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.45;
+      text-transform: none;
+      letter-spacing: normal;
+      box-shadow: 0 12px 26px -6px rgba(39, 23, 34, 0.35);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      z-index: 50;
+      pointer-events: none;
+    }
+    .help-tip-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #271722 transparent transparent transparent;
+    }
+    .help-tip:hover .help-tip-bubble,
+    .help-tip.open .help-tip-bubble {
+      display: block;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-950">
@@ -274,11 +340,23 @@
           <form id="entry-form" class="space-y-3.5" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="entry-date" class="block text-xs font-bold text-slate-700 mb-1">Data</label>
+                <label for="entry-date" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Data</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Data">?</button>
+                    <span class="help-tip-bubble">Dia em que o alimento ou a água será registrado. Você pode lançar dias passados ou futuros.</span>
+                  </span>
+                </label>
                 <input type="date" id="entry-date" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="entry-meal" class="block text-xs font-bold text-slate-700 mb-1">Refeição</label>
+                <label for="entry-meal" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Refeição</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Refeição">?</button>
+                    <span class="help-tip-bubble">Agrupa seus lançamentos na lista do dia (ex.: Café da Manhã, Almoço ou Hidratação).</span>
+                  </span>
+                </label>
                 <select id="entry-meal" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
                   <option value="Café da Manhã">☕ Café da Manhã</option>
                   <option value="Almoço">🍽️ Almoço</option>
@@ -292,37 +370,79 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="entry-desc" class="block text-xs font-bold text-slate-700 mb-1">Alimento / Descrição *</label>
+                <label for="entry-desc" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Alimento / Descrição *</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Alimento">?</button>
+                    <span class="help-tip-bubble">Nome do alimento ou bebida. Às sextas, o app avisa se detectar carne vermelha ou frango.</span>
+                  </span>
+                </label>
                 <input type="text" id="entry-desc" required placeholder="Ex.: Filé de tilápia, Copo de água" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="entry-qty" class="block text-xs font-bold text-slate-700 mb-1">Quantidade</label>
+                <label for="entry-qty" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Quantidade</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Quantidade">?</button>
+                    <span class="help-tip-bubble">Porção aproximada para sua referência visual (ex.: 150g, 2 colheres, 1 unidade).</span>
+                  </span>
+                </label>
                 <input type="text" id="entry-qty" placeholder="Ex.: 1 unidade, 150g" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="entry-kcal" class="block text-xs font-bold text-slate-700 mb-1">Calorias (kcal)</label>
+                <label for="entry-kcal" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Calorias (kcal)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Calorias">?</button>
+                    <span class="help-tip-bubble">Total de energia da porção informada. Para água pura, deixe em 0.</span>
+                  </span>
+                </label>
                 <input type="number" step="0.1" min="0" id="entry-kcal" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="entry-water" class="block text-xs font-bold text-emerald-800 mb-1">Água (ml)</label>
+                <label for="entry-water" class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 mb-1">
+                  <span>Água (ml)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Água">?</button>
+                    <span class="help-tip-bubble">Volume de água ingerido em mililitros (ex.: 1 copo = 250 ml, 1 garrafinha = 500 ml).</span>
+                  </span>
+                </label>
                 <input type="number" step="10" min="0" id="entry-water" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
               </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label for="entry-protein" class="block text-xs font-bold text-slate-700 mb-1">Proteínas (g)</label>
+                <label for="entry-protein" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Proteínas (g)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Proteínas">?</button>
+                    <span class="help-tip-bubble">Macronutriente essencial para construir e recuperar músculos rumo aos 70 kg (4 kcal/g).</span>
+                  </span>
+                </label>
                 <input type="number" step="0.1" min="0" id="entry-protein" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="entry-carbs" class="block text-xs font-bold text-slate-700 mb-1">Carboidratos (g)</label>
+                <label for="entry-carbs" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Carboidratos (g)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Carboidratos">?</button>
+                    <span class="help-tip-bubble">Principal fonte de energia para seus treinos e rotina diária (4 kcal/g).</span>
+                  </span>
+                </label>
                 <input type="number" step="0.1" min="0" id="entry-carbs" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="entry-fat" class="block text-xs font-bold text-slate-700 mb-1">Gorduras (g)</label>
+                <label for="entry-fat" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Gorduras (g)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Gorduras">?</button>
+                    <span class="help-tip-bubble">Lipídios importantes para hormônios e absorção de vitaminas (9 kcal/g).</span>
+                  </span>
+                </label>
                 <input type="number" step="0.1" min="0" id="entry-fat" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
             </div>
@@ -411,26 +531,56 @@
           <form id="profile-form" class="space-y-4" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="prof-weight" class="block text-xs font-bold text-slate-700 mb-1">Peso Atual (kg)</label>
+                <label for="prof-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Peso Atual (kg)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Peso Atual">?</button>
+                    <span class="help-tip-bubble">Seu peso corporal hoje. Ele serve de base para calcular proteínas (1,8g/kg), gorduras (0,9g/kg) e água.</span>
+                  </span>
+                </label>
                 <input type="number" step="0.1" min="30" max="250" id="prof-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="prof-goal-weight" class="block text-xs font-bold text-slate-700 mb-1">Meta de Peso (kg)</label>
+                <label for="prof-goal-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Meta de Peso (kg)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Meta de Peso">?</button>
+                    <span class="help-tip-bubble">Peso objetivo que você deseja alcançar (ex.: 70,0 kg). Mostra quanto falta no topo do app.</span>
+                  </span>
+                </label>
                 <input type="number" step="0.1" min="30" max="250" id="prof-goal-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label for="prof-height" class="block text-xs font-bold text-slate-700 mb-1">Altura (cm)</label>
+                <label for="prof-height" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Altura (cm)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Altura">?</button>
+                    <span class="help-tip-bubble">Sua altura em centímetros (ex.: 170). Usada no cálculo do IMC e da Taxa Metabólica Basal (TMB).</span>
+                  </span>
+                </label>
                 <input type="number" step="1" min="120" max="230" id="prof-height" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="prof-age" class="block text-xs font-bold text-slate-700 mb-1">Idade (anos)</label>
+                <label for="prof-age" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Idade (anos)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Idade">?</button>
+                    <span class="help-tip-bubble">Idade atual usada na fórmula de Mifflin-St Jeor para estimar seu gasto calórico basal.</span>
+                  </span>
+                </label>
                 <input type="number" step="1" min="12" max="100" id="prof-age" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="prof-sex" class="block text-xs font-bold text-slate-700 mb-1">Sexo</label>
+                <label for="prof-sex" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Sexo</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Sexo">?</button>
+                    <span class="help-tip-bubble">Ajusta a constante fisiológica da equação de Mifflin-St Jeor (-161 para Feminino, +5 para Masculino).</span>
+                  </span>
+                </label>
                 <select id="prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
                   <option value="Feminino">Feminino</option>
                   <option value="Masculino">Masculino</option>
@@ -440,15 +590,33 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label for="prof-train-min" class="block text-xs font-bold text-slate-700 mb-1">Treino diário (min)</label>
+                <label for="prof-train-min" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Treino diário (min)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Treino diário">?</button>
+                    <span class="help-tip-bubble">Duração média de cada sessão de treino. Soma +10 ml de água por minuto na sua meta diária.</span>
+                  </span>
+                </label>
                 <input type="number" step="5" min="0" max="240" id="prof-train-min" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="prof-train-days" class="block text-xs font-bold text-slate-700 mb-1">Dias treino / sem</label>
+                <label for="prof-train-days" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Dias treino / sem</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Dias de treino">?</button>
+                    <span class="help-tip-bubble">Quantos dias por semana você treina. Define o fator de atividade física do seu gasto calórico total.</span>
+                  </span>
+                </label>
                 <input type="number" step="1" min="0" max="7" id="prof-train-days" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="prof-surplus" class="block text-xs font-bold text-slate-700 mb-1">Superávit (kcal/dia)</label>
+                <label for="prof-surplus" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Superávit (kcal/dia)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Superávit">?</button>
+                    <span class="help-tip-bubble">Calorias extras somadas ao seu gasto diário para ganhar peso de forma limpa (+300 kcal é ideal; 0 mantém o peso).</span>
+                  </span>
+                </label>
                 <input type="number" step="50" min="-500" max="1000" id="prof-surplus" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
             </div>
@@ -495,11 +663,23 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label for="friday-fast-start" class="block text-xs font-bold text-slate-700 mb-1">Início do jejum (4h)</label>
+                <label for="friday-fast-start" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Início do jejum (4h)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Início do jejum">?</button>
+                    <span class="help-tip-bubble">Horário em que começa a janela de 4 horas sem calorias às sextas-feiras (padrão: 08:00).</span>
+                  </span>
+                </label>
                 <input type="time" id="friday-fast-start" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Término automático (+4 horas)</label>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Término automático (+4 horas)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Término automático">?</button>
+                    <span class="help-tip-bubble">Calculado somando exatamente 4 horas ao horário de início escolhido.</span>
+                  </span>
+                </label>
                 <div id="friday-fast-end-profile" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/90 text-sm font-extrabold text-emerald-900">
                   12:00
                 </div>
@@ -2100,6 +2280,23 @@
           e.target.value = '';
         });
       }
+
+      // Suporte a clique/toque nos botões de ajuda (?) para dispositivos móveis
+      document.addEventListener('click', (e) => {
+        const helpBtn = e.target.closest('.help-tip-btn');
+        if (helpBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const wrapper = helpBtn.closest('.help-tip');
+          const wasOpen = wrapper && wrapper.classList.contains('open');
+          document.querySelectorAll('.help-tip.open').forEach((el) => el.classList.remove('open'));
+          if (wrapper && !wasOpen) {
+            wrapper.classList.add('open');
+          }
+          return;
+        }
+        document.querySelectorAll('.help-tip.open').forEach((el) => el.classList.remove('open'));
+      });
     }
 
     // Inicialização da aplicação ao carregar a página
