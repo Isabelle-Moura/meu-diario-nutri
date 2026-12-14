@@ -261,6 +261,19 @@
         </div>
       </div>
 
+      <!-- Checklist de hábito matinal: 400 ml de água em jejum ao acordar -->
+      <div class="glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border border-teal-200/90 bg-gradient-to-r from-teal-50/75 via-white to-purple-50/60">
+        <label for="chk-fasting-water" class="flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" id="chk-fasting-water" class="h-4 w-4 rounded border-teal-400 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+          <span class="text-xs sm:text-sm font-bold text-slate-800">
+            💧 400 ml de água em temperatura ambiente em jejum ao acordar
+          </span>
+        </label>
+        <span id="fasting-water-status" class="self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+          Pendente hoje
+        </span>
+      </div>
+
       <!-- Grade de progresso: Calorias, Proteínas, Carboidratos, Gorduras e Água -->
       <div id="progress-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <!-- Cards renderizados dinamicamente via JS -->
@@ -717,244 +730,72 @@
 
   <script>
     /**
-     * =========================================================================
-     * META 70 — CALORIAS, MACROS & ÁGUA
-     * Aplicação web autônoma com persistência em localStorage e cálculo automático.
-     * =========================================================================
-     */
-
-    const STORAGE_KEYS = {
-      PROFILE: 'meta70_profile_v1',
-      ENTRIES_BY_DATE: 'meta70_entries_by_date_v1',
-      SELECTED_DATE: 'meta70_selected_date_v1',
-      FAST_TIMER: 'meta70_friday_fast_timer_v1',
-      SQLITE_DB_B64: 'meta70_sqlite_binary_v1'
-    };
-
-    const IDB_CONFIG = {
-      DB_NAME: 'Meta70SQLiteStorage',
-      STORE_NAME: 'databases',
-      KEY: 'main_sqlite_bytes'
-    };
-
-    let sqliteSQL = null;
-    let sqliteDB = null;
-
-    const FOUR_HOURS_SECONDS = 4 * 60 * 60;
-
-    const DEFAULT_PROFILE = {
-      weight: 66.4,
-      goalWeight: 70.0,
-      height: 170,
-      age: 22,
-      sex: 'Feminino',
-      trainMinutes: 30,
-      trainDays: 5,
-      surplus: 300,
-      fridayNoRedMeat: true,
-      fridayFasting4h: true,
-      fridayFastStart: '08:00'
-    };
-
-    // Palavras-chave para identificar carnes vermelhas, suínas e frango/aves em sextas-feiras
-    const RESTRICTED_FRIDAY_MEAT_KEYWORDS = [
-      'carne vermelha',
-      'carne bovina',
-      'bovina',
-      'boi',
-      'picanha',
-      'alcatra',
-      'patinho',
-      'contrafilé',
-      'contra file',
-      'acém',
-      'maminha',
-      'fraldinha',
-      'carne moída',
-      'carne moida',
-      'costela',
-      'cupim',
-      'carne de porco',
-      'porco',
-      'suína',
-      'suina',
-      'lombo',
-      'pernil',
-      'linguiça',
-      'linguica',
-      'bacon',
-      'calabresa',
-      'presunto',
-      'salsicha',
-      'cordeiro',
-      'cabrito',
-      'frango',
-      'peito de frango',
-      'coxa de frango',
-      'sobrecoxa',
-      'filé de frango',
-      'file de frango',
-      'galinha',
-      'peru',
-      'peito de peru',
-      'chester',
-      'ave',
-      'aves'
-    ];
-
-    /**
-     * Retorna a data de hoje no formato ISO local (YYYY-MM-DD).
-     */
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    /**
-     * Converte YYYY-MM-DD para DD/MM/YYYY.
-     */
-    function formatDateBR(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
-      const [y, m, d] = isoDate.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    /**
-     * Formata números com separador decimal brasileiro.
-     */
-    function formatNum(val, decimals = 0) {
-      const num = Number(val) || 0;
-      return num.toLocaleString('pt-BR', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      });
-    }
-
-    /**
-     * Verifica se uma data YYYY-MM-DD cai em uma sexta-feira.
-     */
-    function isFridayDate(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.getDay() === 5;
-    }
-
-    /**
-     * Retorna a data YYYY-MM-DD da sexta-feira atual ou próxima a partir de baseISO.
-     */
-    function getNextFridayISO(baseISO) {
-      const [y, m, d] = (baseISO || getTodayISO()).split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const day = dt.getDay();
-      const diff = day <= 5 ? 5 - day : 6;
-      dt.setDate(dt.getDate() + diff);
-      const yy = dt.getFullYear();
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      const dd = String(dt.getDate()).padStart(2, '0');
-      return `${yy}-${mm}-${dd}`;
-    }
-
-    /**
-     * Soma 4 horas a um horário HH:MM.
-     */
-    function addFourHoursToTime(hhmm) {
-      const [hStr, mStr] = (hhmm || '08:00').split(':');
-      const parsedH = parseInt(hStr, 10);
-      const baseH = Number.isFinite(parsedH) ? parsedH : 8;
-      const h = (baseH + 4) % 24;
-      const m = parseInt(mStr, 10) || 0;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    /**
-     * Formata segundos em HH:MM:SS.
-     */
-    function formatSecondsHMS(totalSec) {
-      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      const ss = String(s % 60).padStart(2, '0');
-      return `${hh}:${mm}:${ss}`;
-    }
-
-    /**
-     * Verifica se a descrição do alimento contém carne vermelha, suína ou frango/aves.
-     */
-    function isRestrictedFridayMeat(desc) {
-      const normalized = String(desc || '').toLowerCase().trim();
-      return RESTRICTED_FRIDAY_MEAT_KEYWORDS.some((kw) => normalized.includes(kw));
-    }
-
-    /**
-     * Exibe um banner de feedback discreto no topo da tela.
-     */
-    let toastTimeout = null;
-    function showToast(message, type = 'success') {
-      const banner = document.getElementById('toast-banner');
-      const msgEl = document.getElementById('toast-message');
-      if (!banner || !msgEl) return;
-
-      msgEl.textContent = message;
-      banner.classList.remove(
-        'hidden',
-        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
-        'bg-rose-50', 'border-rose-200', 'text-rose-900',
-        'bg-pink-50', 'border-pink-200', 'text-pink-900'
-      );
-
-      if (type === 'error') {
-        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-      } else if (type === 'info') {
-        banner.classList.add('bg-pink-50', 'border-pink-200', 'text-pink-900');
-      } else {
-        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-      }
-
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 4500);
-    }
-
-    /**
-     * Gera os itens iniciais de exemplo para o primeiro acesso.
+     * Gera os itens iniciais do dia com base nos lançamentos de hoje.
      */
     function buildSampleEntries() {
       return [
-        { id: 'sample_1', meal: 'Café da Manhã', desc: 'Pão de forma tradicional', qty: '1 fatia (~25g)', kcal: 62, protein: 2.0, carbs: 12.5, fat: 0.8, water: 0 },
-        { id: 'sample_2', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0 },
-        { id: 'sample_3', meal: 'Café da Manhã', desc: 'Ovo inteiro (cozido/mexido)', qty: '1 unidade (~50g)', kcal: 72, protein: 6.3, carbs: 0.4, fat: 4.8, water: 0 },
-        { id: 'sample_4', meal: 'Almoço', desc: 'Arroz branco cozido', qty: '150g', kcal: 210, protein: 3.8, carbs: 42.0, fat: 0.3, water: 0 },
-        { id: 'sample_5', meal: 'Almoço', desc: 'Feijão carioca cozido', qty: '1 concha', kcal: 100, protein: 4.8, carbs: 13.6, fat: 0.5, water: 0 },
-        { id: 'sample_6', meal: 'Almoço', desc: 'Purê de batata', qty: '2 colheres', kcal: 100, protein: 1.8, carbs: 15.0, fat: 3.5, water: 0 },
-        { id: 'sample_7', meal: 'Almoço', desc: 'Filé de tilápia grelhado', qty: '3 filés', kcal: 180, protein: 36.0, carbs: 0.0, fat: 3.8, water: 0 },
-        { id: 'sample_8', meal: 'Almoço', desc: 'Farofa pronta', qty: '1 colher de serviço', kcal: 60, protein: 0.8, carbs: 18.0, fat: 3.5, water: 0 },
-        { id: 'sample_9', meal: 'Almoço', desc: 'Salada de repolho', qty: 'pouca', kcal: 0, protein: 0.3, carbs: 1.0, fat: 0.0, water: 0 },
-        { id: 'sample_10', meal: 'Lanche', desc: 'Pepsi tradicional', qty: '4 copos de festa (800ml)', kcal: 336, protein: 0.0, carbs: 84.0, fat: 0.0, water: 0 },
-        { id: 'sample_11', meal: 'Lanche', desc: 'Biscoito recheado Bauducco', qty: '1 unidade', kcal: 60, protein: 0.7, carbs: 8.5, fat: 2.5, water: 0 },
-        { id: 'sample_12', meal: 'Jantar', desc: 'Macarrão instantâneo (Miojo)', qty: '1 pacote (~85g)', kcal: 375, protein: 8.0, carbs: 51.0, fat: 15.0, water: 0 },
-        { id: 'sample_13', meal: 'Jantar', desc: 'Feijão carioca cozido', qty: '2 conchas', kcal: 200, protein: 9.6, carbs: 27.2, fat: 1.0, water: 0 },
-        { id: 'sample_14', meal: 'Ceia', desc: 'Maçã pequena (Turma da Mônica)', qty: '1 unidade (~80g)', kcal: 45, protein: 0.2, carbs: 12.2, fat: 0.1, water: 0 },
-        { id: 'sample_15', meal: 'Hidratação', desc: 'Água', qty: '2 garrafinhas (1000 ml)', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 1000 }
+        { id: 'fasting_water_400', meal: 'Hidratação', desc: 'Água em temperatura ambiente (em jejum ao acordar)', qty: '400 ml', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 400 },
+        { id: 'sample_1', meal: 'Café da Manhã', desc: 'Pão brioche', qty: '2 unidades (~100g)', kcal: 310, protein: 8.4, carbs: 49.0, fat: 8.8, water: 0 },
+        { id: 'sample_2', meal: 'Café da Manhã', desc: 'Salaminho fatiado', qty: '2 rodelas (~10g)', kcal: 42, protein: 2.3, carbs: 0.1, fat: 3.6, water: 0 },
+        { id: 'sample_3', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (1/2 em cada pão, ~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0 },
+        { id: 'sample_4', meal: 'Café da Manhã', desc: 'Ovo inteiro', qty: '2 unidades (1 em cada pão)', kcal: 144, protein: 12.6, carbs: 0.8, fat: 9.6, water: 0 },
+        { id: 'sample_5', meal: 'Lanche', desc: 'Maçã pequena (Turma da Mônica)', qty: '1 unidade (~80g)', kcal: 45, protein: 0.2, carbs: 12.2, fat: 0.1, water: 0 },
+        { id: 'sample_6', meal: 'Hidratação', desc: 'Água', qty: '2 garrafas (500 ml cada = 1.000 ml)', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 1000 }
       ];
     }
 
     /**
-     * Carrega o perfil do localStorage ou retorna o perfil padrão.
+     * Sincroniza o estado visual do checkbox de 400 ml de água em jejum para o dia selecionado.
      */
-    function loadProfile() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.PROFILE);
-        if (!saved) return { ...DEFAULT_PROFILE };
-        const parsed = JSON.parse(saved);
-        return { ...DEFAULT_PROFILE, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
-      } catch (err) {
-        console.error('Erro ao carregar perfil:', err);
-        return { ...DEFAULT_PROFILE };
+    function updateFastingWaterUI(dayEntries) {
+      const chk = document.getElementById('chk-fasting-water');
+      const badge = document.getElementById('fasting-water-status');
+      if (!chk || !badge) return;
+
+      const hasFastingWater = (dayEntries || []).some((item) => item.id === 'fasting_water_400');
+      chk.checked = hasFastingWater;
+
+      if (hasFastingWater) {
+        badge.textContent = '✨ Feito (+400 ml)';
+        badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/80';
+      } else {
+        badge.textContent = 'Pendente no dia';
+        badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+      }
+    }
+
+    /**
+     * Marca ou desmarca os 400 ml de água em jejum ao acordar na data selecionada.
+     */
+    function toggleFastingWater(checked) {
+      const list = state.entriesByDate[state.selectedDate] || [];
+      const withoutItem = list.filter((item) => item.id !== 'fasting_water_400');
+
+      if (checked) {
+        state.entriesByDate[state.selectedDate] = [
+          {
+            id: 'fasting_water_400',
+            meal: 'Hidratação',
+            desc: 'Água em temperatura ambiente (em jejum ao acordar)',
+            qty: '400 ml',
+            kcal: 0,
+            protein: 0,
+            carbs: 0,
+            fat: 0,
+            water: 400
+          },
+          ...withoutItem
+        ];
+        saveEntriesByDate(state.entriesByDate);
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast('💧 Água em jejum (+400 ml) marcada como feita!');
+      } else {
+        state.entriesByDate[state.selectedDate] = withoutItem;
+        saveEntriesByDate(state.entriesByDate);
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast('Água em jejum desmarcada.', 'info');
       }
     }
 
@@ -1728,6 +1569,7 @@
 
       renderDayEntriesList(dayEntries);
       renderFridayBanner();
+      updateFastingWaterUI(dayEntries);
     }
 
     /**
@@ -2102,6 +1944,14 @@
       if (btnWater250) btnWater250.addEventListener('click', () => addQuickWater(250));
       const btnWater500 = document.getElementById('btn-quick-water-500');
       if (btnWater500) btnWater500.addEventListener('click', () => addQuickWater(500));
+
+      // Checkbox de 400 ml de água em jejum ao acordar
+      const chkFastingWater = document.getElementById('chk-fasting-water');
+      if (chkFastingWater) {
+        chkFastingWater.addEventListener('change', (e) => {
+          toggleFastingWater(Boolean(e.target.checked));
+        });
+      }
 
       // Controles da janela de jejum de 4h na aba Hoje
       document.getElementById('friday-fast-start-today').addEventListener('change', (e) => {
