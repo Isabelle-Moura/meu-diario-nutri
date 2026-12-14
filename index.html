@@ -665,99 +665,101 @@
               <input type="text" id="prof-name" placeholder="Seu nome" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="grid grid-cols-2 gap-3.5">
               <div>
                 <label for="prof-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Peso Atual (kg)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Peso Atual">?</button>
-                    <span class="help-tip-bubble">Base para calcular sua Taxa Metabólica Basal, proteínas (1,8 g/kg), gorduras (0,9 g/kg), água (35 ml/kg) e teto de cafeína.</span>
+                    <span class="help-tip-bubble">Seu peso atual em quilogramas. Usado para calcular TMB, proteínas, gorduras, água e limite de café.</span>
                   </span>
                 </label>
-                <input type="number" step="0.1" min="25" max="250" id="prof-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+                <input type="number" step="0.1" min="25" max="250" id="prof-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
+
               <div>
                 <label for="prof-goal-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Meta de Peso (kg)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Meta de Peso">?</button>
-                    <span class="help-tip-bubble">Peso objetivo que você quer atingir com constância alimentar e treinos.</span>
+                    <span class="help-tip-bubble">Peso objetivo que você deseja alcançar (ex.: 70,0 kg).</span>
                   </span>
                 </label>
-                <input type="number" step="0.1" min="25" max="250" id="prof-goal-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+                <input type="number" step="0.1" min="25" max="250" id="prof-goal-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
-            </div>
 
-            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label for="prof-height" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                <label for="prof-height" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Altura (cm)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Altura">?</button>
-                    <span class="help-tip-bubble">Sua altura em centímetros (ex.: 170 cm). Usada no IMC e na fórmula de Mifflin-St Jeor.</span>
+                    <span class="help-tip-bubble">Sua altura em centímetros (ex.: 170 cm). Entra no cálculo do IMC e da TMB.</span>
                   </span>
                 </label>
-                <input type="number" step="1" min="120" max="230" id="prof-height" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+                <input type="number" step="1" min="120" max="230" id="prof-height" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
+
               <div>
-                <label for="prof-age" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                <label for="prof-age" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Idade</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Idade">?</button>
-                    <span class="help-tip-bubble">Idade em anos completos para ajustar o gasto energético basal.</span>
+                    <span class="help-tip-bubble">Idade em anos completos usada na fórmula de Mifflin-St Jeor para estimar seu gasto basal.</span>
                   </span>
                 </label>
-                <input type="number" step="1" min="12" max="100" id="prof-age" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+                <input type="number" step="1" min="12" max="100" id="prof-age" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
+
               <div>
-                <label for="prof-sex" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                <label for="prof-sex" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Sexo</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Sexo">?</button>
-                    <span class="help-tip-bubble">Ajusta a constante da equação de Mifflin-St Jeor (-161 para Feminino, +5 para Masculino).</span>
+                    <span class="help-tip-bubble">Ajusta a constante biológica da equação de Taxa Metabólica Basal (Mifflin-St Jeor).</span>
                   </span>
                 </label>
-                <select id="prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                <select id="prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
                   <option value="Feminino">Feminino</option>
                   <option value="Masculino">Masculino</option>
                 </select>
               </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label for="prof-train-min" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                <label for="prof-train-min" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Treino (min/dia)</span>
                   <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Tempo de Treino">?</button>
-                    <span class="help-tip-bubble">Duração média de cada sessão de treino. Soma +10 ml de água por minuto treinado na sua meta diária.</span>
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Duração do Treino">?</button>
+                    <span class="help-tip-bubble">Duração média de cada sessão de treino. Soma +10 ml por minuto na sua meta de água.</span>
                   </span>
                 </label>
-                <input type="number" step="5" min="0" max="240" id="prof-train-min" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                <input type="number" step="5" min="0" max="240" id="prof-train-min" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
+
               <div>
-                <label for="prof-train-days" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                <label for="prof-train-days" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Dias/semana</span>
                   <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Dias de Treino">?</button>
-                    <span class="help-tip-bubble">Quantos dias por semana você treina (0 a 7). Define o multiplicador de atividade física do seu GET.</span>
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Frequência Semanal">?</button>
+                    <span class="help-tip-bubble">Quantos dias por semana você treina (0 a 7). Define o multiplicador de gasto calórico diário.</span>
                   </span>
                 </label>
-                <input type="number" step="1" min="0" max="7" id="prof-train-days" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                <input type="number" step="1" min="0" max="7" id="prof-train-days" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
+
               <div>
-                <label for="prof-surplus" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                <label for="prof-surplus" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Superávit (kcal)</span>
                   <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Superávit Calórico">?</button>
-                    <span class="help-tip-bubble">Calorias extras somadas ao seu gasto diário para ganhar peso (ex.: +300 kcal), 0 para manter, ou negativo (ex.: -300) para secar.</span>
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Superávit">?</button>
+                    <span class="help-tip-bubble">Calorias extras adicionadas ao seu gasto diário para ganhar peso de forma gradual (+300 kcal padrão).</span>
                   </span>
                 </label>
-                <input type="number" step="50" min="-1000" max="1500" id="prof-surplus" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                <input type="number" step="25" min="-800" max="1200" id="prof-surplus" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="grid grid-cols-2 gap-3.5">
+              <div>
                 <label for="prof-bedtime" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Horário de dormir (sono)</span>
                   <span class="help-tip">
