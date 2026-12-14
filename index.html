@@ -683,7 +683,9 @@
      */
     function addFourHoursToTime(hhmm) {
       const [hStr, mStr] = (hhmm || '08:00').split(':');
-      const h = (parseInt(hStr, 10) || 0 + 4) % 24;
+      const parsedH = parseInt(hStr, 10);
+      const baseH = Number.isFinite(parsedH) ? parsedH : 8;
+      const h = (baseH + 4) % 24;
       const m = parseInt(mStr, 10) || 0;
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
