@@ -1519,14 +1519,14 @@
         }
 
         return `
-          <div class="glass-card metric-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="glass-card metric-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-6 h-6 rounded-lg ${m.iconBg} flex items-center justify-center text-xs">${m.icon}</span>
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${m.label}</span>
+              <div class="flex items-center justify-between gap-1.5 mb-2.5 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg ${m.iconBg} flex items-center justify-center text-xs shrink-0">${m.icon}</span>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-600 truncate">${m.label}</span>
                 </div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${m.badgeBg}">${Math.round(pctRaw)}%</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${m.badgeBg}">${Math.round(pctRaw)}%</span>
               </div>
               <div class="text-lg font-extrabold text-slate-900 leading-tight">
                 ${formatNum(m.consumed, m.decimals)}
