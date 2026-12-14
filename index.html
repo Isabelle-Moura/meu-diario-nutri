@@ -65,6 +65,132 @@
     }
 
     /* Botão principal com brilho rosa-roxo */
+    .btn-chic-pink {
+      background: linear-gradient(135deg, #ec4899 0%, #9333ea 55%, #7c3aed 100%);
+      box-shadow: 0 8px 20px -6px rgba(147, 51, 234, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn-chic-pink:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -6px rgba(147, 51, 234, 0.55);
+    }
+
+    /* Tooltip interativo (?) para explicação dos campos */
+    .help-tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .help-tip-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #d8b4fe;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .help-tip-btn:hover,
+    .help-tip.open .help-tip-btn {
+      background: #9333ea;
+      color: #ffffff;
+      border-color: #9333ea;
+    }
+    .help-tip-bubble {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #1e1b4b;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.4;
+      box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.35);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .help-tip:hover .help-tip-bubble,
+    .help-tip.open .help-tip-bubble {
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-pink-200 selection:text-pink-950">
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+    <!-- Cabeçalho principal com emblema, metas rápidas e seletor de perfil -->
+    <header class="glass-card rounded-3xl p-4 sm:p-6 mb-5 relative overflow-hidden">
+      <div class="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-purple-200/35 blur-2xl"></div>
+      <div class="pointer-events-none absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-emerald-200/30 blur-2xl"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0 flex-1">
+          <!-- Emblema SVG inline -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-600 to-emerald-500 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-purple-700 bg-purple-100/80 border border-purple-200/80 px-2.5 py-0.5 rounded-full">
+                Rotina &amp; Bem-estar
+              </span>
+              <span id="header-goal-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-900 border border-emerald-200/80">
+                Meta: 70,0 kg
+              </span>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-snug">
+              Meu Diário <span class="font-semibold text-purple-500">•</span> <span class="bg-gradient-to-r from-pink-600 via-purple-600 to-emerald-600 bg-clip-text text-transparent">Calorias, Macros &amp; Água</span>
+            </h1>
+
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <span id="header-weight-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-white/90 text-slate-700 border border-purple-200/80 shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                <span>66,4 kg → <strong class="text-purple-700">70,0 kg</strong></span>
+              </span>
+              <span id="header-train-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50/85 text-emerald-900 border border-emerald-200/80 shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Treino • 30 min (5x/sem)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartões de Meta Diária e Hidratação -->
+        <div class="grid grid-cols-2 gap-3 w-full sm:w-auto lg:min-w-[320px] shrink-0">
+          <div class="bg-gradient-to-br from-pink-50 via-purple-50/60 to-fuchsia-100/70 border border-purple-200/90 rounded-2xl px-4 py-3.5 shadow-xs">
+            <div class="text-[11px] uppercase tracking-wider font-extrabold text-purple-700">
+              Meta Diária
+            </div>
+            <div id="header-cal-target" class="text-xl sm:text-2xl font-extrabold text-purple-950 mt-1 tabular-nums leading-tight">2.480 kcal</div>
+            <div id="header-surplus-sub" class="text-[11px] font-medium text-purple-700/80 mt-0.5">Superávit +300 kcal</div>
+          </div>
+
+          <div class="bg-gradient-to-br from-emerald-50 via-white to-teal-100/70 border border-emerald-200 rounded-2xl px-4 py-3.5 shadow-xs">
+            <div class="text-[11px] uppercase tracking-wider font-extrabold text-emerald-600">
+              Hidratação
+            </div>
+            <div id="header-water-target" class="text-xl sm:text-2xl font-extrabold text-emerald-950 mt-1 tabular-nums leading-tight">2.620 ml</div>
+            <div class="text-[11px] font-medium text-emerald-700/80 mt-0.5">Peso + treino diário</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Navegação por abas + Seletor de Perfil -->
       <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-5 pt-4 border-t border-purple-100/90">
         <nav class="flex flex-wrap gap-2" aria-label="Seções do aplicativo">
@@ -164,68 +290,6 @@
         </form>
       </div>
     </div>
-
-          <div class="min-w-0 flex-1 space-y-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-purple-700 bg-purple-100/80 border border-purple-200/80 px-2.5 py-0.5 rounded-full">
-                Rotina &amp; Bem-estar
-              </span>
-              <span id="header-goal-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-900 border border-emerald-200/80">
-                Meta: 70,0 kg
-              </span>
-            </div>
-
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-snug">
-              Meu Diário <span class="font-semibold text-purple-500">•</span> <span class="bg-gradient-to-r from-pink-600 via-purple-600 to-emerald-600 bg-clip-text text-transparent">Calorias, Macros &amp; Água</span>
-            </h1>
-
-            <!-- Chips visuais elegantes -->
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
-              <span id="header-weight-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-white/90 text-slate-700 border border-purple-200/80 shadow-2xs">
-                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
-                <span>66,4 kg → <strong class="text-purple-700">70,0 kg</strong></span>
-              </span>
-              <span id="header-train-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50/85 text-emerald-900 border border-emerald-200/80 shadow-2xs">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>Treino • 30 min (5x/sem)</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bloco direito: Cartões maiores de Meta Diária e Hidratação -->
-        <div class="grid grid-cols-2 gap-3 w-full sm:w-auto lg:min-w-[320px] shrink-0">
-          <div class="bg-gradient-to-br from-pink-50 via-purple-50/60 to-fuchsia-100/70 border border-purple-200/90 rounded-2xl px-4 py-3.5 shadow-xs">
-            <div class="text-[11px] uppercase tracking-wider font-extrabold text-purple-700">
-              Meta Diária
-            </div>
-            <div id="header-cal-target" class="text-xl sm:text-2xl font-extrabold text-purple-950 mt-1 tabular-nums leading-tight">2.480 kcal</div>
-            <div class="text-[11px] font-medium text-purple-700/80 mt-0.5">Superávit +300 kcal</div>
-          </div>
-
-          <div class="bg-gradient-to-br from-emerald-50 via-white to-teal-100/70 border border-emerald-200 rounded-2xl px-4 py-3.5 shadow-xs">
-            <div class="text-[11px] uppercase tracking-wider font-extrabold text-emerald-600">
-              Hidratação
-            </div>
-            <div id="header-water-target" class="text-xl sm:text-2xl font-extrabold text-emerald-950 mt-1 tabular-nums leading-tight">2.620 ml</div>
-            <div class="text-[11px] font-medium text-emerald-700/80 mt-0.5">Peso + treino diário</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Navegação por abas estilizada -->
-      <nav class="relative flex flex-wrap gap-2 mt-5 pt-4 border-t border-purple-100/90" aria-label="Seções do aplicativo">
-        <button type="button" data-tab="painel" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-sm">
-          🌸 Hoje
-        </button>
-        <button type="button" data-tab="perfil" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80">
-          🌿 Perfil &amp; Metas
-        </button>
-        <button type="button" data-tab="historico" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80">
-          ✨ Histórico
-        </button>
-      </nav>
-    </header>
 
     <!-- Mensagem de feedback não intrusiva -->
     <div id="toast-banner" class="hidden mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all" role="status" aria-live="polite">
@@ -603,6 +667,97 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
+                <label for="prof-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Peso Atual (kg)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Peso Atual">?</button>
+                    <span class="help-tip-bubble">Base para calcular sua Taxa Metabólica Basal, proteínas (1,8 g/kg), gorduras (0,9 g/kg), água (35 ml/kg) e teto de cafeína.</span>
+                  </span>
+                </label>
+                <input type="number" step="0.1" min="25" max="250" id="prof-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-goal-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Meta de Peso (kg)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Meta de Peso">?</button>
+                    <span class="help-tip-bubble">Peso objetivo que você quer atingir com constância alimentar e treinos.</span>
+                  </span>
+                </label>
+                <input type="number" step="0.1" min="25" max="250" id="prof-goal-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="prof-height" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Altura (cm)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Altura">?</button>
+                    <span class="help-tip-bubble">Sua altura em centímetros (ex.: 170 cm). Usada no IMC e na fórmula de Mifflin-St Jeor.</span>
+                  </span>
+                </label>
+                <input type="number" step="1" min="120" max="230" id="prof-height" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-age" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Idade</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Idade">?</button>
+                    <span class="help-tip-bubble">Idade em anos completos para ajustar o gasto energético basal.</span>
+                  </span>
+                </label>
+                <input type="number" step="1" min="12" max="100" id="prof-age" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-sex" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Sexo</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Sexo">?</button>
+                    <span class="help-tip-bubble">Ajusta a constante da equação de Mifflin-St Jeor (-161 para Feminino, +5 para Masculino).</span>
+                  </span>
+                </label>
+                <select id="prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                  <option value="Feminino">Feminino</option>
+                  <option value="Masculino">Masculino</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="prof-train-min" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Treino (min/dia)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Tempo de Treino">?</button>
+                    <span class="help-tip-bubble">Duração média de cada sessão de treino. Soma +10 ml de água por minuto treinado na sua meta diária.</span>
+                  </span>
+                </label>
+                <input type="number" step="5" min="0" max="240" id="prof-train-min" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+              <div>
+                <label for="prof-train-days" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Dias/semana</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Dias de Treino">?</button>
+                    <span class="help-tip-bubble">Quantos dias por semana você treina (0 a 7). Define o multiplicador de atividade física do seu GET.</span>
+                  </span>
+                </label>
+                <input type="number" step="1" min="0" max="7" id="prof-train-days" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+              <div>
+                <label for="prof-surplus" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
+                  <span>Superávit (kcal)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Superávit Calórico">?</button>
+                    <span class="help-tip-bubble">Calorias extras somadas ao seu gasto diário para ganhar peso (ex.: +300 kcal), 0 para manter, ou negativo (ex.: -300) para secar.</span>
+                  </span>
+                </label>
+                <input type="number" step="50" min="-1000" max="1500" id="prof-surplus" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <label for="prof-bedtime" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
                   <span>Horário de dormir (sono)</span>
                   <span class="help-tip">
@@ -758,6 +913,151 @@
 
     let sqliteSQL = null;
     let sqliteDB = null;
+
+    /**
+     * Retorna a data de hoje no formato ISO local (YYYY-MM-DD).
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Formata uma data ISO (YYYY-MM-DD) para DD/MM/YYYY.
+     */
+    function formatDateBR(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || '';
+      const [y, m, d] = dateIso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    /**
+     * Formata números no padrão brasileiro (vírgula decimal e ponto de milhar).
+     */
+    function formatNum(value, decimals = 0) {
+      const n = Number(value) || 0;
+      return n.toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    /**
+     * Verifica se uma data ISO (YYYY-MM-DD) cai numa sexta-feira.
+     */
+    function isFridayDate(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return false;
+      const [y, m, d] = dateIso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getDay() === 5;
+    }
+
+    /**
+     * Retorna a próxima sexta-feira (ou hoje se já for sexta-feira) em ISO YYYY-MM-DD.
+     */
+    function getNextFridayISO(fromIso = getTodayISO()) {
+      const [y, m, d] = fromIso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const day = dt.getDay();
+      const diff = (5 - day + 7) % 7;
+      dt.setDate(dt.getDate() + diff);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    /**
+     * Soma exatamente 4 horas a um horário HH:MM.
+     */
+    function addFourHoursToTime(timeStr = '08:00') {
+      const [hStr, mStr] = String(timeStr || '08:00').split(':');
+      const parsedH = parseInt(hStr, 10);
+      const parsedM = parseInt(mStr, 10);
+      const endH = ((Number.isFinite(parsedH) ? parsedH : 8) + 4) % 24;
+      const endM = Number.isFinite(parsedM) ? parsedM : 0;
+      return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+    }
+
+    /**
+     * Calcula o horário ideal para parar de tomar café (7 horas antes do horário de dormir).
+     */
+    function getCoffeeCutoffTime(bedtimeStr = '22:30') {
+      const [hStr, mStr] = String(bedtimeStr || '22:30').split(':');
+      const parsedH = parseInt(hStr, 10);
+      const parsedM = parseInt(mStr, 10);
+      const bedH = Number.isFinite(parsedH) ? parsedH : 22;
+      const bedM = Number.isFinite(parsedM) ? parsedM : 30;
+      const cutoffH = (bedH - 7 + 24) % 24;
+      return `${String(cutoffH).padStart(2, '0')}:${String(bedM).padStart(2, '0')}`;
+    }
+
+    /**
+     * Verifica se o horário atual já ultrapassou o limite ideal de cafeína antes do sono.
+     */
+    function isPastCoffeeCutoff(bedtimeStr = '22:30') {
+      const cutoff = getCoffeeCutoffTime(bedtimeStr);
+      const [cutH, cutM] = cutoff.split(':').map(Number);
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const cutMinutes = cutH * 60 + cutM;
+      return nowMinutes > cutMinutes;
+    }
+
+    /**
+     * Formata segundos em HH:MM:SS.
+     */
+    function formatSecondsHMS(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const hh = Math.floor(s / 3600);
+      const mm = Math.floor((s % 3600) / 60);
+      const ss = s % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+    }
+
+    /**
+     * Detecta palavras-chave de carne vermelha ou frango para lembrete às sextas-feiras.
+     */
+    function isRestrictedFridayMeat(desc) {
+      const normalized = String(desc || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const keywords = [
+        'carne', 'bife', 'boi', 'bovina', 'picanha', 'alcatra', 'patinho', 'acem',
+        'file mignon', 'capa de file', 'costela', 'hamburguer', 'porco', 'suina',
+        'bacon', 'linguica', 'salaminho', 'salame', 'presunto', 'frango', 'galinha',
+        'peito de frango', 'coxa', 'sobrecoxa', 'asa de frango', 'peru', 'chester'
+      ];
+      return keywords.some((kw) => normalized.includes(kw));
+    }
+
+    /**
+     * Exibe uma mensagem discreta no topo do painel (substitui alert()).
+     */
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      if (type === 'error') {
+        banner.className = 'mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all bg-rose-50 text-rose-900 border-rose-200';
+      } else if (type === 'info') {
+        banner.className = 'mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all bg-purple-50 text-purple-950 border-purple-200';
+      } else {
+        banner.className = 'mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all bg-emerald-50 text-emerald-950 border-emerald-200';
+      }
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 5000);
+    }
 
     /**
      * Carrega o repositório multi-perfil (migrando automaticamente dados antigos se existirem).
@@ -1295,45 +1595,34 @@
       state.fastTimer = timerObj;
       persistProfilesStore();
     }
-    }
 
     /**
-     * Carrega o estado do timer de jejum de 4 horas salvo no localStorage.
+     * Importa um arquivo .sqlite/.db selecionado pelo usuário e restaura os perfis e registros.
      */
-    function loadFastTimerState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.FAST_TIMER);
-        if (!raw) {
-          return { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
-        }
-        const parsed = JSON.parse(raw);
-        let remainingSec = Number.isFinite(Number(parsed.remainingSec))
-          ? Math.max(0, Math.min(FOUR_HOURS_SECONDS, Number(parsed.remainingSec)))
-          : FOUR_HOURS_SECONDS;
-        let running = Boolean(parsed.running);
-        const lastTickMs = Number(parsed.lastTickMs) || null;
-
-        if (running && lastTickMs) {
-          const elapsedSec = Math.floor((Date.now() - lastTickMs) / 1000);
-          if (elapsedSec > 0) {
-            remainingSec = Math.max(0, remainingSec - elapsedSec);
-          }
-          if (remainingSec === 0) {
-            running = false;
-          }
-        }
-
-        return { remainingSec, running, lastTickMs: running ? Date.now() : null };
-      } catch (_) {
-        return { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+    async function importSQLiteFile(file) {
+      if (!sqliteSQL) {
+        showToast('Motor SQLite não disponível neste navegador.', 'error');
+        return;
       }
-    }
-
-    function saveFastTimerState(timerObj) {
       try {
-        localStorage.setItem(STORAGE_KEYS.FAST_TIMER, JSON.stringify(timerObj));
-      } catch (_) {
-        // Ignora falha de armazenamento em modos restritos
+        const buffer = await file.arrayBuffer();
+        const importedDb = new sqliteSQL.Database(new Uint8Array(buffer));
+        const hasV2 = importedDb.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='perfis';");
+        if (!hasV2.length || !hasV2[0].values.length) {
+          showToast('O arquivo .sqlite selecionado não contém tabelas válidas deste aplicativo.', 'error');
+          return;
+        }
+        sqliteDB = importedDb;
+        hydrateStateFromSQLite(sqliteDB);
+        persistSQLiteBinary();
+        renderProfileSelector();
+        fillProfileForm();
+        renderDailyPanel();
+        renderHistory();
+        showToast('✨ Banco de dados .sqlite importado com sucesso!');
+      } catch (err) {
+        console.error('Erro ao importar SQLite:', err);
+        showToast('Não foi possível ler o arquivo .sqlite selecionado.', 'error');
       }
     }
 
@@ -1522,6 +1811,23 @@
       const modal = document.getElementById('new-profile-modal');
       if (modal) modal.classList.add('hidden');
     }
+
+    /**
+     * Atualiza a interface do cronômetro/janela de jejum de 4 horas às sextas-feiras.
+     */
+    function updateFridayTimerUI() {
+      const startInput = document.getElementById('friday-fast-start-today');
+      const endBox = document.getElementById('friday-fast-end-today');
+      const timerDisplay = document.getElementById('friday-timer-display');
+      const toggleBtn = document.getElementById('btn-fast-timer-toggle');
+      const statusPill = document.getElementById('friday-fast-status-pill');
+
+      const startTime = state.profile.fridayFastStart || '08:00';
+      const endTime = addFourHoursToTime(startTime);
+
+      if (startInput && startInput.value !== startTime) {
+        startInput.value = startTime;
+      }
       if (endBox) {
         endBox.textContent = endTime;
       }
@@ -2247,6 +2553,39 @@
           setActiveTab(btn.dataset.tab);
         });
       });
+
+      // Seletor de data, atalhos Hoje / Sexta-feira, água rápida, café rápido e água em jejum
+      document.getElementById('selected-date').addEventListener('change', (e) => {
+        state.selectedDate = e.target.value || getTodayISO();
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+        renderDailyPanel();
+      });
+
+      document.getElementById('btn-today').addEventListener('click', () => {
+        state.selectedDate = getTodayISO();
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+        renderDailyPanel();
+      });
+
+      document.getElementById('btn-next-friday').addEventListener('click', () => {
+        state.selectedDate = getNextFridayISO(state.selectedDate);
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+        renderDailyPanel();
+        showToast(`Exibindo sexta-feira (${formatDateBR(state.selectedDate)}).`, 'info');
+      });
+
+      document.getElementById('btn-quick-water-250').addEventListener('click', () => addQuickWater(250));
+      document.getElementById('btn-quick-water-500').addEventListener('click', () => addQuickWater(500));
+      document.getElementById('btn-quick-coffee-100').addEventListener('click', () => addQuickCaffeine('pilao100'));
+      document.getElementById('btn-quick-espresso').addEventListener('click', () => addQuickCaffeine('espresso'));
+      document.getElementById('btn-quick-energy').addEventListener('click', () => addQuickCaffeine('energy'));
+
+      const chkFastingWater = document.getElementById('chk-fasting-water');
+      if (chkFastingWater) {
+        chkFastingWater.addEventListener('change', (e) => {
+          toggleFastingWater(Boolean(e.target.checked));
+        });
+      }
 
       // Seletor e modal de múltiplos perfis
       const activeProfSelect = document.getElementById('active-profile-select');
