@@ -65,104 +65,105 @@
     }
 
     /* Botão principal com brilho rosa-roxo */
-    .btn-chic-pink {
-      background: linear-gradient(135deg, #ec4899 0%, #c026d3 52%, #7e22ce 100%);
-      box-shadow: 0 6px 18px -4px rgba(168, 85, 247, 0.42);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-    }
-    .btn-chic-pink:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.04);
-      box-shadow: 0 10px 22px -4px rgba(168, 85, 247, 0.5);
-    }
-    .btn-chic-pink:active {
-      transform: translateY(0);
-    }
+      <!-- Navegação por abas + Seletor de Perfil -->
+      <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-5 pt-4 border-t border-purple-100/90">
+        <nav class="flex flex-wrap gap-2" aria-label="Seções do aplicativo">
+          <button type="button" data-tab="painel" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-sm">
+            🌸 Hoje
+          </button>
+          <button type="button" data-tab="perfil" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80">
+            🌿 Perfil &amp; Metas
+          </button>
+          <button type="button" data-tab="historico" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80">
+            ✨ Histórico
+          </button>
+        </nav>
 
-    /* Botão e popover de ajuda (?) */
-    .help-tip {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .help-tip-btn {
-      width: 17px;
-      height: 17px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #f3e8ff, #fce7f3);
-      color: #7e22ce;
-      border: 1px solid #d8b4fe;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .help-tip-btn:hover,
-    .help-tip-btn:focus {
-      transform: scale(1.1);
-      background: linear-gradient(135deg, #e9d5ff, #fbcfe8);
-      outline: none;
-    }
-    .help-tip-bubble {
-      display: none;
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: 225px;
-      max-width: 78vw;
-      padding: 9px 11px;
-      border-radius: 14px;
-      background: #271722;
-      color: #fdf4ff;
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.45;
-      text-transform: none;
-      letter-spacing: normal;
-      box-shadow: 0 12px 26px -6px rgba(39, 23, 34, 0.35);
-      border: 1px solid rgba(216, 180, 254, 0.35);
-      z-index: 50;
-      pointer-events: none;
-    }
-    .help-tip-bubble::after {
-      content: '';
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      margin-left: -5px;
-      border-width: 5px;
-      border-style: solid;
-      border-color: #271722 transparent transparent transparent;
-    }
-    .help-tip:hover .help-tip-bubble,
-    .help-tip.open .help-tip-bubble {
-      display: block;
-    }
-  </style>
-</head>
-<body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-950">
-  <!-- Contêiner principal centralizado e responsivo -->
-  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
-    <!-- Cabeçalho decorado do aplicativo -->
-    <header class="glass-card rounded-3xl p-5 sm:p-6 mb-5 relative overflow-hidden">
-      <!-- Detalhes decorativos sutis nos cantos -->
-      <div class="pointer-events-none absolute -top-14 -right-14 w-48 h-48 rounded-full bg-gradient-to-br from-purple-300/35 via-pink-300/30 to-emerald-300/30 blur-2xl"></div>
-      <div class="pointer-events-none absolute -bottom-16 left-1/4 w-52 h-32 rounded-full bg-purple-200/30 blur-2xl"></div>
+        <!-- Seletor rápido de perfil ativo -->
+        <div class="flex flex-wrap items-center gap-2 bg-gradient-to-r from-pink-50/90 via-purple-50/80 to-emerald-50/80 border border-purple-200/90 rounded-2xl px-3 py-1.5 shadow-2xs">
+          <span class="text-xs font-extrabold text-purple-900 flex items-center gap-1">
+            <span>👩‍👧‍👧</span>
+            <label for="active-profile-select">Perfil:</label>
+          </span>
+          <select id="active-profile-select" class="px-2.5 py-1 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer">
+            <!-- Opções preenchidas via JS -->
+          </select>
+          <button type="button" id="btn-new-profile-header" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition cursor-pointer shadow-2xs" title="Criar novo perfil para outra pessoa">
+            + Novo
+          </button>
+        </div>
+      </div>
+    </header>
 
-      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <!-- Bloco esquerdo: Emblema minimalista + Identidade visual -->
-        <div class="flex items-center gap-4 min-w-0">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md ring-4 ring-purple-100/90 select-none" aria-hidden="true">
-            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-            </svg>
+    <!-- Modal simples para criar um novo perfil -->
+    <div id="new-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 border-2 border-purple-200">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">👩‍👧‍👧 Criar Novo Perfil</h3>
+          <button type="button" id="btn-close-profile-modal" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-pink-50 hover:bg-pink-100 text-pink-900 cursor-pointer">
+            Fechar
+          </button>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Cada perfil guarda suas próprias medidas, metas de calorias/água/café, regra de sexta-feira e lançamentos diários de forma totalmente independente.
+        </p>
+        <form id="create-profile-form" class="space-y-3" novalidate>
+          <div>
+            <label for="new-prof-name" class="block text-xs font-bold text-slate-700 mb-1">Nome do perfil *</label>
+            <input type="text" id="new-prof-name" required placeholder="Ex.: Ana, Júlia, Maria..." class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="new-prof-weight" class="block text-xs font-bold text-slate-700 mb-1">Peso Atual (kg)</label>
+              <input type="number" step="0.1" min="25" max="250" id="new-prof-weight" value="60.0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+            <div>
+              <label for="new-prof-goal-weight" class="block text-xs font-bold text-slate-700 mb-1">Meta de Peso (kg)</label>
+              <input type="number" step="0.1" min="25" max="250" id="new-prof-goal-weight" value="62.0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="new-prof-height" class="block text-xs font-bold text-slate-700 mb-1">Altura (cm)</label>
+              <input type="number" step="1" min="120" max="230" id="new-prof-height" value="165" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+            <div>
+              <label for="new-prof-age" class="block text-xs font-bold text-slate-700 mb-1">Idade</label>
+              <input type="number" step="1" min="12" max="100" id="new-prof-age" value="20" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+            <div>
+              <label for="new-prof-sex" class="block text-xs font-bold text-slate-700 mb-1">Sexo</label>
+              <select id="new-prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                <option value="Feminino">Feminino</option>
+                <option value="Masculino">Masculino</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="new-prof-surplus" class="block text-xs font-bold text-slate-700 mb-1">Objetivo calórico</label>
+              <select id="new-prof-surplus" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                <option value="300">Ganhar peso (+300 kcal)</option>
+                <option value="0">Manter peso (0 kcal)</option>
+                <option value="-300">Definir / secar (-300 kcal)</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-prof-bedtime" class="block text-xs font-bold text-slate-700 mb-1">Horário de dormir</label>
+              <input type="time" id="new-prof-bedtime" value="22:30" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/40 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-profile-modal" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-chic-pink px-5 py-2 rounded-xl text-white text-xs font-bold cursor-pointer">
+              ✨ Criar Perfil
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
           <div class="min-w-0 flex-1 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -564,105 +565,40 @@
 
     <!-- ==================== ABA 3: PERFIL & METAS ==================== -->
     <section id="tab-perfil" class="tab-content hidden space-y-5">
+      <!-- Card de gerenciamento de múltiplos perfis -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">👩‍👧‍👧 Perfis Cadastrados</h2>
+          <p class="text-xs text-rose-900/75">Alterne entre você e suas irmãs ou crie novos perfis individuais.</p>
+        </div>
+        <div id="profiles-pills-list" class="flex flex-wrap items-center gap-2">
+          <!-- Botões de perfis renderizados via JS -->
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Formulário de dados pessoais e treino -->
         <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-6">
-          <h2 class="text-lg font-extrabold text-slate-900 mb-1">🌸 Seu Perfil e Rotina</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h2 class="text-lg font-extrabold text-slate-900">🌸 Seu Perfil e Rotina</h2>
+            <button type="button" id="btn-delete-active-profile" class="hidden px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition cursor-pointer">
+              Excluir este perfil
+            </button>
+          </div>
           <p class="text-xs text-rose-900/75 mb-4">
-            Ajuste seus dados e treinos (ex.: MadFit seg a sex). Tudo recalcula automaticamente.
+            Ajuste o nome, medidas e treinos. Tudo recalcula automaticamente para o perfil ativo.
           </p>
 
           <form id="profile-form" class="space-y-4" novalidate>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="prof-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Peso Atual (kg)</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Peso Atual">?</button>
-                    <span class="help-tip-bubble">Seu peso corporal hoje. Ele serve de base para calcular proteínas (1,8g/kg), gorduras (0,9g/kg) e água.</span>
-                  </span>
-                </label>
-                <input type="number" step="0.1" min="30" max="250" id="prof-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
-              <div>
-                <label for="prof-goal-weight" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Meta de Peso (kg)</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Meta de Peso">?</button>
-                    <span class="help-tip-bubble">Peso objetivo que você deseja alcançar (ex.: 70,0 kg). Mostra quanto falta no topo do app.</span>
-                  </span>
-                </label>
-                <input type="number" step="0.1" min="30" max="250" id="prof-goal-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <label for="prof-height" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Altura (cm)</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Altura">?</button>
-                    <span class="help-tip-bubble">Sua altura em centímetros (ex.: 170). Usada no cálculo do IMC e da Taxa Metabólica Basal (TMB).</span>
-                  </span>
-                </label>
-                <input type="number" step="1" min="120" max="230" id="prof-height" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
-              <div>
-                <label for="prof-age" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Idade (anos)</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Idade">?</button>
-                    <span class="help-tip-bubble">Idade atual usada na fórmula de Mifflin-St Jeor para estimar seu gasto calórico basal.</span>
-                  </span>
-                </label>
-                <input type="number" step="1" min="12" max="100" id="prof-age" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
-              <div>
-                <label for="prof-sex" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Sexo</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Sexo">?</button>
-                    <span class="help-tip-bubble">Ajusta a constante fisiológica da equação de Mifflin-St Jeor (-161 para Feminino, +5 para Masculino).</span>
-                  </span>
-                </label>
-                <select id="prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
-                  <option value="Feminino">Feminino</option>
-                  <option value="Masculino">Masculino</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <label for="prof-train-min" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Treino diário (min)</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Treino diário">?</button>
-                    <span class="help-tip-bubble">Duração média de cada sessão de treino. Soma +10 ml de água por minuto na sua meta diária.</span>
-                  </span>
-                </label>
-                <input type="number" step="5" min="0" max="240" id="prof-train-min" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
-              <div>
-                <label for="prof-train-days" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Dias treino / sem</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Dias de treino">?</button>
-                    <span class="help-tip-bubble">Quantos dias por semana você treina. Define o fator de atividade física do seu gasto calórico total.</span>
-                  </span>
-                </label>
-                <input type="number" step="1" min="0" max="7" id="prof-train-days" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
-              <div>
-                <label for="prof-surplus" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
-                  <span>Superávit (kcal/dia)</span>
-                  <span class="help-tip">
-                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Superávit">?</button>
-                    <span class="help-tip-bubble">Calorias extras somadas ao seu gasto diário para ganhar peso de forma limpa (+300 kcal é ideal; 0 mantém o peso).</span>
-                  </span>
-                </label>
-                <input type="number" step="50" min="-500" max="1000" id="prof-surplus" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-              </div>
+            <div>
+              <label for="prof-name" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                <span>Nome do Perfil</span>
+                <span class="help-tip">
+                  <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Nome do Perfil">?</button>
+                  <span class="help-tip-bubble">Identifica de quem são os dados e refeições exibidos no seletor do topo.</span>
+                </span>
+              </label>
+              <input type="text" id="prof-name" placeholder="Seu nome" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -787,10 +723,11 @@
   <script>
     // Chaves de armazenamento local e configuração do IndexedDB para persistir o SQLite
     const STORAGE_KEYS = {
-      PROFILE: 'meta70_profile_v1',
-      ENTRIES_BY_DATE: 'meta70_entries_by_date_v1',
+      PROFILES_STORE: 'meta70_profiles_store_v2',
+      LEGACY_PROFILE: 'meta70_profile_v1',
+      LEGACY_ENTRIES: 'meta70_entries_by_date_v1',
       SELECTED_DATE: 'meta70_selected_date_v1',
-      FAST_TIMER: 'meta70_friday_fast_timer_v1'
+      LEGACY_FAST_TIMER: 'meta70_friday_fast_timer_v1'
     };
 
     const IDB_CONFIG = {
@@ -803,6 +740,7 @@
 
     // Perfil padrão inicial
     const DEFAULT_PROFILE = {
+      name: 'Meu Perfil',
       weight: 66.4,
       goalWeight: 70.0,
       height: 170,
@@ -822,176 +760,112 @@
     let sqliteDB = null;
 
     /**
-     * Retorna a data de hoje no formato YYYY-MM-DD respeitando o fuso local.
+     * Carrega o repositório multi-perfil (migrando automaticamente dados antigos se existirem).
      */
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    /**
-     * Formata uma data ISO (YYYY-MM-DD) para exibição brasileira (DD/MM/YYYY).
-     */
-    function formatDateBR(isoDate) {
-      if (!isoDate || typeof isoDate !== 'string') return '';
-      const [y, m, d] = isoDate.split('-');
-      if (!y || !m || !d) return isoDate;
-      return `${d}/${m}/${y}`;
-    }
-
-    /**
-     * Formata números com separador decimal brasileiro.
-     */
-    function formatNum(value, decimals = 0) {
-      const num = Number(value) || 0;
-      return num.toLocaleString('pt-BR', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      });
-    }
-
-    /**
-     * Verifica se a data ISO (YYYY-MM-DD) cai em uma sexta-feira.
-     */
-    function isFridayDate(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.getDay() === 5;
-    }
-
-    /**
-     * Retorna a data ISO da sexta-feira atual (se hoje for sexta) ou da próxima sexta-feira.
-     */
-    function getNextFridayISO(baseIso) {
-      const [y, m, d] = (baseIso || getTodayISO()).split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const day = dt.getDay();
-      const diff = (5 - day + 7) % 7;
-      dt.setDate(dt.getDate() + diff);
-      const yy = dt.getFullYear();
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      const dd = String(dt.getDate()).padStart(2, '0');
-      return `${yy}-${mm}-${dd}`;
-    }
-
-    /**
-     * Soma exatamente 4 horas a uma string HH:MM.
-     */
-    function addFourHoursToTime(timeStr) {
-      const [hStr, mStr] = String(timeStr || '08:00').split(':');
-      const parsedH = parseInt(hStr, 10);
-      const parsedM = parseInt(mStr, 10);
-      const h = ((Number.isFinite(parsedH) ? parsedH : 8) + 4) % 24;
-      const m = Number.isFinite(parsedM) ? parsedM : 0;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    /**
-     * Calcula o horário de corte da cafeína (7 horas antes do horário de dormir).
-     */
-    function getCoffeeCutoffTime(bedtimeStr = '22:30') {
-      const [hStr, mStr] = String(bedtimeStr || '22:30').split(':');
-      const parsedH = parseInt(hStr, 10);
-      const parsedM = parseInt(mStr, 10);
-      const totalMin = ((Number.isFinite(parsedH) ? parsedH : 22) * 60 + (Number.isFinite(parsedM) ? parsedM : 30) - 7 * 60 + 1440) % 1440;
-      const h = Math.floor(totalMin / 60);
-      const m = totalMin % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    /**
-     * Verifica se o horário atual já passou do corte de cafeína para o sono.
-     */
-    function isPastCoffeeCutoff(bedtimeStr = '22:30') {
-      const cutoff = getCoffeeCutoffTime(bedtimeStr);
-      const [ch, cm] = cutoff.split(':').map(Number);
-      const [bh, bm] = String(bedtimeStr || '22:30').split(':').map(Number);
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const cutoffMin = ch * 60 + cm;
-      const bedMin = bh * 60 + bm;
-      if (cutoffMin <= bedMin) {
-        return nowMin >= cutoffMin && nowMin <= bedMin;
-      }
-      return nowMin >= cutoffMin || nowMin <= bedMin;
-    }
-
-    /**
-     * Formata segundos restantes no padrão HH:MM:SS.
-     */
-    function formatSecondsHMS(totalSec) {
-      const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const h = Math.floor(safe / 3600);
-      const m = Math.floor((safe % 3600) / 60);
-      const s = safe % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    /**
-     * Detecta termos associados a carne vermelha ou frango/aves para lembrete discreto às sextas.
-     */
-    function isRestrictedFridayMeat(text) {
-      const normalized = String(text || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-      const keywords = [
-        'frango', 'peito de frango', 'coxa', 'sobrecoxa', 'galinha', 'peru', 'chester',
-        'carne', 'boi', 'bovina', 'patinho', 'alcatra', 'file mignon', 'picanha',
-        'acem', 'musculo', 'costela', 'hamburguer', 'bife', 'porco', 'suina',
-        'lombo', 'bacon', 'linguica', 'salsicha', 'presunto', 'salaminho', 'salame', 'carne moida'
-      ];
-      return keywords.some((kw) => normalized.includes(kw));
-    }
-
-    /**
-     * Exibe mensagem discreta de confirmação ou alerta no topo do aplicativo.
-     */
-    let toastTimeout = null;
-    function showToast(message, type = 'success') {
-      const banner = document.getElementById('toast-banner');
-      const msgEl = document.getElementById('toast-message');
-      if (!banner || !msgEl) return;
-
-      msgEl.textContent = message;
-      banner.classList.remove(
-        'hidden',
-        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
-        'bg-rose-50', 'border-rose-200', 'text-rose-900',
-        'bg-purple-50', 'border-purple-200', 'text-purple-900'
-      );
-
-      if (type === 'error') {
-        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-      } else if (type === 'info') {
-        banner.classList.add('bg-purple-50', 'border-purple-200', 'text-purple-900');
-      } else {
-        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-      }
-
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 4200);
-    }
-
-    /**
-     * Carrega o perfil salvo no localStorage ou aplica o perfil padrão.
-     */
-    function loadProfile() {
+    function loadProfilesStore() {
+      const today = getTodayISO();
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
-        if (!raw) return { ...DEFAULT_PROFILE };
-        const parsed = JSON.parse(raw);
-        return { ...DEFAULT_PROFILE, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+        const rawStore = localStorage.getItem(STORAGE_KEYS.PROFILES_STORE);
+        if (rawStore) {
+          const parsed = JSON.parse(rawStore);
+          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+            const activeId = parsed.profiles.some((p) => p.id === parsed.activeProfileId)
+              ? parsed.activeProfileId
+              : parsed.profiles[0].id;
+            return {
+              activeProfileId: activeId,
+              profiles: parsed.profiles.map((p) => ({
+                ...DEFAULT_PROFILE,
+                ...p,
+                entriesByDate: p.entriesByDate && typeof p.entriesByDate === 'object' ? p.entriesByDate : {},
+                fastTimer: p.fastTimer || { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+              }))
+            };
+          }
+        }
+
+        // Migração automática do formato anterior de perfil único para o Perfil #1
+        const legacyProfRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_PROFILE);
+        const legacyEntriesRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_ENTRIES);
+        const legacyTimerRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_FAST_TIMER);
+
+        const legacyProf = legacyProfRaw ? JSON.parse(legacyProfRaw) : {};
+        const legacyEntries = legacyEntriesRaw !== null
+          ? JSON.parse(legacyEntriesRaw)
+          : { [today]: buildSampleEntries() };
+        const legacyTimer = legacyTimerRaw
+          ? JSON.parse(legacyTimerRaw)
+          : { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+
+        const firstProfile = {
+          ...DEFAULT_PROFILE,
+          ...(legacyProf && typeof legacyProf === 'object' ? legacyProf : {}),
+          id: 'profile_main',
+          name: (legacyProf && legacyProf.name) || 'Meu Perfil',
+          entriesByDate: legacyEntries && typeof legacyEntries === 'object' ? legacyEntries : {},
+          fastTimer: legacyTimer
+        };
+
+        const store = {
+          activeProfileId: firstProfile.id,
+          profiles: [firstProfile]
+        };
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(store));
+        return store;
       } catch (err) {
-        console.error('Erro ao carregar perfil:', err);
-        return { ...DEFAULT_PROFILE };
+        console.error('Erro ao carregar perfis:', err);
+        const fallback = {
+          ...DEFAULT_PROFILE,
+          id: 'profile_main',
+          name: 'Meu Perfil',
+          entriesByDate: { [today]: buildSampleEntries() },
+          fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+        };
+        return { activeProfileId: fallback.id, profiles: [fallback] };
       }
+    }
+
+    /**
+     * Salva todo o repositório de perfis no localStorage e sincroniza com o SQLite.
+     */
+    function persistProfilesStore() {
+      syncActiveProfileBackToStore();
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(state.profilesStore));
+      } catch (err) {
+        console.error('Erro ao salvar perfis:', err);
+        showToast('Não foi possível salvar os perfis no navegador.', 'error');
+      }
+      syncAllProfilesToSQLite(state.profilesStore);
+    }
+
+    /**
+     * Sincroniza os dados em edição do perfil ativo de volta para `state.profilesStore`.
+     */
+    function syncActiveProfileBackToStore() {
+      if (!state.profilesStore || !Array.isArray(state.profilesStore.profiles)) return;
+      const idx = state.profilesStore.profiles.findIndex((p) => p.id === state.profilesStore.activeProfileId);
+      if (idx === -1) return;
+      state.profilesStore.profiles[idx] = {
+        ...state.profilesStore.profiles[idx],
+        ...state.profile,
+        id: state.profilesStore.activeProfileId,
+        entriesByDate: state.entriesByDate,
+        fastTimer: state.fastTimer
+      };
+    }
+
+    /**
+     * Carrega no `state` ativo o perfil escolhido pelo ID.
+     */
+    function activateProfileInState(profileId) {
+      const found = state.profilesStore.profiles.find((p) => p.id === profileId) || state.profilesStore.profiles[0];
+      if (!found) return;
+      state.profilesStore.activeProfileId = found.id;
+      const { entriesByDate, fastTimer, ...profFields } = found;
+      state.profile = { ...DEFAULT_PROFILE, ...profFields };
+      state.entriesByDate = entriesByDate && typeof entriesByDate === 'object' ? entriesByDate : {};
+      state.fastTimer = normalizeFastTimer(fastTimer);
     }
 
     /**
@@ -1068,47 +942,16 @@
      * Salva o perfil no localStorage e na tabela SQLite `perfil`.
      */
     function saveProfile(profile) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
-      } catch (err) {
-        console.error('Erro ao salvar perfil:', err);
-        showToast('Não foi possível salvar o perfil no navegador.', 'error');
-      }
-      syncProfileToSQLite(profile);
-    }
-
-    /**
-     * Carrega os lançamentos agrupados por data.
-     * Se o localStorage estiver vazio, pré-carrega os exemplos do dia de hoje.
-     */
-    function loadEntriesByDate() {
-      const today = getTodayISO();
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.ENTRIES_BY_DATE);
-        if (saved === null) {
-          const initial = { [today]: buildSampleEntries() };
-          localStorage.setItem(STORAGE_KEYS.ENTRIES_BY_DATE, JSON.stringify(initial));
-          return initial;
-        }
-        const parsed = JSON.parse(saved);
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch (err) {
-        console.error('Erro ao carregar lançamentos:', err);
-        return { [today]: buildSampleEntries() };
-      }
+      state.profile = { ...state.profile, ...profile };
+      persistProfilesStore();
     }
 
     /**
      * Persiste os lançamentos por data no localStorage e na tabela SQLite `registros`.
      */
     function saveEntriesByDate(map) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.ENTRIES_BY_DATE, JSON.stringify(map));
-      } catch (err) {
-        console.error('Erro ao salvar lançamentos:', err);
-        showToast('Erro ao salvar alterações no localStorage.', 'error');
-      }
-      syncEntriesToSQLite(map);
+      state.entriesByDate = map;
+      persistProfilesStore();
     }
 
     /**
@@ -1171,12 +1014,13 @@
     }
 
     /**
-     * Garante a criação das tabelas relacionais SQLite (`perfil` e `registros`).
+     * Garante a criação das tabelas relacionais SQLite (`perfis` e `registros_v2`).
      */
     function ensureSQLiteSchema(db) {
       db.run(`
-        CREATE TABLE IF NOT EXISTS perfil (
-          id INTEGER PRIMARY KEY CHECK (id = 1),
+        CREATE TABLE IF NOT EXISTS perfis (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
           weight REAL NOT NULL,
           goal_weight REAL NOT NULL,
           height REAL NOT NULL,
@@ -1185,15 +1029,18 @@
           train_minutes INTEGER NOT NULL,
           train_days INTEGER NOT NULL,
           surplus REAL NOT NULL,
+          bedtime TEXT DEFAULT '22:30',
           friday_no_red_meat INTEGER NOT NULL,
           friday_fasting_4h INTEGER NOT NULL,
           friday_fast_start TEXT NOT NULL,
-          custom_friday_start INTEGER DEFAULT 0
+          custom_friday_start INTEGER DEFAULT 0,
+          is_active INTEGER DEFAULT 0
         );
       `);
       db.run(`
-        CREATE TABLE IF NOT EXISTS registros (
+        CREATE TABLE IF NOT EXISTS registros_v2 (
           id TEXT PRIMARY KEY,
+          profile_id TEXT NOT NULL,
           date_iso TEXT NOT NULL,
           meal TEXT NOT NULL,
           description TEXT NOT NULL,
@@ -1206,12 +1053,7 @@
           caffeine_ml REAL DEFAULT 0
         );
       `);
-      try {
-        db.run(`ALTER TABLE registros ADD COLUMN caffeine_ml REAL DEFAULT 0;`);
-      } catch (_) {
-        // Coluna já existe
-      }
-      db.run(`CREATE INDEX IF NOT EXISTS idx_registros_date ON registros(date_iso);`);
+      db.run(`CREATE INDEX IF NOT EXISTS idx_registros_v2_prof_date ON registros_v2(profile_id, date_iso);`);
     }
 
     function persistSQLiteBinary() {
@@ -1224,122 +1066,141 @@
       }
     }
 
-    function syncProfileToSQLite(profile) {
-      if (!sqliteDB) return;
-      try {
-        ensureSQLiteSchema(sqliteDB);
-        const stmt = sqliteDB.prepare(`
-          INSERT OR REPLACE INTO perfil (
-            id, weight, goal_weight, height, age, sex,
-            train_minutes, train_days, surplus,
-            friday_no_red_meat, friday_fasting_4h, friday_fast_start, custom_friday_start
-          ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-        `);
-        stmt.run([
-          Number(profile.weight) || 66.4,
-          Number(profile.goalWeight) || 70.0,
-          Number(profile.height) || 170,
-          Number(profile.age) || 22,
-          profile.sex || 'Feminino',
-          Number(profile.trainMinutes) || 30,
-          Number(profile.trainDays) || 5,
-          Number(profile.surplus) || 300,
-          profile.fridayNoRedMeat ? 1 : 0,
-          profile.fridayFasting4h ? 1 : 0,
-          profile.fridayFastStart || '08:00',
-          profile._customFridayStart ? 1 : 0
-        ]);
-        stmt.free();
-        persistSQLiteBinary();
-      } catch (err) {
-        console.error('Erro ao gravar perfil no SQLite:', err);
-      }
-    }
-
-    function syncEntriesToSQLite(entriesMap) {
-      if (!sqliteDB) return;
+    function syncAllProfilesToSQLite(store) {
+      if (!sqliteDB || !store) return;
       try {
         ensureSQLiteSchema(sqliteDB);
         sqliteDB.run('BEGIN TRANSACTION;');
-        sqliteDB.run('DELETE FROM registros;');
-        const stmt = sqliteDB.prepare(`
-          INSERT INTO registros (id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        sqliteDB.run('DELETE FROM perfis;');
+        sqliteDB.run('DELETE FROM registros_v2;');
+
+        const stmtProf = sqliteDB.prepare(`
+          INSERT INTO perfis (
+            id, name, weight, goal_weight, height, age, sex,
+            train_minutes, train_days, surplus, bedtime,
+            friday_no_red_meat, friday_fasting_4h, friday_fast_start, custom_friday_start, is_active
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         `);
-        Object.keys(entriesMap || {}).forEach((dateIso) => {
-          const list = entriesMap[dateIso] || [];
-          list.forEach((item) => {
-            stmt.run([
-              String(item.id),
-              String(dateIso),
-              String(item.meal || 'Outros'),
-              String(item.desc || ''),
-              String(item.qty || ''),
-              Number(item.kcal) || 0,
-              Number(item.protein) || 0,
-              Number(item.carbs) || 0,
-              Number(item.fat) || 0,
-              Number(item.water) || 0,
-              Number(item.caffeineMl) || 0
-            ]);
+
+        const stmtReg = sqliteDB.prepare(`
+          INSERT INTO registros_v2 (id, profile_id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        `);
+
+        (store.profiles || []).forEach((prof) => {
+          stmtProf.run([
+            String(prof.id),
+            String(prof.name || 'Perfil'),
+            Number(prof.weight) || 66.4,
+            Number(prof.goalWeight) || 70.0,
+            Number(prof.height) || 170,
+            Number(prof.age) || 22,
+            prof.sex || 'Feminino',
+            Number(prof.trainMinutes) || 30,
+            Number(prof.trainDays) || 5,
+            Number(prof.surplus) || 300,
+            String(prof.bedtime || '22:30'),
+            prof.fridayNoRedMeat ? 1 : 0,
+            prof.fridayFasting4h ? 1 : 0,
+            prof.fridayFastStart || '08:00',
+            prof._customFridayStart ? 1 : 0,
+            prof.id === store.activeProfileId ? 1 : 0
+          ]);
+
+          const entriesMap = prof.entriesByDate || {};
+          Object.keys(entriesMap).forEach((dateIso) => {
+            (entriesMap[dateIso] || []).forEach((item) => {
+              stmtReg.run([
+                `${prof.id}::${item.id}`,
+                String(prof.id),
+                String(dateIso),
+                String(item.meal || 'Outros'),
+                String(item.desc || ''),
+                String(item.qty || ''),
+                Number(item.kcal) || 0,
+                Number(item.protein) || 0,
+                Number(item.carbs) || 0,
+                Number(item.fat) || 0,
+                Number(item.water) || 0,
+                Number(item.caffeineMl) || 0
+              ]);
+            });
           });
         });
-        stmt.free();
+
+        stmtProf.free();
+        stmtReg.free();
         sqliteDB.run('COMMIT;');
         persistSQLiteBinary();
       } catch (err) {
         try { sqliteDB.run('ROLLBACK;'); } catch (_) {}
-        console.error('Erro ao gravar registros no SQLite:', err);
+        console.error('Erro ao gravar perfis no SQLite:', err);
       }
     }
 
     function hydrateStateFromSQLite(db) {
       ensureSQLiteSchema(db);
-      const profRes = db.exec('SELECT * FROM perfil WHERE id = 1 LIMIT 1;');
+      const profRes = db.exec('SELECT * FROM perfis;');
       if (profRes.length && profRes[0].values.length) {
         const cols = profRes[0].columns;
-        const row = profRes[0].values[0];
-        const obj = {};
-        cols.forEach((c, idx) => { obj[c] = row[idx]; });
-        state.profile = {
-          weight: Number(obj.weight) || DEFAULT_PROFILE.weight,
-          goalWeight: Number(obj.goal_weight) || DEFAULT_PROFILE.goalWeight,
-          height: Number(obj.height) || DEFAULT_PROFILE.height,
-          age: Number(obj.age) || DEFAULT_PROFILE.age,
-          sex: obj.sex === 'Masculino' ? 'Masculino' : 'Feminino',
-          trainMinutes: Number(obj.train_minutes) || 0,
-          trainDays: Number(obj.train_days) || 0,
-          surplus: Number(obj.surplus) || 0,
-          fridayNoRedMeat: Boolean(obj.friday_no_red_meat),
-          fridayFasting4h: Boolean(obj.friday_fasting_4h),
-          fridayFastStart: obj.friday_fast_start || '08:00',
-          _customFridayStart: Boolean(obj.custom_friday_start)
-        };
-        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
-      }
+        const profilesList = [];
+        let activeId = null;
 
-      const regRes = db.exec('SELECT id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml FROM registros;');
-      const rebuiltMap = {};
-      if (regRes.length && regRes[0].values.length) {
-        regRes[0].values.forEach((r) => {
-          const [id, dateIso, meal, desc, qty, kcal, protein, carbs, fat, water, caffeineMl] = r;
-          if (!rebuiltMap[dateIso]) rebuiltMap[dateIso] = [];
-          rebuiltMap[dateIso].push({
-            id,
-            meal,
-            desc,
-            qty: qty || '',
-            kcal: Number(kcal) || 0,
-            protein: Number(protein) || 0,
-            carbs: Number(carbs) || 0,
-            fat: Number(fat) || 0,
-            water: Number(water) || 0,
-            caffeineMl: Number(caffeineMl) || 0
+        profRes[0].values.forEach((row) => {
+          const obj = {};
+          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          if (obj.is_active) activeId = obj.id;
+          profilesList.push({
+            id: String(obj.id),
+            name: String(obj.name || 'Perfil'),
+            weight: Number(obj.weight) || DEFAULT_PROFILE.weight,
+            goalWeight: Number(obj.goal_weight) || DEFAULT_PROFILE.goalWeight,
+            height: Number(obj.height) || DEFAULT_PROFILE.height,
+            age: Number(obj.age) || DEFAULT_PROFILE.age,
+            sex: obj.sex === 'Masculino' ? 'Masculino' : 'Feminino',
+            trainMinutes: Number(obj.train_minutes) || 0,
+            trainDays: Number(obj.train_days) || 0,
+            surplus: Number(obj.surplus) || 0,
+            bedtime: obj.bedtime || '22:30',
+            fridayNoRedMeat: Boolean(obj.friday_no_red_meat),
+            fridayFasting4h: Boolean(obj.friday_fasting_4h),
+            fridayFastStart: obj.friday_fast_start || '08:00',
+            _customFridayStart: Boolean(obj.custom_friday_start),
+            entriesByDate: {},
+            fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
           });
         });
+
+        const regRes = db.exec('SELECT id, profile_id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml FROM registros_v2;');
+        if (regRes.length && regRes[0].values.length) {
+          regRes[0].values.forEach((r) => {
+            const [rawId, profileId, dateIso, meal, desc, qty, kcal, protein, carbs, fat, water, caffeineMl] = r;
+            const targetProf = profilesList.find((p) => p.id === profileId);
+            if (!targetProf) return;
+            if (!targetProf.entriesByDate[dateIso]) targetProf.entriesByDate[dateIso] = [];
+            const cleanId = String(rawId).includes('::') ? String(rawId).split('::').slice(1).join('::') : String(rawId);
+            targetProf.entriesByDate[dateIso].push({
+              id: cleanId,
+              meal,
+              desc,
+              qty: qty || '',
+              kcal: Number(kcal) || 0,
+              protein: Number(protein) || 0,
+              carbs: Number(carbs) || 0,
+              fat: Number(fat) || 0,
+              water: Number(water) || 0,
+              caffeineMl: Number(caffeineMl) || 0
+            });
+          });
+        }
+
+        state.profilesStore = {
+          activeProfileId: activeId && profilesList.some((p) => p.id === activeId) ? activeId : profilesList[0].id,
+          profiles: profilesList
+        };
+        activateProfileInState(state.profilesStore.activeProfileId);
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(state.profilesStore));
       }
-      state.entriesByDate = rebuiltMap;
-      localStorage.setItem(STORAGE_KEYS.ENTRIES_BY_DATE, JSON.stringify(rebuiltMap));
     }
 
     /**
@@ -1358,15 +1219,21 @@
         const existingBytes = await idbReadBytes();
         if (existingBytes && existingBytes.byteLength > 0) {
           sqliteDB = new sqliteSQL.Database(new Uint8Array(existingBytes));
-          hydrateStateFromSQLite(sqliteDB);
-          fillProfileForm();
-          renderDailyPanel();
-          if (state.activeTab === 'historico') renderHistory();
+          const hasV2 = sqliteDB.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='perfis';");
+          if (hasV2.length && hasV2[0].values.length) {
+            hydrateStateFromSQLite(sqliteDB);
+            renderProfileSelector();
+            fillProfileForm();
+            renderDailyPanel();
+            if (state.activeTab === 'historico') renderHistory();
+          } else {
+            ensureSQLiteSchema(sqliteDB);
+            syncAllProfilesToSQLite(state.profilesStore);
+          }
         } else {
           sqliteDB = new sqliteSQL.Database();
           ensureSQLiteSchema(sqliteDB);
-          syncProfileToSQLite(state.profile);
-          syncEntriesToSQLite(state.entriesByDate);
+          syncAllProfilesToSQLite(state.profilesStore);
         }
         if (statusPill) statusPill.textContent = '🗄️ SQLite Ativo';
       } catch (err) {
@@ -1383,8 +1250,8 @@
         showToast('Banco SQLite ainda inicializando. Tente novamente em instantes.', 'info');
         return;
       }
-      syncProfileToSQLite(state.profile);
-      syncEntriesToSQLite(state.entriesByDate);
+      syncActiveProfileBackToStore();
+      syncAllProfilesToSQLite(state.profilesStore);
       const data = sqliteDB.export();
       const blob = new Blob([data], { type: 'application/x-sqlite3' });
       const url = URL.createObjectURL(blob);
@@ -1399,24 +1266,35 @@
     }
 
     /**
-     * Importa um arquivo `.sqlite` enviado pelo usuário e substitui os dados atuais.
+     * Normaliza o estado do timer de jejum de 4 horas de um perfil.
      */
-    async function importSQLiteFile(file) {
-      if (!file || !sqliteSQL) return;
-      try {
-        const buffer = await file.arrayBuffer();
-        const candidateDB = new sqliteSQL.Database(new Uint8Array(buffer));
-        hydrateStateFromSQLite(candidateDB);
-        sqliteDB = candidateDB;
-        persistSQLiteBinary();
-        fillProfileForm();
-        renderDailyPanel();
-        renderHistory();
-        showToast('Banco .sqlite importado e restaurado com sucesso!');
-      } catch (err) {
-        console.error('Erro ao importar arquivo SQLite:', err);
-        showToast('Arquivo .sqlite inválido ou incompatível.', 'error');
+    function normalizeFastTimer(rawTimer) {
+      if (!rawTimer || typeof rawTimer !== 'object') {
+        return { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
       }
+      let remainingSec = Number.isFinite(Number(rawTimer.remainingSec))
+        ? Math.max(0, Math.min(FOUR_HOURS_SECONDS, Number(rawTimer.remainingSec)))
+        : FOUR_HOURS_SECONDS;
+      let running = Boolean(rawTimer.running);
+      const lastTickMs = Number(rawTimer.lastTickMs) || null;
+
+      if (running && lastTickMs) {
+        const elapsedSec = Math.floor((Date.now() - lastTickMs) / 1000);
+        if (elapsedSec > 0) {
+          remainingSec = Math.max(0, remainingSec - elapsedSec);
+        }
+        if (remainingSec === 0) {
+          running = false;
+        }
+      }
+
+      return { remainingSec, running, lastTickMs: running ? Date.now() : null };
+    }
+
+    function saveFastTimerState(timerObj) {
+      state.fastTimer = timerObj;
+      persistProfilesStore();
+    }
     }
 
     /**
@@ -1547,32 +1425,103 @@
     }
 
     // Estado global da aplicação
+    const initialStore = loadProfilesStore();
+    const initialActiveProf = initialStore.profiles.find((p) => p.id === initialStore.activeProfileId) || initialStore.profiles[0];
+
     const state = {
-      profile: loadProfile(),
-      entriesByDate: loadEntriesByDate(),
+      profilesStore: initialStore,
+      profile: { ...DEFAULT_PROFILE, ...initialActiveProf },
+      entriesByDate: initialActiveProf.entriesByDate || {},
       selectedDate: localStorage.getItem(STORAGE_KEYS.SELECTED_DATE) || getTodayISO(),
       activeTab: 'painel',
-      fastTimer: loadFastTimerState()
+      fastTimer: normalizeFastTimer(initialActiveProf.fastTimer)
     };
 
     let fastTimerInterval = null;
 
     /**
-     * Atualiza a exibição do timer e janela de 4h no card de sexta-feira.
+     * Renderiza o seletor rápido de perfis no cabeçalho e os chips na aba Perfil & Metas.
      */
-    function updateFridayTimerUI() {
-      const timerDisplay = document.getElementById('friday-timer-display');
-      const toggleBtn = document.getElementById('btn-fast-timer-toggle');
-      const statusPill = document.getElementById('friday-fast-status-pill');
-      const startInput = document.getElementById('friday-fast-start-today');
-      const endBox = document.getElementById('friday-fast-end-today');
+    function renderProfileSelector() {
+      const selectEl = document.getElementById('active-profile-select');
+      const pillsListEl = document.getElementById('profiles-pills-list');
+      const deleteBtn = document.getElementById('btn-delete-active-profile');
+      const profiles = state.profilesStore.profiles || [];
+      const activeId = state.profilesStore.activeProfileId;
 
-      const startTime = state.profile.fridayFastStart || '14:00';
-      const endTime = addFourHoursToTime(startTime);
-
-      if (startInput && document.activeElement !== startInput) {
-        startInput.value = startTime;
+      if (selectEl) {
+        selectEl.innerHTML = profiles
+          .map((p) => `<option value="${escapeHTML(p.id)}" ${p.id === activeId ? 'selected' : ''}>${escapeHTML(p.name || 'Perfil')}</option>`)
+          .join('');
       }
+
+      if (pillsListEl) {
+        pillsListEl.innerHTML = profiles
+          .map((p) => {
+            const isActive = p.id === activeId;
+            return `
+              <button
+                type="button"
+                data-switch-profile="${escapeHTML(p.id)}"
+                class="switch-profile-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  isActive
+                    ? 'bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-xs'
+                    : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/80'
+                }"
+              >
+                ${isActive ? '✨ ' : ''}${escapeHTML(p.name || 'Perfil')} (${formatNum(p.weight, 1)} kg)
+              </button>
+            `;
+          })
+          .join('') + `
+            <button type="button" id="btn-new-profile-tab" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200/90 transition cursor-pointer">
+              + Adicionar irmã / perfil
+            </button>
+          `;
+
+        pillsListEl.querySelectorAll('.switch-profile-pill').forEach((btn) => {
+          btn.addEventListener('click', () => switchActiveProfile(btn.dataset.switchProfile));
+        });
+        const btnNewTab = document.getElementById('btn-new-profile-tab');
+        if (btnNewTab) btnNewTab.addEventListener('click', openNewProfileModal);
+      }
+
+      if (deleteBtn) {
+        deleteBtn.classList.toggle('hidden', profiles.length <= 1);
+      }
+    }
+
+    /**
+     * Troca o perfil ativo e atualiza toda a interface.
+     */
+    function switchActiveProfile(newProfileId) {
+      if (!newProfileId || newProfileId === state.profilesStore.activeProfileId) return;
+      syncActiveProfileBackToStore();
+      activateProfileInState(newProfileId);
+      persistProfilesStore();
+      syncFastTimerInterval();
+      renderProfileSelector();
+      fillProfileForm();
+      renderDailyPanel();
+      if (state.activeTab === 'historico') renderHistory();
+      showToast(`Perfil alterado para "${state.profile.name}".`, 'info');
+    }
+
+    function openNewProfileModal() {
+      const modal = document.getElementById('new-profile-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const nameInput = document.getElementById('new-prof-name');
+      if (nameInput) {
+        nameInput.value = '';
+        nameInput.focus();
+      }
+    }
+
+    function closeNewProfileModal() {
+      const modal = document.getElementById('new-profile-modal');
+      if (modal) modal.classList.add('hidden');
+    }
       if (endBox) {
         endBox.textContent = endTime;
       }
@@ -1722,7 +1671,8 @@
       const totals = sumEntries(dayEntries);
 
       // Atualiza resumo do cabeçalho
-      document.getElementById('header-goal-badge').textContent = `Meta: ${formatNum(state.profile.goalWeight, 1)} kg`;
+      const profNameLabel = state.profile.name ? `${state.profile.name} • ` : '';
+      document.getElementById('header-goal-badge').textContent = `${profNameLabel}Meta: ${formatNum(state.profile.goalWeight, 1)} kg`;
       document.getElementById('header-weight-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span><span>${formatNum(state.profile.weight, 1)} kg → <strong class="text-purple-700">${formatNum(state.profile.goalWeight, 1)} kg</strong></span>`;
       document.getElementById('header-train-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Treino • ${state.profile.trainMinutes} min (${state.profile.trainDays}x/sem)</span>`;
       document.getElementById('header-cal-target').textContent = `${formatNum(targets.calories)} kcal`;
@@ -2226,6 +2176,8 @@
      * Preenche os campos do formulário de Perfil e renderiza os cálculos automáticos.
      */
     function fillProfileForm() {
+      const nameInput = document.getElementById('prof-name');
+      if (nameInput) nameInput.value = state.profile.name || 'Meu Perfil';
       document.getElementById('prof-weight').value = state.profile.weight;
       document.getElementById('prof-goal-weight').value = state.profile.goalWeight;
       document.getElementById('prof-height').value = state.profile.height;
@@ -2296,47 +2248,78 @@
         });
       });
 
-      // Seletor de data e botão "Hoje"
-      document.getElementById('selected-date').addEventListener('change', (e) => {
-        if (!e.target.value) return;
-        state.selectedDate = e.target.value;
-        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
-        renderDailyPanel();
-      });
+      // Seletor e modal de múltiplos perfis
+      const activeProfSelect = document.getElementById('active-profile-select');
+      if (activeProfSelect) {
+        activeProfSelect.addEventListener('change', (e) => {
+          switchActiveProfile(e.target.value);
+        });
+      }
+      const btnNewProfHeader = document.getElementById('btn-new-profile-header');
+      if (btnNewProfHeader) btnNewProfHeader.addEventListener('click', openNewProfileModal);
+      const btnCloseModal = document.getElementById('btn-close-profile-modal');
+      if (btnCloseModal) btnCloseModal.addEventListener('click', closeNewProfileModal);
+      const btnCancelModal = document.getElementById('btn-cancel-profile-modal');
+      if (btnCancelModal) btnCancelModal.addEventListener('click', closeNewProfileModal);
 
-      document.getElementById('btn-today').addEventListener('click', () => {
-        state.selectedDate = getTodayISO();
-        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
-        renderDailyPanel();
-        showToast('Data ajustada para hoje.');
-      });
+      const createProfileForm = document.getElementById('create-profile-form');
+      if (createProfileForm) {
+        createProfileForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameVal = (document.getElementById('new-prof-name').value || '').trim();
+          if (!nameVal) {
+            showToast('Digite um nome para o novo perfil.', 'error');
+            document.getElementById('new-prof-name').focus();
+            return;
+          }
 
-      document.getElementById('btn-next-friday').addEventListener('click', () => {
-        state.selectedDate = getNextFridayISO(getTodayISO());
-        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
-        renderDailyPanel();
-        showToast(`Exibindo sexta-feira (${formatDateBR(state.selectedDate)}) com a regra ativa.`);
-      });
+          syncActiveProfileBackToStore();
+          const newId = `profile_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const newProfileObj = {
+            ...DEFAULT_PROFILE,
+            id: newId,
+            name: nameVal,
+            weight: Math.max(20, Number(document.getElementById('new-prof-weight').value) || 60),
+            goalWeight: Math.max(20, Number(document.getElementById('new-prof-goal-weight').value) || 62),
+            height: Math.max(100, Number(document.getElementById('new-prof-height').value) || 165),
+            age: Math.max(10, Number(document.getElementById('new-prof-age').value) || 20),
+            sex: document.getElementById('new-prof-sex').value === 'Masculino' ? 'Masculino' : 'Feminino',
+            surplus: Number(document.getElementById('new-prof-surplus').value) || 0,
+            bedtime: document.getElementById('new-prof-bedtime').value || '22:30',
+            entriesByDate: {},
+            fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+          };
 
-      // Botões rápidos de água (se presentes)
-      const btnWater250 = document.getElementById('btn-quick-water-250');
-      if (btnWater250) btnWater250.addEventListener('click', () => addQuickWater(250));
-      const btnWater500 = document.getElementById('btn-quick-water-500');
-      if (btnWater500) btnWater500.addEventListener('click', () => addQuickWater(500));
+          state.profilesStore.profiles.push(newProfileObj);
+          activateProfileInState(newId);
+          persistProfilesStore();
+          syncFastTimerInterval();
+          closeNewProfileModal();
+          renderProfileSelector();
+          fillProfileForm();
+          renderDailyPanel();
+          if (state.activeTab === 'historico') renderHistory();
+          showToast(`✨ Perfil "${nameVal}" criado e ativado!`);
+        });
+      }
 
-      // Botões rápidos de café / cafeína em ml equivalentes
-      const btnCoffee100 = document.getElementById('btn-quick-coffee-100');
-      if (btnCoffee100) btnCoffee100.addEventListener('click', () => addQuickCaffeine('pilao100'));
-      const btnEspresso = document.getElementById('btn-quick-espresso');
-      if (btnEspresso) btnEspresso.addEventListener('click', () => addQuickCaffeine('espresso'));
-      const btnEnergy = document.getElementById('btn-quick-energy');
-      if (btnEnergy) btnEnergy.addEventListener('click', () => addQuickCaffeine('energy'));
-
-      // Checkbox de 400 ml de água em jejum ao acordar
-      const chkFastingWater = document.getElementById('chk-fasting-water');
-      if (chkFastingWater) {
-        chkFastingWater.addEventListener('change', (e) => {
-          toggleFastingWater(Boolean(e.target.checked));
+      const btnDeleteActiveProf = document.getElementById('btn-delete-active-profile');
+      if (btnDeleteActiveProf) {
+        btnDeleteActiveProf.addEventListener('click', () => {
+          if (state.profilesStore.profiles.length <= 1) return;
+          const deletedName = state.profile.name;
+          state.profilesStore.profiles = state.profilesStore.profiles.filter(
+            (p) => p.id !== state.profilesStore.activeProfileId
+          );
+          const nextProf = state.profilesStore.profiles[0];
+          activateProfileInState(nextProf.id);
+          persistProfilesStore();
+          syncFastTimerInterval();
+          renderProfileSelector();
+          fillProfileForm();
+          renderDailyPanel();
+          if (state.activeTab === 'historico') renderHistory();
+          showToast(`Perfil "${deletedName}" removido. Voltamos para "${nextProf.name}".`, 'info');
         });
       }
 
@@ -2483,6 +2466,8 @@
       document.getElementById('profile-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const updated = {
+          ...state.profile,
+          name: (document.getElementById('prof-name') && document.getElementById('prof-name').value.trim()) || state.profile.name || 'Meu Perfil',
           weight: Math.max(20, Number(document.getElementById('prof-weight').value) || DEFAULT_PROFILE.weight),
           goalWeight: Math.max(20, Number(document.getElementById('prof-goal-weight').value) || DEFAULT_PROFILE.goalWeight),
           height: Math.max(100, Number(document.getElementById('prof-height').value) || DEFAULT_PROFILE.height),
@@ -2500,6 +2485,7 @@
 
         state.profile = updated;
         saveProfile(updated);
+        renderProfileSelector();
         fillProfileForm();
         renderDailyPanel();
         if (state.activeTab === 'historico') renderHistory();
@@ -2508,8 +2494,9 @@
 
       // Restaurar perfil padrão
       document.getElementById('btn-reset-profile').addEventListener('click', () => {
-        state.profile = { ...DEFAULT_PROFILE };
+        state.profile = { ...DEFAULT_PROFILE, id: state.profile.id, name: state.profile.name };
         saveProfile(state.profile);
+        renderProfileSelector();
         fillProfileForm();
         renderDailyPanel();
         if (state.activeTab === 'historico') renderHistory();
@@ -2551,6 +2538,7 @@
     // Inicialização da aplicação ao carregar a página
     document.addEventListener('DOMContentLoaded', () => {
       bindEvents();
+      renderProfileSelector();
       fillProfileForm();
       renderDailyPanel();
       renderHistory();
