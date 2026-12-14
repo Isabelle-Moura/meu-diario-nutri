@@ -729,6 +729,184 @@
   </div>
 
   <script>
+    // Chaves de armazenamento local e configuração do IndexedDB para persistir o SQLite
+    const STORAGE_KEYS = {
+      PROFILE: 'meta70_profile_v1',
+      ENTRIES_BY_DATE: 'meta70_entries_by_date_v1',
+      SELECTED_DATE: 'meta70_selected_date_v1',
+      FAST_TIMER: 'meta70_friday_fast_timer_v1'
+    };
+
+    const IDB_CONFIG = {
+      DB_NAME: 'meta70_sqlite_storage',
+      STORE_NAME: 'sqlite_files',
+      KEY: 'main_db_bytes'
+    };
+
+    const FOUR_HOURS_SECONDS = 4 * 60 * 60;
+
+    // Perfil padrão inicial
+    const DEFAULT_PROFILE = {
+      weight: 66.4,
+      goalWeight: 70.0,
+      height: 170,
+      age: 22,
+      sex: 'Feminino',
+      trainMinutes: 30,
+      trainDays: 5,
+      surplus: 300,
+      fridayNoRedMeat: true,
+      fridayFasting4h: true,
+      fridayFastStart: '08:00',
+      _customFridayStart: false
+    };
+
+    let sqliteSQL = null;
+    let sqliteDB = null;
+
+    /**
+     * Retorna a data de hoje no formato YYYY-MM-DD respeitando o fuso local.
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Formata uma data ISO (YYYY-MM-DD) para exibição brasileira (DD/MM/YYYY).
+     */
+    function formatDateBR(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return '';
+      const [y, m, d] = isoDate.split('-');
+      if (!y || !m || !d) return isoDate;
+      return `${d}/${m}/${y}`;
+    }
+
+    /**
+     * Formata números com separador decimal brasileiro.
+     */
+    function formatNum(value, decimals = 0) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    /**
+     * Verifica se a data ISO (YYYY-MM-DD) cai em uma sexta-feira.
+     */
+    function isFridayDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getDay() === 5;
+    }
+
+    /**
+     * Retorna a data ISO da sexta-feira atual (se hoje for sexta) ou da próxima sexta-feira.
+     */
+    function getNextFridayISO(baseIso) {
+      const [y, m, d] = (baseIso || getTodayISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const day = dt.getDay();
+      const diff = (5 - day + 7) % 7;
+      dt.setDate(dt.getDate() + diff);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    /**
+     * Soma exatamente 4 horas a uma string HH:MM.
+     */
+    function addFourHoursToTime(timeStr) {
+      const [hStr, mStr] = String(timeStr || '08:00').split(':');
+      const parsedH = parseInt(hStr, 10);
+      const parsedM = parseInt(mStr, 10);
+      const h = ((Number.isFinite(parsedH) ? parsedH : 8) + 4) % 24;
+      const m = Number.isFinite(parsedM) ? parsedM : 0;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    /**
+     * Formata segundos restantes no padrão HH:MM:SS.
+     */
+    function formatSecondsHMS(totalSec) {
+      const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(safe / 3600);
+      const m = Math.floor((safe % 3600) / 60);
+      const s = safe % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /**
+     * Detecta termos associados a carne vermelha ou frango/aves para lembrete discreto às sextas.
+     */
+    function isRestrictedFridayMeat(text) {
+      const normalized = String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const keywords = [
+        'frango', 'peito de frango', 'coxa', 'sobrecoxa', 'galinha', 'peru', 'chester',
+        'carne', 'boi', 'bovina', 'patinho', 'alcatra', 'file mignon', 'picanha',
+        'acem', 'musculo', 'costela', 'hamburguer', 'bife', 'porco', 'suina',
+        'lombo', 'bacon', 'linguica', 'salsicha', 'presunto', 'salaminho', 'salame', 'carne moida'
+      ];
+      return keywords.some((kw) => normalized.includes(kw));
+    }
+
+    /**
+     * Exibe mensagem discreta de confirmação ou alerta no topo do aplicativo.
+     */
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove(
+        'hidden',
+        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+        'bg-rose-50', 'border-rose-200', 'text-rose-900',
+        'bg-purple-50', 'border-purple-200', 'text-purple-900'
+      );
+
+      if (type === 'error') {
+        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      } else if (type === 'info') {
+        banner.classList.add('bg-purple-50', 'border-purple-200', 'text-purple-900');
+      } else {
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      }
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4200);
+    }
+
+    /**
+     * Carrega o perfil salvo no localStorage ou aplica o perfil padrão.
+     */
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        if (!raw) return { ...DEFAULT_PROFILE };
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_PROFILE, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+      } catch (err) {
+        console.error('Erro ao carregar perfil:', err);
+        return { ...DEFAULT_PROFILE };
+      }
+    }
+
     /**
      * Gera os itens iniciais do dia com base nos lançamentos de hoje.
      */
