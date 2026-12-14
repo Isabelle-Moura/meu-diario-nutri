@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Diário — Calorias, Macros &amp; Água</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Configuração tipográfica, fundo com brilho sutil rosa, lilás & menta */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fdf2f8;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(244, 114, 182, 0.22) 0px, transparent 50%),
+        radial-gradient(at 52% 0%, rgba(192, 132, 252, 0.22) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(52, 211, 153, 0.20) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(233, 213, 255, 0.35) 0px, transparent 55%);
+      background-attachment: fixed;
+      color: #271722;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Glassmorphism delicado para os cartões */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(243, 216, 245, 0.95);
+      box-shadow: 0 10px 28px -10px rgba(168, 85, 247, 0.13), 0 4px 10px -4px rgba(16, 185, 129, 0.06);
+    }
+
+    .metric-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(192, 132, 252, 0.75);
+      box-shadow: 0 14px 30px -10px rgba(168, 85, 247, 0.18), 0 6px 14px -4px rgba(16, 185, 129, 0.10);
+    }
+
+    /* Transições suaves para barras de progresso com efeito shimmer sutil */
+    .progress-bar-fill {
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: translateX(-100%);
+      animation: barShimmer 2.8s infinite;
+    }
+    @keyframes barShimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    /* Botão principal com brilho rosa-roxo */
+    .btn-chic-pink {
+      background: linear-gradient(135deg, #ec4899 0%, #c026d3 52%, #7e22ce 100%);
+      box-shadow: 0 6px 18px -4px rgba(168, 85, 247, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-chic-pink:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow: 0 10px 22px -4px rgba(168, 85, 247, 0.5);
+    }
+    .btn-chic-pink:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-950">
+  <!-- Contêiner principal centralizado e responsivo -->
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <!-- Cabeçalho decorado do aplicativo -->
+    <header class="glass-card rounded-3xl p-5 sm:p-6 mb-5 relative overflow-hidden">
+      <!-- Detalhes decorativos sutis nos cantos -->
+      <div class="pointer-events-none absolute -top-14 -right-14 w-48 h-48 rounded-full bg-gradient-to-br from-purple-300/35 via-pink-300/30 to-emerald-300/30 blur-2xl"></div>
+      <div class="pointer-events-none absolute -bottom-16 left-1/4 w-52 h-32 rounded-full bg-purple-200/30 blur-2xl"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <!-- Bloco esquerdo: Emblema minimalista + Identidade visual -->
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md ring-4 ring-purple-100/90 select-none" aria-hidden="true">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-purple-700 bg-purple-100/80 border border-purple-200/80 px-2.5 py-0.5 rounded-full">
+                Rotina &amp; Bem-estar
+              </span>
+              <span id="header-goal-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-900 border border-emerald-200/80">
+                Meta: 70,0 kg
+              </span>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-snug">
+              Meu Diário <span class="font-semibold text-purple-500">•</span> <span class="bg-gradient-to-r from-pink-600 via-purple-600 to-emerald-600 bg-clip-text text-transparent">Calorias, Macros &amp; Água</span>
+            </h1>
+
+            <!-- Chips visuais elegantes -->
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <span id="header-weight-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-white/90 text-slate-700 border border-purple-200/80 shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                <span>66,4 kg → <strong class="text-purple-700">70,0 kg</strong></span>
+              </span>
+              <span id="header-train-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50/85 text-emerald-900 border border-emerald-200/80 shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Treino • 30 min (5x/sem)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco direito: Cartões maiores de Meta Diária e Hidratação -->
+        <div class="grid grid-cols-2 gap-3 w-full sm:w-auto lg:min-w-[320px] shrink-0">
+          <div class="bg-gradient-to-br from-pink-50 via-purple-50/60 to-fuchsia-100/70 border border-purple-200/90 rounded-2xl px-4 py-3.5 shadow-xs">
+            <div class="text-[11px] uppercase tracking-wider font-extrabold text-purple-700">
+              Meta Diária
+            </div>
+            <div id="header-cal-target" class="text-xl sm:text-2xl font-extrabold text-purple-950 mt-1 tabular-nums leading-tight">2.480 kcal</div>
+            <div class="text-[11px] font-medium text-purple-700/80 mt-0.5">Superávit +300 kcal</div>
+          </div>
+
+          <div class="bg-gradient-to-br from-emerald-50 via-white to-teal-100/70 border border-emerald-200 rounded-2xl px-4 py-3.5 shadow-xs">
+            <div class="text-[11px] uppercase tracking-wider font-extrabold text-emerald-600">
+              Hidratação
+            </div>
+            <div id="header-water-target" class="text-xl sm:text-2xl font-extrabold text-emerald-950 mt-1 tabular-nums leading-tight">2.620 ml</div>
+            <div class="text-[11px] font-medium text-emerald-700/80 mt-0.5">Peso + treino diário</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação por abas estilizada -->
+      <nav class="relative flex flex-wrap gap-2 mt-5 pt-4 border-t border-purple-100/90" aria-label="Seções do aplicativo">
+        <button type="button" data-tab="painel" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-sm">
+          🌸 Hoje
+        </button>
+        <button type="button" data-tab="perfil" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80">
+          🌿 Perfil &amp; Metas
+        </button>
+        <button type="button" data-tab="historico" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80">
+          ✨ Histórico
+        </button>
+      </nav>
+    </header>
+
+    <!-- Mensagem de feedback não intrusiva -->
+    <div id="toast-banner" class="hidden mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all" role="status" aria-live="polite">
+      <span id="toast-message"></span>
+      <button type="button" id="toast-close" class="text-xs font-bold opacity-75 hover:opacity-100 cursor-pointer">Fechar</button>
+    </div>
+
+    <!-- ==================== ABA 1: HOJE ==================== -->
+    <section id="tab-painel" class="tab-content space-y-5">
+      <!-- Barra superior de data e ações rápidas -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="selected-date" class="text-sm font-bold text-pink-950 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+            Data:
+          </label>
+          <input type="date" id="selected-date" class="px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <button type="button" id="btn-today" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200/90 transition cursor-pointer">
+            Hoje
+          </button>
+          <button type="button" id="btn-next-friday" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/90 transition cursor-pointer" title="Ver o card e regras da próxima sexta-feira">
+            🌿 Ver sexta-feira
+          </button>
+        </div>
+
+        <!-- Atalhos rápidos de hidratação -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mr-0.5">Água rápida:</span>
+          <button type="button" id="btn-quick-water-250" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 transition cursor-pointer shadow-2xs">
+            +250 ml 💧
+          </button>
+          <button type="button" id="btn-quick-water-500" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white transition cursor-pointer shadow-xs">
+            +500 ml 🌿
+          </button>
+        </div>
+      </div>
+
+      <!-- Grade de progresso: Calorias, Proteínas, Carboidratos, Gorduras e Água -->
+      <div id="progress-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <!-- Cards renderizados dinamicamente via JS -->
+      </div>
+
+      <!-- Card especial exibido automaticamente quando a data selecionada é sexta-feira -->
+      <div id="friday-rule-banner" class="hidden glass-card border-2 border-emerald-300/90 rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-emerald-200/30 blur-2xl"></div>
+        <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-pink-600 to-rose-500 text-white shadow-2xs">
+                🌸 Sexta-feira — Regra Ativa
+              </span>
+              <span id="friday-no-red-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/80">
+                🌿 Sem carne vermelha e frango
+              </span>
+              <span id="friday-fast-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-pink-100 text-pink-900 border border-pink-200/80">
+                ⏳ Jejum das 08:00 às 12:00
+              </span>
+            </div>
+
+            <p id="friday-rule-copy" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Às sextas, evitamos carne vermelha e frango (priorizando peixe/tilápia, ovos, laticínios, feijão/grãos e tofu) e cumprimos uma janela de jejum de 4 horas (08:00 às 12:00) sem calorias. <strong>Sua meta total de calorias, macros e água continua a mesma</strong> para alcançar os 70 kg — basta concentrar as refeições fora da janela de 4h.
+            </p>
+          </div>
+
+          <!-- Controle interativo de janela de jejum de 4h e timer/status -->
+          <div id="friday-fast-widget" class="bg-gradient-to-br from-pink-50/90 via-white to-emerald-50/80 border border-pink-200/90 rounded-2xl p-3.5 shrink-0 lg:w-80 space-y-2.5 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-pink-900">Janela de Jejum (4h)</span>
+              <span id="friday-fast-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                08:00 – 12:00
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-600">Início</span>
+                <input type="time" id="friday-fast-start-today" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl border border-pink-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </label>
+              <div>
+                <span class="block text-[11px] font-semibold text-slate-600">Fim (+4h)</span>
+                <div id="friday-fast-end-today" class="mt-0.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/90 text-xs font-bold text-emerald-900">
+                  12:00
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div id="friday-timer-display" class="text-xs font-extrabold text-slate-800 tabular-nums">
+                Timer: 04:00:00
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-fast-timer-toggle" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer shadow-2xs">
+                  Iniciar 4h
+                </button>
+                <button type="button" id="btn-fast-timer-reset" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white hover:bg-pink-100 text-pink-900 border border-pink-200 transition cursor-pointer">
+                  Zerar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layout principal: Formulário rápido à esquerda / Lista de itens do dia à direita -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Formulário de lançamento rápido -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-7 h-7 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-sm font-bold">＋</span>
+            <h2 class="text-base font-extrabold text-slate-900">Adicionar item / refeição</h2>
+          </div>
+          <p class="text-xs text-rose-900/70 mb-4">Preencha os valores do alimento ou registre apenas água.</p>
+
+          <form id="entry-form" class="space-y-3.5" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="entry-date" class="block text-xs font-bold text-slate-700 mb-1">Data</label>
+                <input type="date" id="entry-date" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="entry-meal" class="block text-xs font-bold text-slate-700 mb-1">Refeição</label>
+                <select id="entry-meal" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                  <option value="Café da Manhã">☕ Café da Manhã</option>
+                  <option value="Almoço">🍽️ Almoço</option>
+                  <option value="Lanche">🍓 Lanche</option>
+                  <option value="Jantar">🌙 Jantar</option>
+                  <option value="Ceia">✨ Ceia</option>
+                  <option value="Hidratação">💧 Hidratação</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="entry-desc" class="block text-xs font-bold text-slate-700 mb-1">Alimento / Descrição *</label>
+                <input type="text" id="entry-desc" required placeholder="Ex.: Filé de tilápia, Copo de água" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="entry-qty" class="block text-xs font-bold text-slate-700 mb-1">Quantidade</label>
+                <input type="text" id="entry-qty" placeholder="Ex.: 1 unidade, 150g" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="entry-kcal" class="block text-xs font-bold text-slate-700 mb-1">Calorias (kcal)</label>
+                <input type="number" step="0.1" min="0" id="entry-kcal" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="entry-water" class="block text-xs font-bold text-emerald-800 mb-1">Água (ml)</label>
+                <input type="number" step="10" min="0" id="entry-water" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="entry-protein" class="block text-xs font-bold text-slate-700 mb-1">Proteínas (g)</label>
+                <input type="number" step="0.1" min="0" id="entry-protein" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="entry-carbs" class="block text-xs font-bold text-slate-700 mb-1">Carboidratos (g)</label>
+                <input type="number" step="0.1" min="0" id="entry-carbs" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="entry-fat" class="block text-xs font-bold text-slate-700 mb-1">Gorduras (g)</label>
+                <input type="number" step="0.1" min="0" id="entry-fat" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-chic-pink w-full py-2.5 px-4 rounded-xl text-white text-sm font-bold cursor-pointer">
+              ✨ Salvar no dia
+            </button>
+          </form>
+        </div>
+
+        <!-- Lista de lançamentos do dia agrupados por refeição -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">🌿</span>
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Itens registrados no dia</h2>
+                <p id="day-items-count" class="text-xs text-rose-900/70 font-medium">0 itens</p>
+              </div>
+            </div>
+            <button type="button" id="btn-clear-day" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-700 bg-rose-50/90 hover:bg-rose-100 border border-rose-200/80 transition cursor-pointer">
+              Limpar dia
+            </button>
+          </div>
+
+          <div id="day-entries-container" class="space-y-4">
+            <!-- Itens renderizados dinamicamente via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: HISTÓRICO ==================== -->
+    <section id="tab-historico" class="tab-content hidden space-y-5">
+      <div class="glass-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">✨ Histórico de Constância</h2>
+            <p class="text-xs sm:text-sm text-rose-900/75">
+              Comparativo diário de calorias, macronutrientes e água em relação às suas metas atuais.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span id="sqlite-status-pill" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/80">
+              🗄️ SQLite Ativo
+            </span>
+            <span id="history-summary-pill" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-pink-100 to-emerald-100 text-pink-950 border border-pink-200/80">
+              0 dias registrados
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra de backup e restauração do banco SQLite -->
+        <div class="mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50/90 via-white to-emerald-50/90 border border-pink-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs text-slate-700 leading-relaxed">
+            <strong class="text-slate-900 block">🗄️ Banco de Dados SQLite no Navegador (com Backup)</strong>
+            Seus dados ficam gravados em tabelas SQLite reais no navegador (IndexedDB/localStorage) e você pode baixar ou restaurar seu arquivo <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-900 font-semibold">.sqlite</code> a qualquer momento.
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="btn-export-sqlite" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition cursor-pointer shadow-xs">
+              ⬇️ Baixar .sqlite
+            </button>
+            <label for="input-import-sqlite" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-pink-50 text-pink-900 border border-pink-200 transition cursor-pointer shadow-2xs">
+              ⬆️ Importar .sqlite
+            </label>
+            <input type="file" id="input-import-sqlite" accept=".sqlite,.db,application/x-sqlite3,application/octet-stream" class="hidden" />
+          </div>
+        </div>
+
+        <div id="history-list" class="space-y-3.5">
+          <!-- Cards/linhas do histórico renderizados via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: PERFIL & METAS ==================== -->
+    <section id="tab-perfil" class="tab-content hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Formulário de dados pessoais e treino -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-6">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">🌸 Seu Perfil e Rotina</h2>
+          <p class="text-xs text-rose-900/75 mb-4">
+            Ajuste seus dados e treinos (ex.: MadFit seg a sex). Tudo recalcula automaticamente.
+          </p>
+
+          <form id="profile-form" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="prof-weight" class="block text-xs font-bold text-slate-700 mb-1">Peso Atual (kg)</label>
+                <input type="number" step="0.1" min="30" max="250" id="prof-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-goal-weight" class="block text-xs font-bold text-slate-700 mb-1">Meta de Peso (kg)</label>
+                <input type="number" step="0.1" min="30" max="250" id="prof-goal-weight" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label for="prof-height" class="block text-xs font-bold text-slate-700 mb-1">Altura (cm)</label>
+                <input type="number" step="1" min="120" max="230" id="prof-height" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-age" class="block text-xs font-bold text-slate-700 mb-1">Idade (anos)</label>
+                <input type="number" step="1" min="12" max="100" id="prof-age" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-sex" class="block text-xs font-bold text-slate-700 mb-1">Sexo</label>
+                <select id="prof-sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                  <option value="Feminino">Feminino</option>
+                  <option value="Masculino">Masculino</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label for="prof-train-min" class="block text-xs font-bold text-slate-700 mb-1">Treino diário (min)</label>
+                <input type="number" step="5" min="0" max="240" id="prof-train-min" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-train-days" class="block text-xs font-bold text-slate-700 mb-1">Dias treino / sem</label>
+                <input type="number" step="1" min="0" max="7" id="prof-train-days" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label for="prof-surplus" class="block text-xs font-bold text-slate-700 mb-1">Superávit (kcal/dia)</label>
+                <input type="number" step="50" min="-500" max="1000" id="prof-surplus" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button type="submit" class="btn-chic-pink px-5 py-2.5 rounded-xl text-white text-sm font-bold cursor-pointer">
+                ✨ Salvar e recalcular
+              </button>
+              <button type="button" id="btn-reset-profile" class="px-4 py-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 text-sm font-bold border border-pink-200/80 transition cursor-pointer">
+                Restaurar padrão
+              </button>
+            </div>
+          </form>
+
+          <!-- Configurações dedicadas da regra semanal de Sexta-feira -->
+          <div class="mt-6 pt-5 border-t border-pink-100 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🌿 Regra Semanal de Sexta-feira</h3>
+                <p class="text-xs text-rose-900/70">
+                  Aplica-se automaticamente às sextas-feiras sem reduzir suas metas diárias de calorias, macros ou água.
+                </p>
+              </div>
+              <span id="profile-friday-preview-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-gradient-to-r from-pink-100 to-emerald-100 text-pink-900 border border-pink-200/80">
+                Janela: 08:00 → 12:00
+              </span>
+            </div>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/90 cursor-pointer hover:bg-emerald-50 transition">
+              <input type="checkbox" id="friday-no-red-meat" class="mt-0.5 h-4 w-4 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-xs text-slate-800 leading-relaxed">
+                <strong class="text-emerald-950 block">Sem carne vermelha e frango às sextas</strong>
+                Evita carnes bovinas, suínas e frango/aves, priorizando peixe/tilápia, ovos, laticínios, feijão/grãos e tofu para manter sua meta de proteínas.
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-pink-50/80 border border-pink-200/90 cursor-pointer hover:bg-pink-50 transition">
+              <input type="checkbox" id="friday-fasting-4h" class="mt-0.5 h-4 w-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
+              <span class="text-xs text-slate-800 leading-relaxed">
+                <strong class="text-pink-950 block">Jejum de 4 horas às sextas (08:00 às 12:00)</strong>
+                Concentra as refeições fora da janela de jejum matinal de 4h, preservando a meta calórica total do dia para ganhar peso.
+              </span>
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="friday-fast-start" class="block text-xs font-bold text-slate-700 mb-1">Início do jejum (4h)</label>
+                <input type="time" id="friday-fast-start" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Término automático (+4 horas)</label>
+                <div id="friday-fast-end-profile" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/90 text-sm font-extrabold text-emerald-900">
+                  12:00
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Painel de cálculos automáticos e metas resultantes -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">✨ Metas Calculadas Automaticamente</h2>
+            <p class="text-xs text-rose-900/75">
+              Mifflin-St Jeor + fator de atividade + superávit calórico + hidratação por peso e treino.
+            </p>
+          </div>
+
+          <div id="calculated-metrics-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Métricas renderizadas via JS -->
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-r from-emerald-50/90 to-pink-50/80 border border-emerald-200/80 p-4 text-xs text-slate-800 space-y-1.5">
+            <div class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+              <span>🌿</span> Como as metas são definidas:
+            </div>
+            <p>• <strong>Proteínas:</strong> 1,8 g por kg do peso atual para apoiar ganho de massa magra.</p>
+            <p>• <strong>Gorduras:</strong> 0,9 g por kg do peso atual para saúde hormonal e saciedade.</p>
+            <p>• <strong>Carboidratos:</strong> restante calórico após proteínas (4 kcal/g) e gorduras (9 kcal/g).</p>
+            <p>• <strong>Água:</strong> (Peso em kg × 35 ml) + (Minutos de treino × 10 ml).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * META 70 — CALORIAS, MACROS & ÁGUA
+     * Aplicação web autônoma com persistência em localStorage e cálculo automático.
+     * =========================================================================
+     */
+
+    const STORAGE_KEYS = {
+      PROFILE: 'meta70_profile_v1',
+      ENTRIES_BY_DATE: 'meta70_entries_by_date_v1',
+      SELECTED_DATE: 'meta70_selected_date_v1',
+      FAST_TIMER: 'meta70_friday_fast_timer_v1',
+      SQLITE_DB_B64: 'meta70_sqlite_binary_v1'
+    };
+
+    const IDB_CONFIG = {
+      DB_NAME: 'Meta70SQLiteStorage',
+      STORE_NAME: 'databases',
+      KEY: 'main_sqlite_bytes'
+    };
+
+    let sqliteSQL = null;
+    let sqliteDB = null;
+
+    const FOUR_HOURS_SECONDS = 4 * 60 * 60;
+
+    const DEFAULT_PROFILE = {
+      weight: 66.4,
+      goalWeight: 70.0,
+      height: 170,
+      age: 22,
+      sex: 'Feminino',
+      trainMinutes: 30,
+      trainDays: 5,
+      surplus: 300,
+      fridayNoRedMeat: true,
+      fridayFasting4h: true,
+      fridayFastStart: '08:00'
+    };
+
+    // Palavras-chave para identificar carnes vermelhas, suínas e frango/aves em sextas-feiras
+    const RESTRICTED_FRIDAY_MEAT_KEYWORDS = [
+      'carne vermelha',
+      'carne bovina',
+      'bovina',
+      'boi',
+      'picanha',
+      'alcatra',
+      'patinho',
+      'contrafilé',
+      'contra file',
+      'acém',
+      'maminha',
+      'fraldinha',
+      'carne moída',
+      'carne moida',
+      'costela',
+      'cupim',
+      'carne de porco',
+      'porco',
+      'suína',
+      'suina',
+      'lombo',
+      'pernil',
+      'linguiça',
+      'linguica',
+      'bacon',
+      'calabresa',
+      'presunto',
+      'salsicha',
+      'cordeiro',
+      'cabrito',
+      'frango',
+      'peito de frango',
+      'coxa de frango',
+      'sobrecoxa',
+      'filé de frango',
+      'file de frango',
+      'galinha',
+      'peru',
+      'peito de peru',
+      'chester',
+      'ave',
+      'aves'
+    ];
+
+    /**
+     * Retorna a data de hoje no formato ISO local (YYYY-MM-DD).
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Converte YYYY-MM-DD para DD/MM/YYYY.
+     */
+    function formatDateBR(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    /**
+     * Formata números com separador decimal brasileiro.
+     */
+    function formatNum(val, decimals = 0) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    /**
+     * Verifica se uma data YYYY-MM-DD cai em uma sexta-feira.
+     */
+    function isFridayDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getDay() === 5;
+    }
+
+    /**
+     * Retorna a data YYYY-MM-DD da sexta-feira atual ou próxima a partir de baseISO.
+     */
+    function getNextFridayISO(baseISO) {
+      const [y, m, d] = (baseISO || getTodayISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const day = dt.getDay();
+      const diff = day <= 5 ? 5 - day : 6;
+      dt.setDate(dt.getDate() + diff);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    /**
+     * Soma 4 horas a um horário HH:MM.
+     */
+    function addFourHoursToTime(hhmm) {
+      const [hStr, mStr] = (hhmm || '08:00').split(':');
+      const h = (parseInt(hStr, 10) || 0 + 4) % 24;
+      const m = parseInt(mStr, 10) || 0;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    /**
+     * Formata segundos em HH:MM:SS.
+     */
+    function formatSecondsHMS(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    /**
+     * Verifica se a descrição do alimento contém carne vermelha, suína ou frango/aves.
+     */
+    function isRestrictedFridayMeat(desc) {
+      const normalized = String(desc || '').toLowerCase().trim();
+      return RESTRICTED_FRIDAY_MEAT_KEYWORDS.some((kw) => normalized.includes(kw));
+    }
+
+    /**
+     * Exibe um banner de feedback discreto no topo da tela.
+     */
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove(
+        'hidden',
+        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+        'bg-rose-50', 'border-rose-200', 'text-rose-900',
+        'bg-pink-50', 'border-pink-200', 'text-pink-900'
+      );
+
+      if (type === 'error') {
+        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      } else if (type === 'info') {
+        banner.classList.add('bg-pink-50', 'border-pink-200', 'text-pink-900');
+      } else {
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      }
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4500);
+    }
+
+    /**
+     * Gera os itens iniciais de exemplo para o primeiro acesso.
+     */
+    function buildSampleEntries() {
+      return [
+        { id: 'sample_1', meal: 'Café da Manhã', desc: 'Pão de forma tradicional', qty: '1 fatia (~25g)', kcal: 62, protein: 2.0, carbs: 12.5, fat: 0.8, water: 0 },
+        { id: 'sample_2', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0 },
+        { id: 'sample_3', meal: 'Café da Manhã', desc: 'Ovo inteiro (cozido/mexido)', qty: '1 unidade (~50g)', kcal: 72, protein: 6.3, carbs: 0.4, fat: 4.8, water: 0 },
+        { id: 'sample_4', meal: 'Almoço', desc: 'Arroz branco cozido', qty: '150g', kcal: 210, protein: 3.8, carbs: 42.0, fat: 0.3, water: 0 },
+        { id: 'sample_5', meal: 'Almoço', desc: 'Feijão carioca cozido', qty: '1 concha', kcal: 100, protein: 4.8, carbs: 13.6, fat: 0.5, water: 0 },
+        { id: 'sample_6', meal: 'Almoço', desc: 'Purê de batata', qty: '2 colheres', kcal: 100, protein: 1.8, carbs: 15.0, fat: 3.5, water: 0 },
+        { id: 'sample_7', meal: 'Almoço', desc: 'Filé de tilápia grelhado', qty: '3 filés', kcal: 180, protein: 36.0, carbs: 0.0, fat: 3.8, water: 0 },
+        { id: 'sample_8', meal: 'Almoço', desc: 'Farofa pronta', qty: '1 colher de serviço', kcal: 60, protein: 0.8, carbs: 18.0, fat: 3.5, water: 0 },
+        { id: 'sample_9', meal: 'Almoço', desc: 'Salada de repolho', qty: 'pouca', kcal: 0, protein: 0.3, carbs: 1.0, fat: 0.0, water: 0 },
+        { id: 'sample_10', meal: 'Lanche', desc: 'Pepsi tradicional', qty: '4 copos de festa (800ml)', kcal: 336, protein: 0.0, carbs: 84.0, fat: 0.0, water: 0 },
+        { id: 'sample_11', meal: 'Lanche', desc: 'Biscoito recheado Bauducco', qty: '1 unidade', kcal: 60, protein: 0.7, carbs: 8.5, fat: 2.5, water: 0 },
+        { id: 'sample_12', meal: 'Jantar', desc: 'Macarrão instantâneo (Miojo)', qty: '1 pacote (~85g)', kcal: 375, protein: 8.0, carbs: 51.0, fat: 15.0, water: 0 },
+        { id: 'sample_13', meal: 'Jantar', desc: 'Feijão carioca cozido', qty: '2 conchas', kcal: 200, protein: 9.6, carbs: 27.2, fat: 1.0, water: 0 },
+        { id: 'sample_14', meal: 'Ceia', desc: 'Maçã pequena (Turma da Mônica)', qty: '1 unidade (~80g)', kcal: 45, protein: 0.2, carbs: 12.2, fat: 0.1, water: 0 },
+        { id: 'sample_15', meal: 'Hidratação', desc: 'Água', qty: '2 garrafinhas (1000 ml)', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 1000 }
+      ];
+    }
+
+    /**
+     * Carrega o perfil do localStorage ou retorna o perfil padrão.
+     */
+    function loadProfile() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        if (!saved) return { ...DEFAULT_PROFILE };
+        const parsed = JSON.parse(saved);
+        return { ...DEFAULT_PROFILE, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+      } catch (err) {
+        console.error('Erro ao carregar perfil:', err);
+        return { ...DEFAULT_PROFILE };
+      }
+    }
+
+    /**
+     * Salva o perfil no localStorage e na tabela SQLite `perfil`.
+     */
+    function saveProfile(profile) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+      } catch (err) {
+        console.error('Erro ao salvar perfil:', err);
+        showToast('Não foi possível salvar o perfil no navegador.', 'error');
+      }
+      syncProfileToSQLite(profile);
+    }
+
+    /**
+     * Carrega os lançamentos agrupados por data.
+     * Se o localStorage estiver vazio, pré-carrega os exemplos do dia de hoje.
+     */
+    function loadEntriesByDate() {
+      const today = getTodayISO();
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.ENTRIES_BY_DATE);
+        if (saved === null) {
+          const initial = { [today]: buildSampleEntries() };
+          localStorage.setItem(STORAGE_KEYS.ENTRIES_BY_DATE, JSON.stringify(initial));
+          return initial;
+        }
+        const parsed = JSON.parse(saved);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (err) {
+        console.error('Erro ao carregar lançamentos:', err);
+        return { [today]: buildSampleEntries() };
+      }
+    }
+
+    /**
+     * Persiste os lançamentos por data no localStorage e na tabela SQLite `registros`.
+     */
+    function saveEntriesByDate(map) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ENTRIES_BY_DATE, JSON.stringify(map));
+      } catch (err) {
+        console.error('Erro ao salvar lançamentos:', err);
+        showToast('Erro ao salvar alterações no localStorage.', 'error');
+      }
+      syncEntriesToSQLite(map);
+    }
+
+    /**
+     * Lê e grava os bytes binários do banco SQLite no IndexedDB (capacidade ampla) + espelho.
+     */
+    function idbReadBytes() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(IDB_CONFIG.DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_CONFIG.STORE_NAME)) {
+              db.createObjectStore(IDB_CONFIG.STORE_NAME);
+            }
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
+            const getReq = tx.objectStore(IDB_CONFIG.STORE_NAME).get(IDB_CONFIG.KEY);
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function idbWriteBytes(uint8Arr) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB || !uint8Arr) {
+          resolve(false);
+          return;
+        }
+        try {
+          const req = indexedDB.open(IDB_CONFIG.DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_CONFIG.STORE_NAME)) {
+              db.createObjectStore(IDB_CONFIG.STORE_NAME);
+            }
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+            tx.objectStore(IDB_CONFIG.STORE_NAME).put(uint8Arr, IDB_CONFIG.KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          };
+          req.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    /**
+     * Garante a criação das tabelas relacionais SQLite (`perfil` e `registros`).
+     */
+    function ensureSQLiteSchema(db) {
+      db.run(`
+        CREATE TABLE IF NOT EXISTS perfil (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          weight REAL NOT NULL,
+          goal_weight REAL NOT NULL,
+          height REAL NOT NULL,
+          age INTEGER NOT NULL,
+          sex TEXT NOT NULL,
+          train_minutes INTEGER NOT NULL,
+          train_days INTEGER NOT NULL,
+          surplus REAL NOT NULL,
+          friday_no_red_meat INTEGER NOT NULL,
+          friday_fasting_4h INTEGER NOT NULL,
+          friday_fast_start TEXT NOT NULL,
+          custom_friday_start INTEGER DEFAULT 0
+        );
+      `);
+      db.run(`
+        CREATE TABLE IF NOT EXISTS registros (
+          id TEXT PRIMARY KEY,
+          date_iso TEXT NOT NULL,
+          meal TEXT NOT NULL,
+          description TEXT NOT NULL,
+          quantity TEXT,
+          kcal REAL DEFAULT 0,
+          protein REAL DEFAULT 0,
+          carbs REAL DEFAULT 0,
+          fat REAL DEFAULT 0,
+          water REAL DEFAULT 0
+        );
+      `);
+      db.run(`CREATE INDEX IF NOT EXISTS idx_registros_date ON registros(date_iso);`);
+    }
+
+    function persistSQLiteBinary() {
+      if (!sqliteDB) return;
+      try {
+        const binaryArray = sqliteDB.export();
+        idbWriteBytes(binaryArray);
+      } catch (err) {
+        console.error('Erro ao persistir SQLite:', err);
+      }
+    }
+
+    function syncProfileToSQLite(profile) {
+      if (!sqliteDB) return;
+      try {
+        ensureSQLiteSchema(sqliteDB);
+        const stmt = sqliteDB.prepare(`
+          INSERT OR REPLACE INTO perfil (
+            id, weight, goal_weight, height, age, sex,
+            train_minutes, train_days, surplus,
+            friday_no_red_meat, friday_fasting_4h, friday_fast_start, custom_friday_start
+          ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        `);
+        stmt.run([
+          Number(profile.weight) || 66.4,
+          Number(profile.goalWeight) || 70.0,
+          Number(profile.height) || 170,
+          Number(profile.age) || 22,
+          profile.sex || 'Feminino',
+          Number(profile.trainMinutes) || 30,
+          Number(profile.trainDays) || 5,
+          Number(profile.surplus) || 300,
+          profile.fridayNoRedMeat ? 1 : 0,
+          profile.fridayFasting4h ? 1 : 0,
+          profile.fridayFastStart || '08:00',
+          profile._customFridayStart ? 1 : 0
+        ]);
+        stmt.free();
+        persistSQLiteBinary();
+      } catch (err) {
+        console.error('Erro ao gravar perfil no SQLite:', err);
+      }
+    }
+
+    function syncEntriesToSQLite(entriesMap) {
+      if (!sqliteDB) return;
+      try {
+        ensureSQLiteSchema(sqliteDB);
+        sqliteDB.run('BEGIN TRANSACTION;');
+        sqliteDB.run('DELETE FROM registros;');
+        const stmt = sqliteDB.prepare(`
+          INSERT INTO registros (id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        `);
+        Object.keys(entriesMap || {}).forEach((dateIso) => {
+          const list = entriesMap[dateIso] || [];
+          list.forEach((item) => {
+            stmt.run([
+              String(item.id),
+              String(dateIso),
+              String(item.meal || 'Outros'),
+              String(item.desc || ''),
+              String(item.qty || ''),
+              Number(item.kcal) || 0,
+              Number(item.protein) || 0,
+              Number(item.carbs) || 0,
+              Number(item.fat) || 0,
+              Number(item.water) || 0
+            ]);
+          });
+        });
+        stmt.free();
+        sqliteDB.run('COMMIT;');
+        persistSQLiteBinary();
+      } catch (err) {
+        try { sqliteDB.run('ROLLBACK;'); } catch (_) {}
+        console.error('Erro ao gravar registros no SQLite:', err);
+      }
+    }
+
+    function hydrateStateFromSQLite(db) {
+      ensureSQLiteSchema(db);
+      const profRes = db.exec('SELECT * FROM perfil WHERE id = 1 LIMIT 1;');
+      if (profRes.length && profRes[0].values.length) {
+        const cols = profRes[0].columns;
+        const row = profRes[0].values[0];
+        const obj = {};
+        cols.forEach((c, idx) => { obj[c] = row[idx]; });
+        state.profile = {
+          weight: Number(obj.weight) || DEFAULT_PROFILE.weight,
+          goalWeight: Number(obj.goal_weight) || DEFAULT_PROFILE.goalWeight,
+          height: Number(obj.height) || DEFAULT_PROFILE.height,
+          age: Number(obj.age) || DEFAULT_PROFILE.age,
+          sex: obj.sex === 'Masculino' ? 'Masculino' : 'Feminino',
+          trainMinutes: Number(obj.train_minutes) || 0,
+          trainDays: Number(obj.train_days) || 0,
+          surplus: Number(obj.surplus) || 0,
+          fridayNoRedMeat: Boolean(obj.friday_no_red_meat),
+          fridayFasting4h: Boolean(obj.friday_fasting_4h),
+          fridayFastStart: obj.friday_fast_start || '08:00',
+          _customFridayStart: Boolean(obj.custom_friday_start)
+        };
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
+      }
+
+      const regRes = db.exec('SELECT id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water FROM registros;');
+      const rebuiltMap = {};
+      if (regRes.length && regRes[0].values.length) {
+        regRes[0].values.forEach((r) => {
+          const [id, dateIso, meal, desc, qty, kcal, protein, carbs, fat, water] = r;
+          if (!rebuiltMap[dateIso]) rebuiltMap[dateIso] = [];
+          rebuiltMap[dateIso].push({
+            id,
+            meal,
+            desc,
+            qty: qty || '',
+            kcal: Number(kcal) || 0,
+            protein: Number(protein) || 0,
+            carbs: Number(carbs) || 0,
+            fat: Number(fat) || 0,
+            water: Number(water) || 0
+          });
+        });
+      }
+      state.entriesByDate = rebuiltMap;
+      localStorage.setItem(STORAGE_KEYS.ENTRIES_BY_DATE, JSON.stringify(rebuiltMap));
+    }
+
+    /**
+     * Inicializa o motor SQLite (sql.js) no navegador e sincroniza os dados existentes.
+     */
+    async function initSQLiteEngine() {
+      const statusPill = document.getElementById('sqlite-status-pill');
+      if (typeof window.initSqlJs !== 'function') {
+        if (statusPill) statusPill.textContent = '🗄️ Armazenamento Local';
+        return;
+      }
+      try {
+        sqliteSQL = await window.initSqlJs({
+          locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+        });
+        const existingBytes = await idbReadBytes();
+        if (existingBytes && existingBytes.byteLength > 0) {
+          sqliteDB = new sqliteSQL.Database(new Uint8Array(existingBytes));
+          hydrateStateFromSQLite(sqliteDB);
+          fillProfileForm();
+          renderDailyPanel();
+          if (state.activeTab === 'historico') renderHistory();
+        } else {
+          sqliteDB = new sqliteSQL.Database();
+          ensureSQLiteSchema(sqliteDB);
+          syncProfileToSQLite(state.profile);
+          syncEntriesToSQLite(state.entriesByDate);
+        }
+        if (statusPill) statusPill.textContent = '🗄️ SQLite Ativo';
+      } catch (err) {
+        console.error('Falha ao iniciar SQLite:', err);
+        if (statusPill) statusPill.textContent = '🗄️ Armazenamento Local';
+      }
+    }
+
+    /**
+     * Exporta e baixa o arquivo físico `meta70_dieta.sqlite`.
+     */
+    function exportSQLiteFile() {
+      if (!sqliteDB) {
+        showToast('Banco SQLite ainda inicializando. Tente novamente em instantes.', 'info');
+        return;
+      }
+      syncProfileToSQLite(state.profile);
+      syncEntriesToSQLite(state.entriesByDate);
+      const data = sqliteDB.export();
+      const blob = new Blob([data], { type: 'application/x-sqlite3' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `meta70_dieta_${getTodayISO()}.sqlite`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo .sqlite baixado com sucesso!');
+    }
+
+    /**
+     * Importa um arquivo `.sqlite` enviado pelo usuário e substitui os dados atuais.
+     */
+    async function importSQLiteFile(file) {
+      if (!file || !sqliteSQL) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const candidateDB = new sqliteSQL.Database(new Uint8Array(buffer));
+        hydrateStateFromSQLite(candidateDB);
+        sqliteDB = candidateDB;
+        persistSQLiteBinary();
+        fillProfileForm();
+        renderDailyPanel();
+        renderHistory();
+        showToast('Banco .sqlite importado e restaurado com sucesso!');
+      } catch (err) {
+        console.error('Erro ao importar arquivo SQLite:', err);
+        showToast('Arquivo .sqlite inválido ou incompatível.', 'error');
+      }
+    }
+
+    /**
+     * Carrega o estado do timer de jejum de 4 horas salvo no localStorage.
+     */
+    function loadFastTimerState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FAST_TIMER);
+        if (!raw) {
+          return { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+        }
+        const parsed = JSON.parse(raw);
+        let remainingSec = Number.isFinite(Number(parsed.remainingSec))
+          ? Math.max(0, Math.min(FOUR_HOURS_SECONDS, Number(parsed.remainingSec)))
+          : FOUR_HOURS_SECONDS;
+        let running = Boolean(parsed.running);
+        const lastTickMs = Number(parsed.lastTickMs) || null;
+
+        if (running && lastTickMs) {
+          const elapsedSec = Math.floor((Date.now() - lastTickMs) / 1000);
+          if (elapsedSec > 0) {
+            remainingSec = Math.max(0, remainingSec - elapsedSec);
+          }
+          if (remainingSec === 0) {
+            running = false;
+          }
+        }
+
+        return { remainingSec, running, lastTickMs: running ? Date.now() : null };
+      } catch (_) {
+        return { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+      }
+    }
+
+    function saveFastTimerState(timerObj) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FAST_TIMER, JSON.stringify(timerObj));
+      } catch (_) {
+        // Ignora falha de armazenamento em modos restritos
+      }
+    }
+
+    /**
+     * Calcula IMC, TMB (Mifflin-St Jeor), GET, Metas de Calorias, Macros e Água.
+     */
+    function calculateTargets(profile) {
+      const weight = Math.max(20, Number(profile.weight) || 66.4);
+      const goalWeight = Math.max(20, Number(profile.goalWeight) || 70.0);
+      const heightCm = Math.max(100, Number(profile.height) || 170);
+      const heightM = heightCm / 100;
+      const age = Math.max(10, Number(profile.age) || 22);
+      const sex = profile.sex === 'Masculino' ? 'Masculino' : 'Feminino';
+      const trainMinutes = Math.max(0, Number(profile.trainMinutes) || 0);
+      const trainDays = Math.min(7, Math.max(0, Number(profile.trainDays) || 0));
+      const surplus = Number.isFinite(Number(profile.surplus)) ? Number(profile.surplus) : 300;
+
+      // IMC atual e na meta
+      const imcCurrent = weight / (heightM * heightM);
+      const imcGoal = goalWeight / (heightM * heightM);
+
+      // Equação de Mifflin-St Jeor para Taxa Metabólica Basal (TMB)
+      const sexOffset = sex === 'Masculino' ? 5 : -161;
+      const tmb = (10 * weight) + (6.25 * heightCm) - (5 * age) + sexOffset;
+
+      // Fator de atividade baseado na frequência semanal de treino
+      let activityFactor = 1.2;
+      if (trainDays >= 6) {
+        activityFactor = 1.65;
+      } else if (trainDays >= 4) {
+        activityFactor = 1.5;
+      } else if (trainDays >= 2) {
+        activityFactor = 1.375;
+      } else if (trainDays === 1) {
+        activityFactor = 1.28;
+      }
+
+      // Gasto Energético Diário Total (GET)
+      const get = tmb * activityFactor;
+
+      // Meta Calórica Diária com superávit
+      const calories = Math.max(1000, Math.round(get + surplus));
+
+      // Macros: Proteína 1,8 g/kg; Gordura 0,9 g/kg; Carboidrato = restante calórico
+      const protein = Math.round(weight * 1.8);
+      const fat = Math.round(weight * 0.9);
+      const remainingKcalForCarbs = Math.max(0, calories - (protein * 4) - (fat * 9));
+      const carbs = Math.round(remainingKcalForCarbs / 4);
+
+      // Meta de Água Diária: (peso * 35) + (minutos_treino * 10) em ml
+      const waterMl = Math.round((weight * 35) + (trainMinutes * 10));
+
+      return {
+        imcCurrent,
+        imcGoal,
+        tmb: Math.round(tmb),
+        get: Math.round(get),
+        activityFactor,
+        calories,
+        protein,
+        fat,
+        carbs,
+        waterMl,
+        weightDiff: goalWeight - weight
+      };
+    }
+
+    /**
+     * Soma os totais de um array de itens de um dia.
+     */
+    function sumEntries(entries = []) {
+      return entries.reduce(
+        (acc, item) => {
+          acc.kcal += Number(item.kcal) || 0;
+          acc.protein += Number(item.protein) || 0;
+          acc.carbs += Number(item.carbs) || 0;
+          acc.fat += Number(item.fat) || 0;
+          acc.water += Number(item.water) || 0;
+          return acc;
+        },
+        { kcal: 0, protein: 0, carbs: 0, fat: 0, water: 0 }
+      );
+    }
+
+    // Estado global da aplicação
+    const state = {
+      profile: loadProfile(),
+      entriesByDate: loadEntriesByDate(),
+      selectedDate: localStorage.getItem(STORAGE_KEYS.SELECTED_DATE) || getTodayISO(),
+      activeTab: 'painel',
+      fastTimer: loadFastTimerState()
+    };
+
+    let fastTimerInterval = null;
+
+    /**
+     * Atualiza a exibição do timer e janela de 4h no card de sexta-feira.
+     */
+    function updateFridayTimerUI() {
+      const timerDisplay = document.getElementById('friday-timer-display');
+      const toggleBtn = document.getElementById('btn-fast-timer-toggle');
+      const statusPill = document.getElementById('friday-fast-status-pill');
+      const startInput = document.getElementById('friday-fast-start-today');
+      const endBox = document.getElementById('friday-fast-end-today');
+
+      const startTime = state.profile.fridayFastStart || '14:00';
+      const endTime = addFourHoursToTime(startTime);
+
+      if (startInput && document.activeElement !== startInput) {
+        startInput.value = startTime;
+      }
+      if (endBox) {
+        endBox.textContent = endTime;
+      }
+      if (timerDisplay) {
+        timerDisplay.textContent = `Timer: ${formatSecondsHMS(state.fastTimer.remainingSec)}`;
+      }
+      if (toggleBtn) {
+        if (state.fastTimer.running) {
+          toggleBtn.textContent = 'Pausar';
+          toggleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-600 hover:bg-pink-700 text-white transition cursor-pointer';
+        } else {
+          toggleBtn.textContent = state.fastTimer.remainingSec < FOUR_HOURS_SECONDS && state.fastTimer.remainingSec > 0
+            ? 'Retomar'
+            : 'Iniciar 4h';
+          toggleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer';
+        }
+      }
+      if (statusPill) {
+        if (state.fastTimer.running) {
+          statusPill.textContent = 'Em andamento';
+          statusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-900';
+        } else if (state.fastTimer.remainingSec === 0) {
+          statusPill.textContent = '4h concluídas!';
+          statusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          statusPill.textContent = `${startTime} – ${endTime}`;
+          statusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+      }
+    }
+
+    /**
+     * Inicia ou pausa o intervalo de contagem regressiva de 4 horas.
+     */
+    function syncFastTimerInterval() {
+      if (fastTimerInterval) {
+        clearInterval(fastTimerInterval);
+        fastTimerInterval = null;
+      }
+
+      if (state.fastTimer.running) {
+        state.fastTimer.lastTickMs = Date.now();
+        saveFastTimerState(state.fastTimer);
+
+        fastTimerInterval = setInterval(() => {
+          if (!state.fastTimer.running) return;
+          if (state.fastTimer.remainingSec > 1) {
+            state.fastTimer.remainingSec -= 1;
+            state.fastTimer.lastTickMs = Date.now();
+            saveFastTimerState(state.fastTimer);
+            updateFridayTimerUI();
+          } else {
+            state.fastTimer.remainingSec = 0;
+            state.fastTimer.running = false;
+            state.fastTimer.lastTickMs = null;
+            saveFastTimerState(state.fastTimer);
+            updateFridayTimerUI();
+            if (fastTimerInterval) {
+              clearInterval(fastTimerInterval);
+              fastTimerInterval = null;
+            }
+            showToast('Janela de jejum de 4 horas concluída! Refeições liberadas dentro da sua meta diária.');
+          }
+        }, 1000);
+      }
+    }
+
+    /**
+     * Renderiza o aviso/card de Sexta-feira na aba Hoje quando aplicável.
+     */
+    function renderFridayBanner() {
+      const banner = document.getElementById('friday-rule-banner');
+      if (!banner) return;
+
+      const isFri = isFridayDate(state.selectedDate);
+      const hasAnyRule = Boolean(state.profile.fridayNoRedMeat || state.profile.fridayFasting4h);
+
+      if (!isFri || !hasAnyRule) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+
+      const redBadge = document.getElementById('friday-no-red-badge');
+      const fastBadge = document.getElementById('friday-fast-badge');
+      const fastWidget = document.getElementById('friday-fast-widget');
+      const copyEl = document.getElementById('friday-rule-copy');
+
+      redBadge.classList.toggle('hidden', !state.profile.fridayNoRedMeat);
+      fastBadge.classList.toggle('hidden', !state.profile.fridayFasting4h);
+      fastWidget.classList.toggle('hidden', !state.profile.fridayFasting4h);
+
+      const parts = [];
+      if (state.profile.fridayNoRedMeat) {
+        parts.push('sem carne vermelha e sem frango (priorizando peixe/tilápia, ovos, laticínios, feijão/grãos e tofu)');
+      }
+      if (state.profile.fridayFasting4h) {
+        const startTime = state.profile.fridayFastStart || '08:00';
+        const endTime = addFourHoursToTime(startTime);
+        parts.push(`jejum de 4 horas das ${startTime} às ${endTime}`);
+        fastBadge.textContent = `Jejum das ${startTime} às ${endTime}`;
+      }
+
+      copyEl.innerHTML = `Hoje é sexta-feira: regra ativa com <strong>${parts.join(' e ')}</strong>. <strong>Sua meta total de calorias, proteínas, carboidratos, gorduras e água continua igual</strong> para chegar aos 70 kg — basta concentrar as refeições fora da janela de 4h.`;
+
+      updateFridayTimerUI();
+    }
+
+    /**
+     * Alterna entre as abas principais do aplicativo.
+     */
+    function setActiveTab(tabName) {
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.tab-content').forEach((section) => {
+        section.classList.add('hidden');
+      });
+
+      const targetSection = document.getElementById(`tab-${tabName}`);
+      if (targetSection) {
+        targetSection.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (isCurrent) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80';
+        }
+      });
+
+      if (tabName === 'historico') {
+        renderHistory();
+      } else if (tabName === 'perfil') {
+        renderProfileMetrics();
+      }
+    }
+
+    /**
+     * Renderiza cabeçalho e cards de progresso diário.
+     */
+    function renderDailyPanel() {
+      const targets = calculateTargets(state.profile);
+      const dayEntries = state.entriesByDate[state.selectedDate] || [];
+      const totals = sumEntries(dayEntries);
+
+      // Atualiza cabeçalho com chips dinâmicos
+      const diffKg = targets.weightDiff;
+      const diffBadge = diffKg > 0
+        ? `🎯 Faltam +${formatNum(diffKg, 1)} kg`
+        : diffKg < 0
+          ? `🎯 Meta: ${formatNum(state.profile.goalWeight, 1)} kg`
+          : '✨ Meta de peso atingida!';
+      document.getElementById('header-goal-badge').textContent = diffBadge;
+
+      const weightPill = document.getElementById('header-weight-pill');
+      if (weightPill) {
+        weightPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span><span>${formatNum(state.profile.weight, 1)} kg → <strong class="text-purple-700">${formatNum(state.profile.goalWeight, 1)} kg</strong></span>`;
+      }
+      const trainPill = document.getElementById('header-train-pill');
+      if (trainPill) {
+        trainPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Treino • ${state.profile.trainMinutes} min (${state.profile.trainDays}x/sem)</span>`;
+      }
+
+      document.getElementById('header-cal-target').textContent = `${formatNum(targets.calories)} kcal`;
+      document.getElementById('header-water-target').textContent = `${formatNum(targets.waterMl)} ml`;
+
+      // Sincroniza seletores de data
+      document.getElementById('selected-date').value = state.selectedDate;
+      document.getElementById('entry-date').value = state.selectedDate;
+
+      // Definição dos 5 cards de acompanhamento com ícones e degradês rosa, roxo + verde
+      const metrics = [
+        {
+          label: 'Calorias',
+          icon: '🔥',
+          consumed: totals.kcal,
+          target: targets.calories,
+          unit: 'kcal',
+          decimals: 0,
+          barColor: 'bg-gradient-to-r from-pink-500 to-rose-500',
+          badgeBg: 'bg-pink-100 text-pink-800',
+          iconBg: 'bg-pink-100/90 text-pink-700'
+        },
+        {
+          label: 'Proteínas',
+          icon: '🌿',
+          consumed: totals.protein,
+          target: targets.protein,
+          unit: 'g',
+          decimals: 1,
+          barColor: 'bg-gradient-to-r from-emerald-500 to-green-500',
+          badgeBg: 'bg-emerald-100 text-emerald-800',
+          iconBg: 'bg-emerald-100/90 text-emerald-700'
+        },
+        {
+          label: 'Carboidratos',
+          icon: '🍓',
+          consumed: totals.carbs,
+          target: targets.carbs,
+          unit: 'g',
+          decimals: 1,
+          barColor: 'bg-gradient-to-r from-purple-500 to-violet-500',
+          badgeBg: 'bg-purple-100 text-purple-900',
+          iconBg: 'bg-purple-100/90 text-purple-700'
+        },
+        {
+          label: 'Gorduras',
+          icon: '🥑',
+          consumed: totals.fat,
+          target: targets.fat,
+          unit: 'g',
+          decimals: 1,
+          barColor: 'bg-gradient-to-r from-fuchsia-500 to-pink-500',
+          badgeBg: 'bg-fuchsia-100 text-fuchsia-800',
+          iconBg: 'bg-fuchsia-100/90 text-fuchsia-700'
+        },
+        {
+          label: 'Água',
+          icon: '💧',
+          consumed: totals.water,
+          target: targets.waterMl,
+          unit: 'ml',
+          decimals: 0,
+          barColor: 'bg-gradient-to-r from-teal-500 to-emerald-500',
+          badgeBg: 'bg-teal-100 text-teal-900',
+          iconBg: 'bg-teal-100/90 text-teal-700'
+        }
+      ];
+
+      const gridEl = document.getElementById('progress-cards-grid');
+      gridEl.innerHTML = metrics.map((m) => {
+        const pctRaw = m.target > 0 ? (m.consumed / m.target) * 100 : 0;
+        const pctWidth = Math.min(100, Math.max(0, pctRaw));
+        const remaining = m.target - m.consumed;
+
+        let remainingText = '';
+        if (remaining > 0) {
+          remainingText = `Faltam ${formatNum(remaining, m.decimals)} ${m.unit}`;
+        } else if (remaining === 0) {
+          remainingText = '✨ Meta atingida!';
+        } else {
+          remainingText = `+${formatNum(Math.abs(remaining), m.decimals)} ${m.unit} acima`;
+        }
+
+        return `
+          <div class="glass-card metric-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-6 h-6 rounded-lg ${m.iconBg} flex items-center justify-center text-xs">${m.icon}</span>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">${m.label}</span>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${m.badgeBg}">${Math.round(pctRaw)}%</span>
+              </div>
+              <div class="text-lg font-extrabold text-slate-900 leading-tight">
+                ${formatNum(m.consumed, m.decimals)}
+                <span class="text-xs font-medium text-slate-400">/ ${formatNum(m.target, 0)} ${m.unit}</span>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="w-full h-2.5 bg-pink-100/80 rounded-full overflow-hidden p-0.5">
+                <div class="progress-bar-fill h-full rounded-full ${m.barColor}" style="width: ${pctWidth}%"></div>
+              </div>
+              <div class="text-xs font-semibold text-slate-600 mt-2">${remainingText}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderDayEntriesList(dayEntries);
+      renderFridayBanner();
+    }
+
+    /**
+     * Renderiza os itens do dia agrupados por refeição com selos delicados e botão de excluir.
+     */
+    function renderDayEntriesList(dayEntries) {
+      const container = document.getElementById('day-entries-container');
+      const countEl = document.getElementById('day-items-count');
+
+      countEl.textContent = `${dayEntries.length} ${dayEntries.length === 1 ? 'item' : 'itens'} em ${formatDateBR(state.selectedDate)}`;
+
+      if (!dayEntries.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-pink-300/80 bg-gradient-to-br from-pink-50/60 to-emerald-50/40">
+            <div class="text-2xl mb-1.5">🌸🌿</div>
+            <p class="text-sm font-bold text-slate-800">Nenhum item registrado nesta data ainda.</p>
+            <p class="text-xs text-rose-900/75 mt-1">Use o formulário ao lado ou os botões rápidos de água acima.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const mealMeta = {
+        'Café da Manhã': { icon: '☕', badge: 'bg-pink-100 text-pink-800 border-pink-200/80' },
+        'Almoço': { icon: '🍽️', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200/80' },
+        'Lanche': { icon: '🍓', badge: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-200/80' },
+        'Jantar': { icon: '🌙', badge: 'bg-rose-100 text-rose-800 border-rose-200/80' },
+        'Ceia': { icon: '✨', badge: 'bg-purple-100 text-purple-800 border-purple-200/80' },
+        'Hidratação': { icon: '💧', badge: 'bg-teal-100 text-teal-900 border-teal-200/80' }
+      };
+
+      const mealOrder = ['Café da Manhã', 'Almoço', 'Lanche', 'Jantar', 'Ceia', 'Hidratação'];
+      const grouped = {};
+      dayEntries.forEach((item) => {
+        const meal = item.meal || 'Outros';
+        if (!grouped[meal]) grouped[meal] = [];
+        grouped[meal].push(item);
+      });
+
+      const orderedMeals = [
+        ...mealOrder.filter((m) => grouped[m] && grouped[m].length > 0),
+        ...Object.keys(grouped).filter((m) => !mealOrder.includes(m))
+      ];
+
+      container.innerHTML = orderedMeals.map((mealName) => {
+        const items = grouped[mealName];
+        const mealTotals = sumEntries(items);
+        const styleInfo = mealMeta[mealName] || { icon: '🍴', badge: 'bg-pink-100 text-pink-800 border-pink-200' };
+
+        const rowsHtml = items.map((item) => {
+          const waterPart = item.water > 0
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 text-emerald-900 border border-emerald-200/80">💧 +${formatNum(item.water)} ml</span>`
+            : '';
+
+          return `
+            <div class="flex items-start sm:items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-white/85 hover:bg-pink-50/90 transition border border-pink-100/90 shadow-2xs">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(item.desc)}</span>
+                  ${item.qty ? `<span class="text-xs text-slate-500">(${escapeHTML(item.qty)})</span>` : ''}
+                  ${waterPart}
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  <strong class="text-pink-700">${formatNum(item.kcal, 0)} kcal</strong>
+                  • P: ${formatNum(item.protein, 1)}g
+                  • C: ${formatNum(item.carbs, 1)}g
+                  • G: ${formatNum(item.fat, 1)}g
+                </div>
+              </div>
+              <button
+                type="button"
+                data-delete-id="${item.id}"
+                class="delete-entry-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-500 hover:text-rose-800 hover:bg-rose-100/80 transition cursor-pointer"
+                title="Excluir item"
+              >
+                Excluir
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="border border-pink-200/75 rounded-2xl p-3.5 bg-gradient-to-br from-pink-50/40 via-white/70 to-emerald-50/30">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-pink-100/90">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${styleInfo.badge}">
+                <span>${styleInfo.icon}</span>
+                <span>${escapeHTML(mealName)}</span>
+              </span>
+              <span class="text-xs font-bold text-emerald-800">
+                ${formatNum(mealTotals.kcal, 0)} kcal • P ${formatNum(mealTotals.protein, 1)}g • C ${formatNum(mealTotals.carbs, 1)}g • G ${formatNum(mealTotals.fat, 1)}g${mealTotals.water > 0 ? ` • ${formatNum(mealTotals.water)} ml` : ''}
+              </span>
+            </div>
+            <div class="space-y-2">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Liga eventos de exclusão de cada item
+      container.querySelectorAll('.delete-entry-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.deleteId;
+          deleteEntry(id);
+        });
+      });
+    }
+
+    /**
+     * Escapa caracteres especiais para evitar injeção em HTML dinâmico.
+     */
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Adiciona um item a uma data específica (padrão: data selecionada) e atualiza a tela.
+     */
+    function addEntryToDate(entry, targetDate = state.selectedDate) {
+      const validDate = targetDate && /^\d{4}-\d{2}-\d{2}$/.test(targetDate) ? targetDate : state.selectedDate;
+      if (!state.entriesByDate[validDate]) {
+        state.entriesByDate[validDate] = [];
+      }
+      state.entriesByDate[validDate].push(entry);
+      saveEntriesByDate(state.entriesByDate);
+
+      if (validDate !== state.selectedDate) {
+        state.selectedDate = validDate;
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+      }
+
+      renderDailyPanel();
+      if (state.activeTab === 'historico') {
+        renderHistory();
+      }
+    }
+
+    /**
+     * Remove um item pelo ID da data selecionada.
+     */
+    function deleteEntry(entryId) {
+      const list = state.entriesByDate[state.selectedDate] || [];
+      const filtered = list.filter((item) => item.id !== entryId);
+      state.entriesByDate[state.selectedDate] = filtered;
+      saveEntriesByDate(state.entriesByDate);
+      renderDailyPanel();
+      if (state.activeTab === 'historico') {
+        renderHistory();
+      }
+      showToast('Item removido do dia.', 'info');
+    }
+
+    /**
+     * Adiciona água rapidamente (+250 ml ou +500 ml).
+     */
+    function addQuickWater(ml) {
+      const entry = {
+        id: `water_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        meal: 'Hidratação',
+        desc: 'Água',
+        qty: `${ml} ml`,
+        kcal: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+        water: ml
+      };
+      addEntryToDate(entry, state.selectedDate);
+      showToast(`+${ml} ml de água adicionados em ${formatDateBR(state.selectedDate)}.`);
+    }
+
+    /**
+     * Renderiza a aba de Histórico com resumo de cada data registrada.
+     */
+    function renderHistory() {
+      const targets = calculateTargets(state.profile);
+      const dates = Object.keys(state.entriesByDate)
+        .filter((d) => Array.isArray(state.entriesByDate[d]) && state.entriesByDate[d].length > 0)
+        .sort((a, b) => b.localeCompare(a));
+
+      const pillEl = document.getElementById('history-summary-pill');
+      const listEl = document.getElementById('history-list');
+
+      pillEl.textContent = `${dates.length} ${dates.length === 1 ? 'dia registrado' : 'dias registrados'}`;
+
+      if (!dates.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-pink-200 bg-pink-50/40">
+            <p class="text-sm font-semibold text-slate-700">Ainda não há dias com registros.</p>
+            <p class="text-xs text-rose-900/70 mt-1">Vá até a aba Hoje e comece a lançar suas refeições e água.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = dates.map((dateStr) => {
+        const items = state.entriesByDate[dateStr];
+        const t = sumEntries(items);
+        const calPct = targets.calories > 0 ? Math.round((t.kcal / targets.calories) * 100) : 0;
+        const waterPct = targets.waterMl > 0 ? Math.round((t.water / targets.waterMl) * 100) : 0;
+        const diff = targets.calories - t.kcal;
+        const diffLabel = diff > 0
+          ? `Faltaram ${formatNum(diff)} kcal`
+          : diff === 0
+            ? 'Meta exata'
+            : `+${formatNum(Math.abs(diff))} kcal`;
+        const isFri = isFridayDate(dateStr);
+        const fridayTagHtml = isFri
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200/80">Sexta • Sem carne vermelha/frango + Jejum 4h</span>`
+          : '';
+
+        return `
+          <div class="border border-pink-200/80 rounded-2xl p-4 hover:border-pink-400 transition bg-pink-50/35">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-pink-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">${formatDateBR(dateStr)}</span>
+                ${fridayTagHtml}
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800">${diffLabel}</span>
+                <span class="text-xs text-slate-500">(${items.length} ${items.length === 1 ? 'item' : 'itens'})</span>
+              </div>
+              <button
+                type="button"
+                data-open-date="${dateStr}"
+                class="open-day-btn self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition cursor-pointer"
+              >
+                Abrir dia
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3 text-xs">
+              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
+                <div class="text-slate-400 font-medium">Calorias</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.kcal, 0)} <span class="text-[11px] font-normal text-slate-500">/ ${formatNum(targets.calories)}</span></div>
+                <div class="text-[11px] text-pink-700 font-semibold mt-0.5">${calPct}% da meta</div>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
+                <div class="text-slate-400 font-medium">Proteínas</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.protein, 1)}g <span class="text-[11px] font-normal text-slate-500">/ ${targets.protein}g</span></div>
+                <div class="text-[11px] text-emerald-700 font-medium mt-0.5">Meta: ${targets.protein}g</div>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
+                <div class="text-slate-400 font-medium">Carboidratos</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.carbs, 1)}g <span class="text-[11px] font-normal text-slate-500">/ ${targets.carbs}g</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Meta: ${targets.carbs}g</div>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
+                <div class="text-slate-400 font-medium">Gorduras</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.fat, 1)}g <span class="text-[11px] font-normal text-slate-500">/ ${targets.fat}g</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Meta: ${targets.fat}g</div>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border border-pink-100 col-span-2 sm:col-span-1">
+                <div class="text-slate-400 font-medium">Água</div>
+                <div class="text-sm font-bold text-emerald-900 mt-0.5">${formatNum(t.water, 0)} ml <span class="text-[11px] font-normal text-slate-500">/ ${formatNum(targets.waterMl)}</span></div>
+                <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${waterPct}% da meta</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.open-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.openDate;
+          localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+          setActiveTab('painel');
+          renderDailyPanel();
+        });
+      });
+    }
+
+    /**
+     * Preenche os campos do formulário de Perfil e renderiza os cálculos automáticos.
+     */
+    function fillProfileForm() {
+      document.getElementById('prof-weight').value = state.profile.weight;
+      document.getElementById('prof-goal-weight').value = state.profile.goalWeight;
+      document.getElementById('prof-height').value = state.profile.height;
+      document.getElementById('prof-age').value = state.profile.age;
+      document.getElementById('prof-sex').value = state.profile.sex;
+      document.getElementById('prof-train-min').value = state.profile.trainMinutes;
+      document.getElementById('prof-train-days').value = state.profile.trainDays;
+      document.getElementById('prof-surplus').value = state.profile.surplus;
+
+      document.getElementById('friday-no-red-meat').checked = Boolean(state.profile.fridayNoRedMeat);
+      document.getElementById('friday-fasting-4h').checked = Boolean(state.profile.fridayFasting4h);
+      const startVal = state.profile.fridayFastStart || '08:00';
+      document.getElementById('friday-fast-start').value = startVal;
+      document.getElementById('friday-fast-end-profile').textContent = addFourHoursToTime(startVal);
+      document.getElementById('profile-friday-preview-pill').textContent = `Janela: ${startVal} → ${addFourHoursToTime(startVal)}`;
+
+      renderProfileMetrics();
+    }
+
+    /**
+     * Renderiza os cards de métricas calculadas na aba Perfil & Metas.
+     */
+    function renderProfileMetrics() {
+      const t = calculateTargets(state.profile);
+      const diffTxt = t.weightDiff > 0
+        ? `+${formatNum(t.weightDiff, 1)} kg para ganhar`
+        : t.weightDiff < 0
+          ? `${formatNum(t.weightDiff, 1)} kg para reduzir`
+          : 'Na meta de peso';
+
+      const cards = [
+        { title: 'IMC Atual → Na Meta', val: `${formatNum(t.imcCurrent, 1)} → ${formatNum(t.imcGoal, 1)}`, sub: diffTxt },
+        { title: 'TMB (Mifflin-St Jeor)', val: `${formatNum(t.tmb)} kcal/dia`, sub: 'Gasto basal em repouso' },
+        { title: 'GET Estimado', val: `${formatNum(t.get)} kcal/dia`, sub: `Fator atividade ${formatNum(t.activityFactor, 2)}x` },
+        { title: 'Meta Calórica Diária', val: `${formatNum(t.calories)} kcal/dia`, sub: `Inclui ${state.profile.surplus >= 0 ? '+' : ''}${state.profile.surplus} kcal` },
+        { title: 'Proteínas / Gorduras', val: `${t.protein}g P • ${t.fat}g G`, sub: '1,8g/kg P • 0,9g/kg G' },
+        { title: 'Carboidratos / Água', val: `${t.carbs}g C • ${formatNum(t.waterMl)} ml`, sub: `(${state.profile.weight}kg×35) + (${state.profile.trainMinutes}m×10)` }
+      ];
+
+      document.getElementById('calculated-metrics-box').innerHTML = cards.map((c) => `
+        <div class="rounded-xl border border-pink-200/80 bg-pink-50/45 p-3.5">
+          <div class="text-xs font-semibold text-slate-500">${c.title}</div>
+          <div class="text-base font-bold text-slate-900 mt-1">${c.val}</div>
+          <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Inicializa todos os ouvintes de eventos da aplicação.
+     */
+    function bindEvents() {
+      // Fechar banner de notificação
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-banner').classList.add('hidden');
+      });
+
+      // Troca de abas
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActiveTab(btn.dataset.tab);
+        });
+      });
+
+      // Seletor de data e botão "Hoje"
+      document.getElementById('selected-date').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.selectedDate = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+        renderDailyPanel();
+      });
+
+      document.getElementById('btn-today').addEventListener('click', () => {
+        state.selectedDate = getTodayISO();
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+        renderDailyPanel();
+        showToast('Data ajustada para hoje.');
+      });
+
+      document.getElementById('btn-next-friday').addEventListener('click', () => {
+        state.selectedDate = getNextFridayISO(getTodayISO());
+        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+        renderDailyPanel();
+        showToast(`Exibindo sexta-feira (${formatDateBR(state.selectedDate)}) com a regra ativa.`);
+      });
+
+      // Botões rápidos de água (se presentes)
+      const btnWater250 = document.getElementById('btn-quick-water-250');
+      if (btnWater250) btnWater250.addEventListener('click', () => addQuickWater(250));
+      const btnWater500 = document.getElementById('btn-quick-water-500');
+      if (btnWater500) btnWater500.addEventListener('click', () => addQuickWater(500));
+
+      // Controles da janela de jejum de 4h na aba Hoje
+      document.getElementById('friday-fast-start-today').addEventListener('change', (e) => {
+        const newStart = e.target.value || '08:00';
+        state.profile.fridayFastStart = newStart;
+        state.profile._customFridayStart = true;
+        saveProfile(state.profile);
+        fillProfileForm();
+        renderFridayBanner();
+        showToast(`Janela de jejum atualizada para ${newStart} às ${addFourHoursToTime(newStart)}.`);
+      });
+
+      document.getElementById('btn-fast-timer-toggle').addEventListener('click', () => {
+        if (state.fastTimer.running) {
+          state.fastTimer.running = false;
+          state.fastTimer.lastTickMs = null;
+          saveFastTimerState(state.fastTimer);
+          syncFastTimerInterval();
+          updateFridayTimerUI();
+          showToast('Timer de jejum de 4h pausado.', 'info');
+        } else {
+          if (state.fastTimer.remainingSec <= 0) {
+            state.fastTimer.remainingSec = FOUR_HOURS_SECONDS;
+          }
+          state.fastTimer.running = true;
+          state.fastTimer.lastTickMs = Date.now();
+          saveFastTimerState(state.fastTimer);
+          syncFastTimerInterval();
+          updateFridayTimerUI();
+          showToast('Timer de jejum de 4h iniciado!');
+        }
+      });
+
+      document.getElementById('btn-fast-timer-reset').addEventListener('click', () => {
+        state.fastTimer = { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+        saveFastTimerState(state.fastTimer);
+        syncFastTimerInterval();
+        updateFridayTimerUI();
+        showToast('Timer de 4h zerado.', 'info');
+      });
+
+      // Atualização ao vivo das configurações de sexta-feira na aba Perfil & Metas
+      const syncFridaySettingsFromForm = (notify = false) => {
+        const startVal = document.getElementById('friday-fast-start').value || '08:00';
+        state.profile.fridayNoRedMeat = document.getElementById('friday-no-red-meat').checked;
+        state.profile.fridayFasting4h = document.getElementById('friday-fasting-4h').checked;
+        state.profile.fridayFastStart = startVal;
+        state.profile._customFridayStart = true;
+        saveProfile(state.profile);
+        document.getElementById('friday-fast-end-profile').textContent = addFourHoursToTime(startVal);
+        document.getElementById('profile-friday-preview-pill').textContent = `Janela: ${startVal} → ${addFourHoursToTime(startVal)}`;
+        renderFridayBanner();
+        if (notify) {
+          showToast('Regra de sexta-feira salva!');
+        }
+      };
+
+      document.getElementById('friday-no-red-meat').addEventListener('change', () => syncFridaySettingsFromForm(true));
+      document.getElementById('friday-fasting-4h').addEventListener('change', () => syncFridaySettingsFromForm(true));
+      document.getElementById('friday-fast-start').addEventListener('change', () => syncFridaySettingsFromForm(true));
+
+      // Restaurar exemplos iniciais na data selecionada (se presente)
+      const btnLoadSample = document.getElementById('btn-load-sample');
+      if (btnLoadSample) {
+        btnLoadSample.addEventListener('click', () => {
+          state.entriesByDate[state.selectedDate] = buildSampleEntries();
+          saveEntriesByDate(state.entriesByDate);
+          renderDailyPanel();
+          if (state.activeTab === 'historico') renderHistory();
+          showToast(`Exemplos carregados em ${formatDateBR(state.selectedDate)}.`);
+        });
+      }
+
+      // Limpar itens da data selecionada
+      document.getElementById('btn-clear-day').addEventListener('click', () => {
+        state.entriesByDate[state.selectedDate] = [];
+        saveEntriesByDate(state.entriesByDate);
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast(`Itens de ${formatDateBR(state.selectedDate)} limpos.`, 'info');
+      });
+
+      // Envio do formulário de lançamento de refeição/item
+      document.getElementById('entry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const chosenDate = document.getElementById('entry-date').value || state.selectedDate;
+        const meal = document.getElementById('entry-meal').value;
+        const qty = document.getElementById('entry-qty').value.trim();
+        const desc = document.getElementById('entry-desc').value.trim();
+        const kcal = Math.max(0, Number(document.getElementById('entry-kcal').value) || 0);
+        const water = Math.max(0, Number(document.getElementById('entry-water').value) || 0);
+        const protein = Math.max(0, Number(document.getElementById('entry-protein').value) || 0);
+        const carbs = Math.max(0, Number(document.getElementById('entry-carbs').value) || 0);
+        const fat = Math.max(0, Number(document.getElementById('entry-fat').value) || 0);
+
+        if (!desc) {
+          showToast('Informe a descrição ou nome do alimento.', 'error');
+          document.getElementById('entry-desc').focus();
+          return;
+        }
+
+        // Lembrete discreto ao lançar possível carne vermelha ou frango em sexta-feira (não bloqueia o lançamento)
+        if (isFridayDate(chosenDate) && state.profile.fridayNoRedMeat && isRestrictedFridayMeat(desc)) {
+          showToast(
+            `Lembrete: às sextas a regra é sem carne vermelha e sem frango (ex.: tilápia/peixe, ovos, laticínios, feijão). Item "${desc}" registrado mesmo assim.`,
+            'info'
+          );
+        }
+
+        const newItem = {
+          id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          meal,
+          desc: qty ? `${desc}` : desc,
+          qty,
+          kcal,
+          protein,
+          carbs,
+          fat,
+          water
+        };
+
+        addEntryToDate(newItem, chosenDate);
+        e.target.reset();
+        document.getElementById('entry-date').value = state.selectedDate;
+        document.getElementById('entry-meal').value = meal;
+        document.getElementById('entry-desc').focus();
+        showToast(`"${desc}" adicionado em ${meal} (${formatDateBR(chosenDate)}).`);
+      });
+
+      // Envio do formulário de Perfil e Metas
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const updated = {
+          weight: Math.max(20, Number(document.getElementById('prof-weight').value) || DEFAULT_PROFILE.weight),
+          goalWeight: Math.max(20, Number(document.getElementById('prof-goal-weight').value) || DEFAULT_PROFILE.goalWeight),
+          height: Math.max(100, Number(document.getElementById('prof-height').value) || DEFAULT_PROFILE.height),
+          age: Math.max(10, Number(document.getElementById('prof-age').value) || DEFAULT_PROFILE.age),
+          sex: document.getElementById('prof-sex').value === 'Masculino' ? 'Masculino' : 'Feminino',
+          trainMinutes: Math.max(0, Number(document.getElementById('prof-train-min').value) || 0),
+          trainDays: Math.min(7, Math.max(0, Number(document.getElementById('prof-train-days').value) || 0)),
+          surplus: Number(document.getElementById('prof-surplus').value) || 0,
+          fridayNoRedMeat: document.getElementById('friday-no-red-meat').checked,
+          fridayFasting4h: document.getElementById('friday-fasting-4h').checked,
+          fridayFastStart: document.getElementById('friday-fast-start').value || '08:00',
+          _customFridayStart: true
+        };
+
+        state.profile = updated;
+        saveProfile(updated);
+        fillProfileForm();
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast('Perfil salvo e metas recalculadas na hora!');
+      });
+
+      // Restaurar perfil padrão
+      document.getElementById('btn-reset-profile').addEventListener('click', () => {
+        state.profile = { ...DEFAULT_PROFILE };
+        saveProfile(state.profile);
+        fillProfileForm();
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast('Perfil restaurado para os valores padrão.', 'info');
+      });
+
+      // Exportar / Importar banco SQLite na aba Histórico
+      const btnExportSqlite = document.getElementById('btn-export-sqlite');
+      if (btnExportSqlite) {
+        btnExportSqlite.addEventListener('click', exportSQLiteFile);
+      }
+      const inputImportSqlite = document.getElementById('input-import-sqlite');
+      if (inputImportSqlite) {
+        inputImportSqlite.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) importSQLiteFile(file);
+          e.target.value = '';
+        });
+      }
+    }
+
+    // Inicialização da aplicação ao carregar a página
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      fillProfileForm();
+      renderDailyPanel();
+      renderHistory();
+      syncFastTimerInterval();
+      initSQLiteEngine();
+    });
+  </script>
+</body>
+</html>
