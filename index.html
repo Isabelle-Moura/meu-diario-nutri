@@ -217,6 +217,9 @@
           <button type="button" id="btn-new-profile-header" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition cursor-pointer shadow-2xs" title="Criar novo perfil para outra pessoa">
             + Novo
           </button>
+          <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80" title="Status da sincronização em tempo real entre dispositivos">
+            ☁️ Local
+          </span>
         </div>
       </div>
     </header>
@@ -607,8 +610,8 @@
         <!-- Barra de backup e restauração do banco SQLite -->
         <div class="mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50/90 via-white to-emerald-50/90 border border-pink-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div class="text-xs text-slate-700 leading-relaxed">
-            <strong class="text-slate-900 block">🗄️ Banco de Dados SQLite no Navegador (com Backup)</strong>
-            Seus dados ficam gravados em tabelas SQLite reais no navegador (IndexedDB/localStorage) e você pode baixar ou restaurar seu arquivo <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-900 font-semibold">.sqlite</code> a qualquer momento.
+            <strong class="text-slate-900 block">🗄️ Banco de Dados Local + Sincronização em Tempo Real</strong>
+            Seus dados ficam protegidos localmente e sincronizam automaticamente entre celular e computador quando conectados à nuvem. Você também pode baixar ou restaurar um arquivo <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-900 font-semibold">.sqlite</code>.
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" id="btn-export-sqlite" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition cursor-pointer shadow-xs">
@@ -618,6 +621,65 @@
               ⬆️ Importar .sqlite
             </label>
             <input type="file" id="input-import-sqlite" accept=".sqlite,.db,application/x-sqlite3,application/octet-stream" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Painel de Sincronização Automática entre Celular e Computador -->
+        <div class="mb-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50/90 via-white to-pink-50/80 border border-purple-200/90 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-purple-950 flex items-center gap-1.5">
+                <span>☁️ Sincronização Automática (Celular ↔ Computador)</span>
+              </h3>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Compartilhe o mesmo <strong>Código da Família</strong> nos aparelhos para atualizar perfis, água, café e refeições em tempo real.
+              </p>
+            </div>
+            <span id="cloud-sync-detail-status" class="self-start sm:self-auto inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200/80">
+              Conectando...
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+            <div class="md:col-span-5">
+              <label for="cloud-family-code" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Código da Família (use o mesmo no celular e no PC)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="cloud-family-code" placeholder="Ex.: familia-silva-2026" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                <button type="button" id="btn-copy-family-code" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 transition cursor-pointer shrink-0" title="Copiar código da família">
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div class="md:col-span-4">
+              <button type="button" id="btn-apply-family-code" class="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white transition cursor-pointer shadow-xs">
+                🔄 Sincronizar com este código
+              </button>
+            </div>
+
+            <div class="md:col-span-3">
+              <button type="button" id="btn-toggle-external-cloud" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-purple-50 text-purple-900 border border-purple-200 transition cursor-pointer">
+                ⚙️ Config. Externa
+              </button>
+            </div>
+          </div>
+
+          <!-- Configuração opcional para hospedagem externa (ex.: GitHub Pages) -->
+          <div id="external-cloud-box" class="hidden pt-3 border-t border-purple-100 space-y-2.5">
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Se você abrir este arquivo fora deste painel (como no GitHub Pages), cole abaixo o JSON de configuração web do seu projeto gratuito na nuvem para manter a sincronização ativa entre todos os aparelhos:
+            </p>
+            <textarea id="external-cloud-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-save-external-cloud" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                Salvar e conectar
+              </button>
+              <button type="button" id="btn-clear-external-cloud" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                Limpar config. externa
+              </button>
+            </div>
           </div>
         </div>
 
@@ -884,7 +946,9 @@
       LEGACY_PROFILE: 'meta70_profile_v1',
       LEGACY_ENTRIES: 'meta70_entries_by_date_v1',
       SELECTED_DATE: 'meta70_selected_date_v1',
-      LEGACY_FAST_TIMER: 'meta70_friday_fast_timer_v1'
+      LEGACY_FAST_TIMER: 'meta70_friday_fast_timer_v1',
+      FAMILY_CODE: 'meta70_cloud_family_code_v1',
+      EXTERNAL_CLOUD_CFG: 'meta70_external_cloud_cfg_v1'
     };
 
     const IDB_CONFIG = {
@@ -915,9 +979,10 @@
 
     let sqliteSQL = null;
     let sqliteDB = null;
+    let cloudSyncController = null;
 
     /**
-     * Retorna a data de hoje no formato ISO local (YYYY-MM-DD).
+     * Retorna a data atual no formato YYYY-MM-DD (fuso local).
      */
     function getTodayISO() {
       const now = new Date();
@@ -928,154 +993,127 @@
     }
 
     /**
-     * Formata uma data ISO (YYYY-MM-DD) para DD/MM/YYYY.
+     * Formata uma data ISO YYYY-MM-DD para DD/MM/AAAA (dia da semana).
      */
-    function formatDateBR(dateIso) {
-      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || '';
-      const [y, m, d] = dateIso.split('-');
-      return `${d}/${m}/${y}`;
+    function formatDateBR(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sexta', 'Sáb'];
+      return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y} (${weekdays[dt.getDay()]})`;
     }
 
     /**
-     * Formata números no padrão brasileiro (vírgula decimal e ponto de milhar).
+     * Formata números com separador brasileiro.
      */
-    function formatNum(value, decimals = 0) {
-      const n = Number(value) || 0;
+    function formatNum(val, decimals = 0) {
+      const n = Number(val) || 0;
       return n.toLocaleString('pt-BR', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
       });
     }
 
-    /**
-     * Verifica se uma data ISO (YYYY-MM-DD) cai numa sexta-feira.
-     */
-    function isFridayDate(dateIso) {
-      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return false;
-      const [y, m, d] = dateIso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.getDay() === 5;
+    function isFridayDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+      const [y, m, d] = isoDate.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay() === 5;
     }
 
-    /**
-     * Retorna a próxima sexta-feira (ou hoje se já for sexta-feira) em ISO YYYY-MM-DD.
-     */
-    function getNextFridayISO(fromIso = getTodayISO()) {
-      const [y, m, d] = fromIso.split('-').map(Number);
+    function getNextFridayISO(fromIso) {
+      const base = fromIso && /^\d{4}-\d{2}-\d{2}$/.test(fromIso) ? fromIso : getTodayISO();
+      const [y, m, d] = base.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       const day = dt.getDay();
-      const diff = (5 - day + 7) % 7;
+      const diff = day === 5 ? 7 : (5 - day + 7) % 7;
       dt.setDate(dt.getDate() + diff);
-      const yy = dt.getFullYear();
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      const dd = String(dt.getDate()).padStart(2, '0');
-      return `${yy}-${mm}-${dd}`;
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    /**
-     * Soma exatamente 4 horas a um horário HH:MM.
-     */
-    function addFourHoursToTime(timeStr = '08:00') {
-      const [hStr, mStr] = String(timeStr || '08:00').split(':');
-      const parsedH = parseInt(hStr, 10);
-      const parsedM = parseInt(mStr, 10);
-      const endH = ((Number.isFinite(parsedH) ? parsedH : 8) + 4) % 24;
-      const endM = Number.isFinite(parsedM) ? parsedM : 0;
-      return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+    function addFourHoursToTime(timeStr) {
+      const [hh, mm] = String(timeStr || '08:00').split(':').map((v) => parseInt(v, 10) || 0);
+      const totalMin = ((hh * 60 + mm) + 240) % (24 * 60);
+      return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
     }
 
-    /**
-     * Calcula o horário ideal para parar de tomar café (7 horas antes do horário de dormir).
-     */
     function getCoffeeCutoffTime(bedtimeStr = '22:30') {
-      const [hStr, mStr] = String(bedtimeStr || '22:30').split(':');
-      const parsedH = parseInt(hStr, 10);
-      const parsedM = parseInt(mStr, 10);
-      const bedH = Number.isFinite(parsedH) ? parsedH : 22;
-      const bedM = Number.isFinite(parsedM) ? parsedM : 30;
-      const cutoffH = (bedH - 7 + 24) % 24;
-      return `${String(cutoffH).padStart(2, '0')}:${String(bedM).padStart(2, '0')}`;
+      const [hh, mm] = String(bedtimeStr || '22:30').split(':').map((v) => parseInt(v, 10) || 0);
+      const totalMin = ((hh * 60 + mm) - 420 + (24 * 60)) % (24 * 60);
+      return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
     }
 
-    /**
-     * Verifica se o horário atual já ultrapassou o limite ideal de cafeína antes do sono.
-     */
     function isPastCoffeeCutoff(bedtimeStr = '22:30') {
       const cutoff = getCoffeeCutoffTime(bedtimeStr);
-      const [cutH, cutM] = cutoff.split(':').map(Number);
+      const [ch, cm] = cutoff.split(':').map(Number);
       const now = new Date();
-      const nowMinutes = now.getHours() * 60 + now.getMinutes();
-      const cutMinutes = cutH * 60 + cutM;
-      return nowMinutes > cutMinutes;
+      return (now.getHours() * 60 + now.getMinutes()) > (ch * 60 + cm);
     }
 
-    /**
-     * Formata segundos em HH:MM:SS.
-     */
     function formatSecondsHMS(totalSec) {
       const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const hh = Math.floor(s / 3600);
-      const mm = Math.floor((s % 3600) / 60);
-      const ss = s % 60;
-      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
     }
 
-    /**
-     * Detecta palavras-chave de carne vermelha ou frango para lembrete às sextas-feiras.
-     */
     function isRestrictedFridayMeat(desc) {
-      const normalized = String(desc || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+      const txt = String(desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       const keywords = [
-        'carne', 'bife', 'boi', 'bovina', 'picanha', 'alcatra', 'patinho', 'acem',
-        'file mignon', 'capa de file', 'costela', 'hamburguer', 'porco', 'suina',
-        'bacon', 'linguica', 'salaminho', 'salame', 'presunto', 'frango', 'galinha',
-        'peito de frango', 'coxa', 'sobrecoxa', 'asa de frango', 'peru', 'chester'
+        'carne', 'boi', 'bovina', 'picanha', 'alcatra', 'patinho', 'acem', 'musculo', 'costela',
+        'file mignon', 'capa de file', 'contrafile', 'hamburguer', 'bife', 'porco', 'suina',
+        'bacon', 'linguica', 'salaminho', 'salame', 'presunto', 'frango', 'peito de frango',
+        'coxa', 'sobrecoxa', 'asa de frango', 'peru', 'chester'
       ];
-      return keywords.some((kw) => normalized.includes(kw));
+      return keywords.some((kw) => txt.includes(kw));
     }
 
-    /**
-     * Exibe uma mensagem discreta no topo do painel (substitui alert()).
-     */
     let toastTimeout = null;
-    function showToast(message, type = 'success') {
+    function showToast(msg, type = 'success') {
       const banner = document.getElementById('toast-banner');
       const msgEl = document.getElementById('toast-message');
       if (!banner || !msgEl) return;
-
-      msgEl.textContent = message;
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-purple-50', 'border-purple-200', 'text-purple-900');
       if (type === 'error') {
-        banner.className = 'mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all bg-rose-50 text-rose-900 border-rose-200';
+        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
       } else if (type === 'info') {
-        banner.className = 'mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all bg-purple-50 text-purple-950 border-purple-200';
+        banner.classList.add('bg-purple-50', 'border-purple-200', 'text-purple-900');
       } else {
-        banner.className = 'mb-4 rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm flex items-center justify-between gap-3 transition-all bg-emerald-50 text-emerald-950 border-emerald-200';
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
       }
-
       if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 5000);
+      toastTimeout = setTimeout(() => banner.classList.add('hidden'), 5000);
+    }
+
+    function updateFastingWaterUI(dayEntries) {
+      const chk = document.getElementById('chk-fasting-water');
+      const badge = document.getElementById('fasting-water-status');
+      const done = Array.isArray(dayEntries) && dayEntries.some((item) => item.id === 'fasting_water_400');
+      if (chk) chk.checked = done;
+      if (badge) {
+        if (done) {
+          badge.textContent = '✨ Concluído (+400 ml)';
+          badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900';
+        } else {
+          badge.textContent = 'Pendente hoje';
+          badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+        }
+      }
     }
 
     /**
-     * Carrega o repositório multi-perfil (migrando automaticamente dados antigos se existirem).
+     * Carrega o repositório de múltiplos perfis (migrando dados antigos se existirem).
      */
     function loadProfilesStore() {
-      const today = getTodayISO();
       try {
         const rawStore = localStorage.getItem(STORAGE_KEYS.PROFILES_STORE);
         if (rawStore) {
           const parsed = JSON.parse(rawStore);
           if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
-            const activeId = parsed.profiles.some((p) => p.id === parsed.activeProfileId)
-              ? parsed.activeProfileId
-              : parsed.profiles[0].id;
             return {
-              activeProfileId: activeId,
+              activeProfileId: parsed.activeProfileId || parsed.profiles[0].id,
+              updatedAt: Number(parsed.updatedAt) || 0,
               profiles: parsed.profiles.map((p) => ({
                 ...DEFAULT_PROFILE,
                 ...p,
@@ -1085,45 +1123,73 @@
             };
           }
         }
+      } catch (_) {}
 
-        // Migração automática do formato anterior de perfil único para o Perfil #1
-        const legacyProfRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_PROFILE);
-        const legacyEntriesRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_ENTRIES);
-        const legacyTimerRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_FAST_TIMER);
+      let legacyProfile = { ...DEFAULT_PROFILE };
+      let legacyEntries = null;
+      let legacyTimer = { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+      try {
+        const lp = localStorage.getItem(STORAGE_KEYS.LEGACY_PROFILE);
+        if (lp) legacyProfile = { ...DEFAULT_PROFILE, ...JSON.parse(lp) };
+        const le = localStorage.getItem(STORAGE_KEYS.LEGACY_ENTRIES);
+        if (le) legacyEntries = JSON.parse(le);
+        const lt = localStorage.getItem(STORAGE_KEYS.LEGACY_FAST_TIMER);
+        if (lt) legacyTimer = JSON.parse(lt);
+      } catch (_) {}
 
-        const legacyProf = legacyProfRaw ? JSON.parse(legacyProfRaw) : {};
-        const legacyEntries = legacyEntriesRaw !== null
-          ? JSON.parse(legacyEntriesRaw)
-          : { [today]: buildSampleEntries() };
-        const legacyTimer = legacyTimerRaw
-          ? JSON.parse(legacyTimerRaw)
-          : { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
+      if (!legacyEntries || typeof legacyEntries !== 'object' || Object.keys(legacyEntries).length === 0) {
+        legacyEntries = { [getTodayISO()]: buildSampleEntries() };
+      }
 
-        const firstProfile = {
-          ...DEFAULT_PROFILE,
-          ...(legacyProf && typeof legacyProf === 'object' ? legacyProf : {}),
-          id: 'profile_main',
-          name: (legacyProf && legacyProf.name) || 'Meu Perfil',
-          entriesByDate: legacyEntries && typeof legacyEntries === 'object' ? legacyEntries : {},
-          fastTimer: legacyTimer
-        };
+      return {
+        activeProfileId: 'profile_main',
+        updatedAt: 0,
+        profiles: [
+          {
+            ...legacyProfile,
+            id: 'profile_main',
+            entriesByDate: legacyEntries,
+            fastTimer: legacyTimer
+          }
+        ]
+      };
+    }
 
-        const store = {
-          activeProfileId: firstProfile.id,
-          profiles: [firstProfile]
-        };
-        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(store));
-        return store;
-      } catch (err) {
-        console.error('Erro ao carregar perfis:', err);
-        const fallback = {
-          ...DEFAULT_PROFILE,
-          id: 'profile_main',
-          name: 'Meu Perfil',
-          entriesByDate: { [today]: buildSampleEntries() },
-          fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
-        };
-        return { activeProfileId: fallback.id, profiles: [fallback] };
+    /**
+     * Obtém ou gera um Código da Família amigável para parear celular e computador.
+     */
+    function getOrCreateFamilyCode() {
+      let code = '';
+      try {
+        code = (localStorage.getItem(STORAGE_KEYS.FAMILY_CODE) || '').trim();
+      } catch (_) {}
+      if (!code) {
+        const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+        code = `CASA-${rand}`;
+        try {
+          localStorage.setItem(STORAGE_KEYS.FAMILY_CODE, code);
+        } catch (_) {}
+      }
+      return code.replace(/[^a-zA-Z0-9_-]/g, '-');
+    }
+
+    function updateCloudSyncUI(statusText, badgeText, tone = 'neutral') {
+      const badgeEl = document.getElementById('cloud-sync-badge');
+      const detailEl = document.getElementById('cloud-sync-detail-status');
+      if (badgeEl) {
+        badgeEl.textContent = badgeText;
+        if (tone === 'online') {
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/90';
+        } else if (tone === 'syncing') {
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200/90';
+        } else if (tone === 'error') {
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200/90';
+        } else {
+          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80';
+        }
+      }
+      if (detailEl) {
+        detailEl.textContent = statusText;
       }
     }
 
@@ -1186,22 +1252,20 @@
     }
 
     /**
-     * Sincroniza o estado visual do checkbox de 400 ml de água em jejum para o dia selecionado.
+     * Salva todo o repositório de perfis no localStorage, sincroniza com o SQLite e envia para a nuvem.
      */
-    function updateFastingWaterUI(dayEntries) {
-      const chk = document.getElementById('chk-fasting-water');
-      const badge = document.getElementById('fasting-water-status');
-      if (!chk || !badge) return;
-
-      const hasFastingWater = (dayEntries || []).some((item) => item.id === 'fasting_water_400');
-      chk.checked = hasFastingWater;
-
-      if (hasFastingWater) {
-        badge.textContent = '✨ Feito (+400 ml)';
-        badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/80';
-      } else {
-        badge.textContent = 'Pendente no dia';
-        badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+    function persistProfilesStore(skipCloudPush = false) {
+      syncActiveProfileBackToStore();
+      state.profilesStore.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(state.profilesStore));
+      } catch (err) {
+        console.error('Erro ao salvar perfis:', err);
+        showToast('Não foi possível salvar os perfis no navegador.', 'error');
+      }
+      syncAllProfilesToSQLite(state.profilesStore);
+      if (!skipCloudPush && cloudSyncController && typeof cloudSyncController.pushStore === 'function') {
+        cloudSyncController.pushStore(state.profilesStore);
       }
     }
 
@@ -2885,7 +2949,251 @@
       renderHistory();
       syncFastTimerInterval();
       initSQLiteEngine();
+
+      const familyInput = document.getElementById('cloud-family-code');
+      if (familyInput) familyInput.value = getOrCreateFamilyCode();
+
+      const extJsonInput = document.getElementById('external-cloud-json');
+      if (extJsonInput) {
+        try {
+          extJsonInput.value = localStorage.getItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG) || '';
+        } catch (_) {}
+      }
+
+      const btnToggleExt = document.getElementById('btn-toggle-external-cloud');
+      const extBox = document.getElementById('external-cloud-box');
+      if (btnToggleExt && extBox) {
+        btnToggleExt.addEventListener('click', () => {
+          extBox.classList.toggle('hidden');
+        });
+      }
+
+      const btnCopyCode = document.getElementById('btn-copy-family-code');
+      if (btnCopyCode && familyInput) {
+        btnCopyCode.addEventListener('click', () => {
+          familyInput.select();
+          document.execCommand('copy');
+          showToast(`Código "${familyInput.value}" copiado! Cole no outro aparelho para sincronizar.`);
+        });
+      }
+
+      const btnApplyCode = document.getElementById('btn-apply-family-code');
+      if (btnApplyCode && familyInput) {
+        btnApplyCode.addEventListener('click', () => {
+          const clean = (familyInput.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+          if (!clean) {
+            showToast('Digite um código da família válido.', 'error');
+            return;
+          }
+          familyInput.value = clean;
+          localStorage.setItem(STORAGE_KEYS.FAMILY_CODE, clean);
+          if (cloudSyncController && typeof cloudSyncController.reconnect === 'function') {
+            cloudSyncController.reconnect(clean);
+            showToast(`Sincronizando com o código "${clean}"...`, 'info');
+          }
+        });
+      }
+
+      const btnSaveExt = document.getElementById('btn-save-external-cloud');
+      if (btnSaveExt && extJsonInput) {
+        btnSaveExt.addEventListener('click', () => {
+          const raw = (extJsonInput.value || '').trim();
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.apiKey || !parsed.projectId) {
+              showToast('Cole um JSON de configuração web válido (com apiKey e projectId).', 'error');
+              return;
+            }
+            localStorage.setItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG, JSON.stringify(parsed));
+            if (cloudSyncController && typeof cloudSyncController.reconnect === 'function') {
+              cloudSyncController.reconnect(getOrCreateFamilyCode());
+            }
+            showToast('Configuração externa salva! Conectando à nuvem...');
+          } catch (_) {
+            showToast('JSON inválido. Confira as chaves e aspas do texto colado.', 'error');
+          }
+        });
+      }
+
+      const btnClearExt = document.getElementById('btn-clear-external-cloud');
+      if (btnClearExt && extJsonInput) {
+        btnClearExt.addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG);
+          extJsonInput.value = '';
+          if (cloudSyncController && typeof cloudSyncController.reconnect === 'function') {
+            cloudSyncController.reconnect(getOrCreateFamilyCode());
+          }
+          showToast('Configuração externa removida.', 'info');
+        });
+      }
     });
+  </script>
+
+  <!-- Módulo de Sincronização em Tempo Real na Nuvem -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let unsubscribeSnapshot = null;
+    let currentUser = null;
+    let currentDb = null;
+    let currentAppId = 'default-app-id';
+    let lastPushedHash = '';
+    let isApplyingRemote = false;
+
+    function resolveCloudConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (cfg && cfg.apiKey) return { config: cfg, isEnv: true };
+        } catch (_) {}
+      }
+      try {
+        const extRaw = localStorage.getItem('meta70_external_cloud_cfg_v1');
+        if (extRaw) {
+          const extCfg = JSON.parse(extRaw);
+          if (extCfg && extCfg.apiKey) return { config: extCfg, isEnv: false };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function applyRemoteProfilesStore(remoteData) {
+      if (!remoteData || !Array.isArray(remoteData.profiles) || !remoteData.profiles.length) return;
+      const localUpdatedAt = Number(state.profilesStore?.updatedAt) || 0;
+      const remoteUpdatedAt = Number(remoteData.updatedAt) || 0;
+      if (remoteUpdatedAt <= localUpdatedAt) return;
+
+      isApplyingRemote = true;
+      try {
+        const keepActiveId = remoteData.profiles.some((p) => p.id === state.profilesStore.activeProfileId)
+          ? state.profilesStore.activeProfileId
+          : (remoteData.activeProfileId || remoteData.profiles[0].id);
+
+        state.profilesStore = {
+          activeProfileId: keepActiveId,
+          updatedAt: remoteUpdatedAt,
+          profiles: remoteData.profiles.map((p) => ({
+            ...DEFAULT_PROFILE,
+            ...p,
+            entriesByDate: p.entriesByDate && typeof p.entriesByDate === 'object' ? p.entriesByDate : {},
+            fastTimer: p.fastTimer || { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+          }))
+        };
+
+        activateProfileInState(keepActiveId);
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(state.profilesStore));
+        syncAllProfilesToSQLite(state.profilesStore);
+        renderProfileSelector();
+        fillProfileForm();
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        updateCloudSyncUI('Sincronizado em tempo real', '☁️ Sincronizado', 'online');
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    async function pushStoreToCloud(storeObj) {
+      if (isApplyingRemote || !currentUser || !currentDb) return;
+      const familyCode = getOrCreateFamilyCode();
+      const payload = {
+        profiles: storeObj.profiles || [],
+        activeProfileId: storeObj.activeProfileId || 'profile_main',
+        updatedAt: Number(storeObj.updatedAt) || Date.now()
+      };
+      const hash = JSON.stringify(payload);
+      if (hash === lastPushedHash) return;
+
+      try {
+        updateCloudSyncUI('Enviando alterações...', '☁️ Salvando...', 'syncing');
+        const docRef = doc(currentDb, 'artifacts', currentAppId, 'public', 'data', 'dieta_familias', familyCode);
+        await setDoc(docRef, payload);
+        lastPushedHash = hash;
+        updateCloudSyncUI(`Sincronizado (${familyCode})`, '☁️ Sincronizado', 'online');
+      } catch (err) {
+        console.error('Erro ao enviar para nuvem:', err);
+        updateCloudSyncUI('Modo local (falha ao enviar)', '☁️ Offline', 'error');
+      }
+    }
+
+    function subscribeToFamilyDoc(familyCode) {
+      if (!currentUser || !currentDb) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      updateCloudSyncUI(`Conectando (${familyCode})...`, '☁️ Conectando...', 'syncing');
+      const docRef = doc(currentDb, 'artifacts', currentAppId, 'public', 'data', 'dieta_familias', familyCode);
+
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        (snap) => {
+          if (snap.exists()) {
+            const remoteData = snap.data();
+            const remoteTs = Number(remoteData.updatedAt) || 0;
+            const localTs = Number(state.profilesStore?.updatedAt) || 0;
+            if (remoteTs > localTs) {
+              applyRemoteProfilesStore(remoteData);
+            } else {
+              updateCloudSyncUI(`Sincronizado (${familyCode})`, '☁️ Sincronizado', 'online');
+              if (localTs > remoteTs) {
+                pushStoreToCloud(state.profilesStore);
+              }
+            }
+          } else {
+            // Primeiro aparelho a usar esse Código da Família envia os dados iniciais
+            pushStoreToCloud(state.profilesStore);
+          }
+        },
+        (err) => {
+          console.error('Erro na escuta em tempo real:', err);
+          updateCloudSyncUI('Permissão ou conexão indisponível (usando local)', '☁️ Local', 'error');
+        }
+      );
+    }
+
+    async function initCloudSync(familyCodeOverride) {
+      const resolved = resolveCloudConfig();
+      if (!resolved) {
+        updateCloudSyncUI('Modo local (configure a nuvem para usar no GitHub Pages)', '☁️ Local', 'neutral');
+        return;
+      }
+
+      try {
+        for (const existingApp of getApps()) {
+          await deleteApp(existingApp);
+        }
+        const app = initializeApp(resolved.config);
+        const auth = getAuth(app);
+        currentDb = getFirestore(app);
+        currentAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        if (resolved.isEnv && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+        const code = familyCodeOverride || getOrCreateFamilyCode();
+        subscribeToFamilyDoc(code);
+      } catch (err) {
+        console.error('Erro ao inicializar nuvem:', err);
+        updateCloudSyncUI('Modo local ativo (verifique a conexão)', '☁️ Local', 'error');
+      }
+    }
+
+    cloudSyncController = {
+      pushStore: pushStoreToCloud,
+      reconnect: (newCode) => initCloudSync(newCode)
+    };
+
+    initCloudSync();
   </script>
 </body>
 </html>
