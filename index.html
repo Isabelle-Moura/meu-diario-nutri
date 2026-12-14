@@ -235,22 +235,22 @@
     <!-- ==================== ABA 1: HOJE ==================== -->
     <section id="tab-painel" class="tab-content space-y-5">
       <!-- Barra superior de data e ações rápidas -->
-      <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <label for="selected-date" class="text-sm font-bold text-pink-950 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-pink-500"></span>
-            Data:
+            <span>Data:</span>
           </label>
-          <input type="date" id="selected-date" class="px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          <button type="button" id="btn-today" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200/90 transition cursor-pointer">
+          <input type="date" id="selected-date" class="px-3 py-1.5 rounded-xl border border-pink-200 bg-white/95 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <button type="button" id="btn-today" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200/90 transition cursor-pointer">
             Hoje
           </button>
-          <button type="button" id="btn-next-friday" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/90 transition cursor-pointer" title="Ver o card e regras da próxima sexta-feira">
-            🌿 Ver sexta-feira
+          <button type="button" id="btn-next-friday" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 transition cursor-pointer">
+            🌿 Sexta-feira
           </button>
         </div>
 
-        <!-- Atalhos rápidos de hidratação -->
+        <!-- Atalhos rápidos de hidratação e cafeína -->
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mr-0.5">Água rápida:</span>
           <button type="button" id="btn-quick-water-250" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 transition cursor-pointer shadow-2xs">
@@ -258,6 +258,16 @@
           </button>
           <button type="button" id="btn-quick-water-500" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white transition cursor-pointer shadow-xs">
             +500 ml 🌿
+          </button>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 ml-1 mr-0.5">Café / Cafeína:</span>
+          <button type="button" id="btn-quick-coffee-100" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/90 transition cursor-pointer shadow-2xs" title="100 ml de café coado Pilão (~70 mg de cafeína)">
+            +100 ml Pilão ☕
+          </button>
+          <button type="button" id="btn-quick-espresso" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200/90 transition cursor-pointer shadow-2xs" title="1 dose de espresso (~40 ml, equivalente a 90 ml de café coado)">
+            +1 Espresso ⚡
+          </button>
+          <button type="button" id="btn-quick-energy" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 transition cursor-pointer shadow-2xs" title="1 lata de energético 250 ml (equivalente a ~115 ml de café coado)">
+            +Energético 250ml 🔋
           </button>
         </div>
       </div>
@@ -275,8 +285,8 @@
         </span>
       </div>
 
-      <!-- Grade de progresso: Calorias, Proteínas, Carboidratos, Gorduras e Água -->
-      <div id="progress-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <!-- Grade de progresso: Calorias, Proteínas, Carboidratos, Gorduras, Água e Cafeína (ml) -->
+      <div id="progress-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         <!-- Cards renderizados dinamicamente via JS -->
       </div>
 
@@ -405,26 +415,36 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label for="entry-kcal" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                <label for="entry-kcal" class="flex items-center gap-1 text-xs font-bold text-slate-700 mb-1">
                   <span>Calorias (kcal)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Calorias">?</button>
-                    <span class="help-tip-bubble">Total de energia da porção informada. Para água pura, deixe em 0.</span>
+                    <span class="help-tip-bubble">Total de energia da porção informada. Para água ou café puro sem açúcar, deixe em 0.</span>
                   </span>
                 </label>
                 <input type="number" step="0.1" min="0" id="entry-kcal" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
               </div>
               <div>
-                <label for="entry-water" class="flex items-center gap-1.5 text-xs font-bold text-emerald-800 mb-1">
+                <label for="entry-water" class="flex items-center gap-1 text-xs font-bold text-emerald-800 mb-1">
                   <span>Água (ml)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Água">?</button>
-                    <span class="help-tip-bubble">Volume de água ingerido em mililitros (ex.: 1 copo = 250 ml, 1 garrafinha = 500 ml).</span>
+                    <span class="help-tip-bubble">Volume de água pura ingerido em mililitros (ex.: 1 copo = 250 ml, 1 garrafinha = 500 ml).</span>
                   </span>
                 </label>
                 <input type="number" step="10" min="0" id="entry-water" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
+              <div>
+                <label for="entry-caffeine-ml" class="flex items-center gap-1 text-xs font-bold text-amber-900 mb-1">
+                  <span>Café/Caf. (ml)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Café em ml">?</button>
+                    <span class="help-tip-bubble">Volume equivalente em ml de café coado Pilão (limite saudável: até 550 ml/dia). 1 espresso ≈ 90 ml; 1 energético 250 ml ≈ 115 ml.</span>
+                  </span>
+                </label>
+                <input type="number" step="10" min="0" id="entry-caffeine-ml" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/40 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
             </div>
 
@@ -434,7 +454,7 @@
                   <span>Proteínas (g)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Proteínas">?</button>
-                    <span class="help-tip-bubble">Macronutriente essencial para construir e recuperar músculos rumo aos 70 kg (4 kcal/g).</span>
+                    <span class="help-tip-bubble">Gramas de proteína do alimento (ex.: carnes, ovos, peixes, laticínios, feijão).</span>
                   </span>
                 </label>
                 <input type="number" step="0.1" min="0" id="entry-protein" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
@@ -444,7 +464,7 @@
                   <span>Carboidratos (g)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Carboidratos">?</button>
-                    <span class="help-tip-bubble">Principal fonte de energia para seus treinos e rotina diária (4 kcal/g).</span>
+                    <span class="help-tip-bubble">Gramas de carboidratos da porção (ex.: arroz, pães, frutas, massas, doces).</span>
                   </span>
                 </label>
                 <input type="number" step="0.1" min="0" id="entry-carbs" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
@@ -454,7 +474,7 @@
                   <span>Gorduras (g)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Gorduras">?</button>
-                    <span class="help-tip-bubble">Lipídios importantes para hormônios e absorção de vitaminas (9 kcal/g).</span>
+                    <span class="help-tip-bubble">Gramas de gorduras totais da porção (ex.: azeite, queijos, gema de ovo, chocolate).</span>
                   </span>
                 </label>
                 <input type="number" step="0.1" min="0" id="entry-fat" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white/95 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
@@ -635,6 +655,31 @@
               </div>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="prof-bedtime" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Horário de dormir (sono)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Horário de dormir">?</button>
+                    <span class="help-tip-bubble">Define automaticamente o horário limite para tomar café (7 horas antes de dormir) para não atrapalhar seu sono profundo.</span>
+                  </span>
+                </label>
+                <input type="time" id="prof-bedtime" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                  <span>Parar café até (-7h do sono)</span>
+                  <span class="help-tip">
+                    <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Corte de Cafeína">?</button>
+                    <span class="help-tip-bubble">A cafeína leva de 6 a 8 horas para ser eliminada pela metade. Parar 7h antes protege a recuperação muscular noturna.</span>
+                  </span>
+                </label>
+                <div id="prof-coffee-cutoff-preview" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/80 text-sm font-extrabold text-amber-900">
+                  15:30
+                </div>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <button type="submit" class="btn-chic-pink px-5 py-2.5 rounded-xl text-white text-sm font-bold cursor-pointer">
                 ✨ Salvar e recalcular
@@ -745,6 +790,7 @@
     };
 
     const FOUR_HOURS_SECONDS = 4 * 60 * 60;
+    const MAX_DAILY_COFFEE_ML = 550; // Equivalente a ~400 mg de cafeína no café coado Pilão
 
     // Perfil padrão inicial
     const DEFAULT_PROFILE = {
@@ -756,6 +802,7 @@
       trainMinutes: 30,
       trainDays: 5,
       surplus: 300,
+      bedtime: '22:30',
       fridayNoRedMeat: true,
       fridayFasting4h: true,
       fridayFastStart: '08:00',
@@ -832,6 +879,36 @@
       const h = ((Number.isFinite(parsedH) ? parsedH : 8) + 4) % 24;
       const m = Number.isFinite(parsedM) ? parsedM : 0;
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    /**
+     * Calcula o horário de corte da cafeína (7 horas antes do horário de dormir).
+     */
+    function getCoffeeCutoffTime(bedtimeStr = '22:30') {
+      const [hStr, mStr] = String(bedtimeStr || '22:30').split(':');
+      const parsedH = parseInt(hStr, 10);
+      const parsedM = parseInt(mStr, 10);
+      const totalMin = ((Number.isFinite(parsedH) ? parsedH : 22) * 60 + (Number.isFinite(parsedM) ? parsedM : 30) - 7 * 60 + 1440) % 1440;
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    /**
+     * Verifica se o horário atual já passou do corte de cafeína para o sono.
+     */
+    function isPastCoffeeCutoff(bedtimeStr = '22:30') {
+      const cutoff = getCoffeeCutoffTime(bedtimeStr);
+      const [ch, cm] = cutoff.split(':').map(Number);
+      const [bh, bm] = String(bedtimeStr || '22:30').split(':').map(Number);
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const cutoffMin = ch * 60 + cm;
+      const bedMin = bh * 60 + bm;
+      if (cutoffMin <= bedMin) {
+        return nowMin >= cutoffMin && nowMin <= bedMin;
+      }
+      return nowMin >= cutoffMin || nowMin <= bedMin;
     }
 
     /**
@@ -913,13 +990,13 @@
      */
     function buildSampleEntries() {
       return [
-        { id: 'fasting_water_400', meal: 'Hidratação', desc: 'Água em temperatura ambiente (em jejum ao acordar)', qty: '400 ml', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 400 },
-        { id: 'sample_1', meal: 'Café da Manhã', desc: 'Pão brioche', qty: '2 unidades (~100g)', kcal: 310, protein: 8.4, carbs: 49.0, fat: 8.8, water: 0 },
-        { id: 'sample_2', meal: 'Café da Manhã', desc: 'Salaminho fatiado', qty: '2 rodelas (~10g)', kcal: 42, protein: 2.3, carbs: 0.1, fat: 3.6, water: 0 },
-        { id: 'sample_3', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (1/2 em cada pão, ~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0 },
-        { id: 'sample_4', meal: 'Café da Manhã', desc: 'Ovo inteiro', qty: '2 unidades (1 em cada pão)', kcal: 144, protein: 12.6, carbs: 0.8, fat: 9.6, water: 0 },
-        { id: 'sample_5', meal: 'Lanche', desc: 'Maçã pequena (Turma da Mônica)', qty: '1 unidade (~80g)', kcal: 45, protein: 0.2, carbs: 12.2, fat: 0.1, water: 0 },
-        { id: 'sample_6', meal: 'Hidratação', desc: 'Água', qty: '2 garrafas (500 ml cada = 1.000 ml)', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 1000 }
+        { id: 'fasting_water_400', meal: 'Hidratação', desc: 'Água em temperatura ambiente (em jejum ao acordar)', qty: '400 ml', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 400, caffeineMl: 0 },
+        { id: 'sample_1', meal: 'Café da Manhã', desc: 'Pão brioche', qty: '2 unidades (~100g)', kcal: 310, protein: 8.4, carbs: 49.0, fat: 8.8, water: 0, caffeineMl: 0 },
+        { id: 'sample_2', meal: 'Café da Manhã', desc: 'Salaminho fatiado', qty: '2 rodelas (~10g)', kcal: 42, protein: 2.3, carbs: 0.1, fat: 3.6, water: 0, caffeineMl: 0 },
+        { id: 'sample_3', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (1/2 em cada pão, ~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0, caffeineMl: 0 },
+        { id: 'sample_4', meal: 'Café da Manhã', desc: 'Ovo inteiro', qty: '2 unidades (1 em cada pão)', kcal: 144, protein: 12.6, carbs: 0.8, fat: 9.6, water: 0, caffeineMl: 0 },
+        { id: 'sample_5', meal: 'Lanche', desc: 'Maçã pequena (Turma da Mônica)', qty: '1 unidade (~80g)', kcal: 45, protein: 0.2, carbs: 12.2, fat: 0.1, water: 0, caffeineMl: 0 },
+        { id: 'sample_6', meal: 'Hidratação', desc: 'Água', qty: '2 garrafas (500 ml cada = 1.000 ml)', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 1000, caffeineMl: 0 }
       ];
     }
 
@@ -1116,9 +1193,15 @@
           protein REAL DEFAULT 0,
           carbs REAL DEFAULT 0,
           fat REAL DEFAULT 0,
-          water REAL DEFAULT 0
+          water REAL DEFAULT 0,
+          caffeine_ml REAL DEFAULT 0
         );
       `);
+      try {
+        db.run(`ALTER TABLE registros ADD COLUMN caffeine_ml REAL DEFAULT 0;`);
+      } catch (_) {
+        // Coluna já existe
+      }
       db.run(`CREATE INDEX IF NOT EXISTS idx_registros_date ON registros(date_iso);`);
     }
 
@@ -1171,8 +1254,8 @@
         sqliteDB.run('BEGIN TRANSACTION;');
         sqliteDB.run('DELETE FROM registros;');
         const stmt = sqliteDB.prepare(`
-          INSERT INTO registros (id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+          INSERT INTO registros (id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         `);
         Object.keys(entriesMap || {}).forEach((dateIso) => {
           const list = entriesMap[dateIso] || [];
@@ -1187,7 +1270,8 @@
               Number(item.protein) || 0,
               Number(item.carbs) || 0,
               Number(item.fat) || 0,
-              Number(item.water) || 0
+              Number(item.water) || 0,
+              Number(item.caffeineMl) || 0
             ]);
           });
         });
@@ -1225,11 +1309,11 @@
         localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
       }
 
-      const regRes = db.exec('SELECT id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water FROM registros;');
+      const regRes = db.exec('SELECT id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml FROM registros;');
       const rebuiltMap = {};
       if (regRes.length && regRes[0].values.length) {
         regRes[0].values.forEach((r) => {
-          const [id, dateIso, meal, desc, qty, kcal, protein, carbs, fat, water] = r;
+          const [id, dateIso, meal, desc, qty, kcal, protein, carbs, fat, water, caffeineMl] = r;
           if (!rebuiltMap[dateIso]) rebuiltMap[dateIso] = [];
           rebuiltMap[dateIso].push({
             id,
@@ -1240,7 +1324,8 @@
             protein: Number(protein) || 0,
             carbs: Number(carbs) || 0,
             fat: Number(fat) || 0,
-            water: Number(water) || 0
+            water: Number(water) || 0,
+            caffeineMl: Number(caffeineMl) || 0
           });
         });
       }
@@ -1440,9 +1525,10 @@
           acc.carbs += Number(item.carbs) || 0;
           acc.fat += Number(item.fat) || 0;
           acc.water += Number(item.water) || 0;
+          acc.caffeineMl += Number(item.caffeineMl) || 0;
           return acc;
         },
-        { kcal: 0, protein: 0, carbs: 0, fat: 0, water: 0 }
+        { kcal: 0, protein: 0, carbs: 0, fat: 0, water: 0, caffeineMl: 0 }
       );
     }
 
@@ -1621,32 +1707,19 @@
       const dayEntries = state.entriesByDate[state.selectedDate] || [];
       const totals = sumEntries(dayEntries);
 
-      // Atualiza cabeçalho com chips dinâmicos
-      const diffKg = targets.weightDiff;
-      const diffBadge = diffKg > 0
-        ? `🎯 Faltam +${formatNum(diffKg, 1)} kg`
-        : diffKg < 0
-          ? `🎯 Meta: ${formatNum(state.profile.goalWeight, 1)} kg`
-          : '✨ Meta de peso atingida!';
-      document.getElementById('header-goal-badge').textContent = diffBadge;
-
-      const weightPill = document.getElementById('header-weight-pill');
-      if (weightPill) {
-        weightPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span><span>${formatNum(state.profile.weight, 1)} kg → <strong class="text-purple-700">${formatNum(state.profile.goalWeight, 1)} kg</strong></span>`;
-      }
-      const trainPill = document.getElementById('header-train-pill');
-      if (trainPill) {
-        trainPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Treino • ${state.profile.trainMinutes} min (${state.profile.trainDays}x/sem)</span>`;
-      }
-
+      // Atualiza resumo do cabeçalho
+      document.getElementById('header-goal-badge').textContent = `Meta: ${formatNum(state.profile.goalWeight, 1)} kg`;
+      document.getElementById('header-weight-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span><span>${formatNum(state.profile.weight, 1)} kg → <strong class="text-purple-700">${formatNum(state.profile.goalWeight, 1)} kg</strong></span>`;
+      document.getElementById('header-train-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Treino • ${state.profile.trainMinutes} min (${state.profile.trainDays}x/sem)</span>`;
       document.getElementById('header-cal-target').textContent = `${formatNum(targets.calories)} kcal`;
       document.getElementById('header-water-target').textContent = `${formatNum(targets.waterMl)} ml`;
 
-      // Sincroniza seletores de data
-      document.getElementById('selected-date').value = state.selectedDate;
-      document.getElementById('entry-date').value = state.selectedDate;
+      const selectedDateInput = document.getElementById('selected-date');
+      if (selectedDateInput) selectedDateInput.value = state.selectedDate;
+      const entryDateInput = document.getElementById('entry-date');
+      if (entryDateInput) entryDateInput.value = state.selectedDate;
 
-      // Definição dos 5 cards de acompanhamento com ícones e degradês rosa, roxo + verde
+      // Definição dos 6 cards de acompanhamento com ícones e degradês rosa, roxo, verde + café (ml)
       const metrics = [
         {
           label: 'Calorias',
@@ -1655,6 +1728,7 @@
           target: targets.calories,
           unit: 'kcal',
           decimals: 0,
+          isCeiling: false,
           barColor: 'bg-gradient-to-r from-pink-500 to-rose-500',
           badgeBg: 'bg-pink-100 text-pink-800',
           iconBg: 'bg-pink-100/90 text-pink-700'
@@ -1666,6 +1740,7 @@
           target: targets.protein,
           unit: 'g',
           decimals: 1,
+          isCeiling: false,
           barColor: 'bg-gradient-to-r from-emerald-500 to-green-500',
           badgeBg: 'bg-emerald-100 text-emerald-800',
           iconBg: 'bg-emerald-100/90 text-emerald-700'
@@ -1677,6 +1752,7 @@
           target: targets.carbs,
           unit: 'g',
           decimals: 1,
+          isCeiling: false,
           barColor: 'bg-gradient-to-r from-purple-500 to-violet-500',
           badgeBg: 'bg-purple-100 text-purple-900',
           iconBg: 'bg-purple-100/90 text-purple-700'
@@ -1688,6 +1764,7 @@
           target: targets.fat,
           unit: 'g',
           decimals: 1,
+          isCeiling: false,
           barColor: 'bg-gradient-to-r from-fuchsia-500 to-pink-500',
           badgeBg: 'bg-fuchsia-100 text-fuchsia-800',
           iconBg: 'bg-fuchsia-100/90 text-fuchsia-700'
@@ -1699,9 +1776,26 @@
           target: targets.waterMl,
           unit: 'ml',
           decimals: 0,
+          isCeiling: false,
           barColor: 'bg-gradient-to-r from-teal-500 to-emerald-500',
           badgeBg: 'bg-teal-100 text-teal-900',
           iconBg: 'bg-teal-100/90 text-teal-700'
+        },
+        {
+          label: 'Café / Cafeína',
+          icon: '☕',
+          consumed: totals.caffeineMl,
+          target: MAX_DAILY_COFFEE_ML,
+          unit: 'ml',
+          decimals: 0,
+          isCeiling: true,
+          barColor: totals.caffeineMl > MAX_DAILY_COFFEE_ML
+            ? 'bg-gradient-to-r from-rose-500 to-red-600'
+            : 'bg-gradient-to-r from-amber-500 to-orange-500',
+          badgeBg: totals.caffeineMl > MAX_DAILY_COFFEE_ML
+            ? 'bg-rose-100 text-rose-900'
+            : 'bg-amber-100 text-amber-900',
+          iconBg: 'bg-amber-100/90 text-amber-800'
         }
       ];
 
@@ -1712,7 +1806,20 @@
         const remaining = m.target - m.consumed;
 
         let remainingText = '';
-        if (remaining > 0) {
+        if (m.isCeiling) {
+          const bedtime = state.profile.bedtime || '22:30';
+          const cutoffTime = getCoffeeCutoffTime(bedtime);
+          const pastCutoff = state.selectedDate === getTodayISO() && isPastCoffeeCutoff(bedtime);
+          const sleepTag = pastCutoff
+            ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200/80">🌙 Já passou das ${cutoffTime} (sono ${bedtime})</div>`
+            : `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200/80">🌙 Parar até <strong>${cutoffTime}</strong> (sono ${bedtime})</div>`;
+
+          if (remaining >= 0) {
+            remainingText = `Margem segura: ${formatNum(remaining, 0)} ml restantes${sleepTag}`;
+          } else {
+            remainingText = `⚠️ +${formatNum(Math.abs(remaining), 0)} ml acima do limite diário${sleepTag}`;
+          }
+        } else if (remaining > 0) {
           remainingText = `Faltam ${formatNum(remaining, m.decimals)} ${m.unit}`;
         } else if (remaining === 0) {
           remainingText = '✨ Meta atingida!';
@@ -1802,6 +1909,9 @@
           const waterPart = item.water > 0
             ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 text-emerald-900 border border-emerald-200/80">💧 +${formatNum(item.water)} ml</span>`
             : '';
+          const coffeePart = item.caffeineMl > 0
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/90 text-amber-900 border border-amber-200/80">☕ ${formatNum(item.caffeineMl)} ml café</span>`
+            : '';
 
           return `
             <div class="flex items-start sm:items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-white/85 hover:bg-pink-50/90 transition border border-pink-100/90 shadow-2xs">
@@ -1810,6 +1920,7 @@
                   <span class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(item.desc)}</span>
                   ${item.qty ? `<span class="text-xs text-slate-500">(${escapeHTML(item.qty)})</span>` : ''}
                   ${waterPart}
+                  ${coffeePart}
                 </div>
                 <div class="text-xs text-slate-500 mt-0.5">
                   <strong class="text-pink-700">${formatNum(item.kcal, 0)} kcal</strong>
@@ -1919,10 +2030,78 @@
         protein: 0,
         carbs: 0,
         fat: 0,
-        water: ml
+        water: ml,
+        caffeineMl: 0
       };
       addEntryToDate(entry, state.selectedDate);
       showToast(`+${ml} ml de água adicionados em ${formatDateBR(state.selectedDate)}.`);
+    }
+
+    /**
+     * Adiciona café coado Pilão, espresso ou energético em ml equivalentes de café coado.
+     */
+    function addQuickCaffeine(type) {
+      let item;
+      if (type === 'pilao100') {
+        item = {
+          id: `coffee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          meal: 'Café da Manhã',
+          desc: 'Café coado Pilão (sem açúcar)',
+          qty: '100 ml',
+          kcal: 2,
+          protein: 0.1,
+          carbs: 0,
+          fat: 0,
+          water: 0,
+          caffeineMl: 100
+        };
+      } else if (type === 'espresso') {
+        item = {
+          id: `coffee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          meal: 'Café da Manhã',
+          desc: 'Café espresso (1 dose ~40 ml)',
+          qty: 'equiv. 90 ml café coado',
+          kcal: 3,
+          protein: 0.1,
+          carbs: 0.5,
+          fat: 0,
+          water: 0,
+          caffeineMl: 90
+        };
+      } else {
+        item = {
+          id: `coffee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          meal: 'Lanche',
+          desc: 'Energético (lata 250 ml)',
+          qty: '250 ml (equiv. 115 ml café)',
+          kcal: 112,
+          protein: 0,
+          carbs: 27.5,
+          fat: 0,
+          water: 0,
+          caffeineMl: 115
+        };
+      }
+
+      addEntryToDate(item, state.selectedDate);
+      const dayTotals = sumEntries(state.entriesByDate[state.selectedDate] || []);
+      const bedtime = state.profile.bedtime || '22:30';
+      const cutoffTime = getCoffeeCutoffTime(bedtime);
+      const pastCutoff = state.selectedDate === getTodayISO() && isPastCoffeeCutoff(bedtime);
+
+      if (dayTotals.caffeineMl > MAX_DAILY_COFFEE_ML) {
+        showToast(
+          `⚠️ Atenção: você chegou a ${formatNum(dayTotals.caffeineMl)} ml equivalentes de café hoje (acima do limite saudável de 550 ml/dia).`,
+          'error'
+        );
+      } else if (pastCutoff) {
+        showToast(
+          `🌙 ${item.desc} registrado! Lembrete: já passou das ${cutoffTime} — evite mais cafeína para dormir bem às ${bedtime}.`,
+          'info'
+        );
+      } else {
+        showToast(`☕ ${item.desc} registrado (+${item.caffeineMl} ml • parar até ${cutoffTime} para dormir às ${bedtime}).`);
+      }
     }
 
     /**
@@ -2041,6 +2220,12 @@
       document.getElementById('prof-train-days').value = state.profile.trainDays;
       document.getElementById('prof-surplus').value = state.profile.surplus;
 
+      const bedtimeVal = state.profile.bedtime || '22:30';
+      const bedtimeInput = document.getElementById('prof-bedtime');
+      if (bedtimeInput) bedtimeInput.value = bedtimeVal;
+      const cutoffPreview = document.getElementById('prof-coffee-cutoff-preview');
+      if (cutoffPreview) cutoffPreview.textContent = getCoffeeCutoffTime(bedtimeVal);
+
       document.getElementById('friday-no-red-meat').checked = Boolean(state.profile.fridayNoRedMeat);
       document.getElementById('friday-fasting-4h').checked = Boolean(state.profile.fridayFasting4h);
       const startVal = state.profile.fridayFastStart || '08:00';
@@ -2124,6 +2309,14 @@
       const btnWater500 = document.getElementById('btn-quick-water-500');
       if (btnWater500) btnWater500.addEventListener('click', () => addQuickWater(500));
 
+      // Botões rápidos de café / cafeína em ml equivalentes
+      const btnCoffee100 = document.getElementById('btn-quick-coffee-100');
+      if (btnCoffee100) btnCoffee100.addEventListener('click', () => addQuickCaffeine('pilao100'));
+      const btnEspresso = document.getElementById('btn-quick-espresso');
+      if (btnEspresso) btnEspresso.addEventListener('click', () => addQuickCaffeine('espresso'));
+      const btnEnergy = document.getElementById('btn-quick-energy');
+      if (btnEnergy) btnEnergy.addEventListener('click', () => addQuickCaffeine('energy'));
+
       // Checkbox de 400 ml de água em jejum ao acordar
       const chkFastingWater = document.getElementById('chk-fasting-water');
       if (chkFastingWater) {
@@ -2192,6 +2385,15 @@
       document.getElementById('friday-fasting-4h').addEventListener('change', () => syncFridaySettingsFromForm(true));
       document.getElementById('friday-fast-start').addEventListener('change', () => syncFridaySettingsFromForm(true));
 
+      const bedtimeInput = document.getElementById('prof-bedtime');
+      if (bedtimeInput) {
+        bedtimeInput.addEventListener('change', (e) => {
+          const val = e.target.value || '22:30';
+          const cutoffPreview = document.getElementById('prof-coffee-cutoff-preview');
+          if (cutoffPreview) cutoffPreview.textContent = getCoffeeCutoffTime(val);
+        });
+      }
+
       // Restaurar exemplos iniciais na data selecionada (se presente)
       const btnLoadSample = document.getElementById('btn-load-sample');
       if (btnLoadSample) {
@@ -2222,6 +2424,7 @@
         const desc = document.getElementById('entry-desc').value.trim();
         const kcal = Math.max(0, Number(document.getElementById('entry-kcal').value) || 0);
         const water = Math.max(0, Number(document.getElementById('entry-water').value) || 0);
+        const caffeineMl = Math.max(0, Number(document.getElementById('entry-caffeine-ml').value) || 0);
         const protein = Math.max(0, Number(document.getElementById('entry-protein').value) || 0);
         const carbs = Math.max(0, Number(document.getElementById('entry-carbs').value) || 0);
         const fat = Math.max(0, Number(document.getElementById('entry-fat').value) || 0);
@@ -2249,7 +2452,8 @@
           protein,
           carbs,
           fat,
-          water
+          water,
+          caffeineMl
         };
 
         addEntryToDate(newItem, chosenDate);
@@ -2272,6 +2476,7 @@
           trainMinutes: Math.max(0, Number(document.getElementById('prof-train-min').value) || 0),
           trainDays: Math.min(7, Math.max(0, Number(document.getElementById('prof-train-days').value) || 0)),
           surplus: Number(document.getElementById('prof-surplus').value) || 0,
+          bedtime: (document.getElementById('prof-bedtime') && document.getElementById('prof-bedtime').value) || '22:30',
           fridayNoRedMeat: document.getElementById('friday-no-red-meat').checked,
           fridayFasting4h: document.getElementById('friday-fasting-4h').checked,
           fridayFastStart: document.getElementById('friday-fast-start').value || '08:00',
