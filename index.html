@@ -235,40 +235,50 @@
     <!-- ==================== ABA 1: HOJE ==================== -->
     <section id="tab-painel" class="tab-content space-y-5">
       <!-- Barra superior de data e ações rápidas -->
-      <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label for="selected-date" class="text-sm font-bold text-pink-950 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
-            <span>Data:</span>
-          </label>
-          <input type="date" id="selected-date" class="px-3 py-1.5 rounded-xl border border-pink-200 bg-white/95 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          <button type="button" id="btn-today" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200/90 transition cursor-pointer">
-            Hoje
-          </button>
-          <button type="button" id="btn-next-friday" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 transition cursor-pointer">
-            🌿 Sexta-feira
-          </button>
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <!-- Linha 1: Seletor de Data e atalhos de dia -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="selected-date" class="text-sm font-bold text-pink-950 flex items-center gap-1.5 mr-0.5">
+              <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+              <span>Data:</span>
+            </label>
+            <input type="date" id="selected-date" class="px-3 py-1.5 rounded-xl border border-pink-200 bg-white/95 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            <button type="button" id="btn-today" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200/90 transition cursor-pointer">
+              Hoje
+            </button>
+            <button type="button" id="btn-next-friday" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 transition cursor-pointer">
+              🌿 Sexta-feira
+            </button>
+          </div>
         </div>
 
-        <!-- Atalhos rápidos de hidratação e cafeína -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mr-0.5">Água rápida:</span>
-          <button type="button" id="btn-quick-water-250" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 transition cursor-pointer shadow-2xs">
-            +250 ml 💧
-          </button>
-          <button type="button" id="btn-quick-water-500" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white transition cursor-pointer shadow-xs">
-            +500 ml 🌿
-          </button>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 ml-1 mr-0.5">Café / Cafeína:</span>
-          <button type="button" id="btn-quick-coffee-100" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/90 transition cursor-pointer shadow-2xs" title="100 ml de café coado Pilão (~70 mg de cafeína)">
-            +100 ml Pilão ☕
-          </button>
-          <button type="button" id="btn-quick-espresso" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200/90 transition cursor-pointer shadow-2xs" title="1 dose de espresso (~40 ml, equivalente a 90 ml de café coado)">
-            +1 Espresso ⚡
-          </button>
-          <button type="button" id="btn-quick-energy" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 transition cursor-pointer shadow-2xs" title="1 lata de energético 250 ml (equivalente a ~115 ml de café coado)">
-            +Energético 250ml 🔋
-          </button>
+        <!-- Linha 2: Atalhos rápidos organizados em 2 grupos limpos -->
+        <div class="pt-2.5 border-t border-pink-100/90 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <!-- Grupo Água -->
+          <div class="flex flex-wrap items-center gap-2 bg-emerald-50/55 border border-emerald-200/70 rounded-xl px-3 py-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 mr-0.5">💧 Água rápida:</span>
+            <button type="button" id="btn-quick-water-250" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 transition cursor-pointer shadow-2xs">
+              +250 ml 💧
+            </button>
+            <button type="button" id="btn-quick-water-500" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white transition cursor-pointer shadow-xs">
+              +500 ml 🌿
+            </button>
+          </div>
+
+          <!-- Grupo Café / Cafeína -->
+          <div class="flex flex-wrap items-center gap-2 bg-amber-50/55 border border-amber-200/70 rounded-xl px-3 py-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mr-0.5">☕ Café / Cafeína:</span>
+            <button type="button" id="btn-quick-coffee-100" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-amber-900 border border-amber-200/90 transition cursor-pointer shadow-2xs" title="100 ml de café coado Pilão (~70 mg de cafeína)">
+              +100 ml Pilão ☕
+            </button>
+            <button type="button" id="btn-quick-espresso" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200/90 transition cursor-pointer shadow-2xs" title="1 dose de espresso (~40 ml, equivalente a 90 ml de café coado)">
+              +1 Espresso ⚡
+            </button>
+            <button type="button" id="btn-quick-energy" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 transition cursor-pointer shadow-2xs" title="1 lata de energético 250 ml (equivalente a ~115 ml de café coado)">
+              +Energético 250ml 🔋
+            </button>
+          </div>
         </div>
       </div>
 
@@ -441,7 +451,7 @@
                   <span>Café/Caf. (ml)</span>
                   <span class="help-tip">
                     <button type="button" class="help-tip-btn" aria-label="Ajuda sobre Café em ml">?</button>
-                    <span class="help-tip-bubble">Volume equivalente em ml de café coado Pilão (limite saudável: até 550 ml/dia). 1 espresso ≈ 90 ml; 1 energético 250 ml ≈ 115 ml.</span>
+                    <span class="help-tip-bubble">Volume equivalente em ml de café coado Pilão (calculado pelo seu peso: até 6 mg/kg ou máx. 400 mg/dia). 1 espresso ≈ 90 ml; 1 energético 250 ml ≈ 115 ml.</span>
                   </span>
                 </label>
                 <input type="number" step="10" min="0" id="entry-caffeine-ml" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/40 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
@@ -790,7 +800,6 @@
     };
 
     const FOUR_HOURS_SECONDS = 4 * 60 * 60;
-    const MAX_DAILY_COFFEE_ML = 550; // Equivalente a ~400 mg de cafeína no café coado Pilão
 
     // Perfil padrão inicial
     const DEFAULT_PROFILE = {
@@ -1499,6 +1508,10 @@
       // Meta de Água Diária: (peso * 35) + (minutos_treino * 10) em ml
       const waterMl = Math.round((weight * 35) + (trainMinutes * 10));
 
+      // Limite saudável de cafeína: até 6 mg/kg (com teto de 400 mg/dia), convertido para ml de café coado Pilão (~0,73 mg/ml)
+      const maxCaffeineMg = Math.min(400, weight * 6);
+      const maxCoffeeMl = Math.round(maxCaffeineMg / 0.73);
+
       return {
         imcCurrent,
         imcGoal,
@@ -1510,6 +1523,7 @@
         fat,
         carbs,
         waterMl,
+        maxCoffeeMl,
         weightDiff: goalWeight - weight
       };
     }
@@ -1785,14 +1799,14 @@
           label: 'Café / Cafeína',
           icon: '☕',
           consumed: totals.caffeineMl,
-          target: MAX_DAILY_COFFEE_ML,
+          target: targets.maxCoffeeMl,
           unit: 'ml',
           decimals: 0,
           isCeiling: true,
-          barColor: totals.caffeineMl > MAX_DAILY_COFFEE_ML
+          barColor: totals.caffeineMl > targets.maxCoffeeMl
             ? 'bg-gradient-to-r from-rose-500 to-red-600'
             : 'bg-gradient-to-r from-amber-500 to-orange-500',
-          badgeBg: totals.caffeineMl > MAX_DAILY_COFFEE_ML
+          badgeBg: totals.caffeineMl > targets.maxCoffeeMl
             ? 'bg-rose-100 text-rose-900'
             : 'bg-amber-100 text-amber-900',
           iconBg: 'bg-amber-100/90 text-amber-800'
@@ -2085,13 +2099,14 @@
 
       addEntryToDate(item, state.selectedDate);
       const dayTotals = sumEntries(state.entriesByDate[state.selectedDate] || []);
+      const targets = calculateTargets(state.profile);
       const bedtime = state.profile.bedtime || '22:30';
       const cutoffTime = getCoffeeCutoffTime(bedtime);
       const pastCutoff = state.selectedDate === getTodayISO() && isPastCoffeeCutoff(bedtime);
 
-      if (dayTotals.caffeineMl > MAX_DAILY_COFFEE_ML) {
+      if (dayTotals.caffeineMl > targets.maxCoffeeMl) {
         showToast(
-          `⚠️ Atenção: você chegou a ${formatNum(dayTotals.caffeineMl)} ml equivalentes de café hoje (acima do limite saudável de 550 ml/dia).`,
+          `⚠️ Atenção: você chegou a ${formatNum(dayTotals.caffeineMl)} ml equivalentes de café hoje (acima do seu limite diário de ${formatNum(targets.maxCoffeeMl)} ml).`,
           'error'
         );
       } else if (pastCutoff) {
@@ -2253,7 +2268,7 @@
         { title: 'GET Estimado', val: `${formatNum(t.get)} kcal/dia`, sub: `Fator atividade ${formatNum(t.activityFactor, 2)}x` },
         { title: 'Meta Calórica Diária', val: `${formatNum(t.calories)} kcal/dia`, sub: `Inclui ${state.profile.surplus >= 0 ? '+' : ''}${state.profile.surplus} kcal` },
         { title: 'Proteínas / Gorduras', val: `${t.protein}g P • ${t.fat}g G`, sub: '1,8g/kg P • 0,9g/kg G' },
-        { title: 'Carboidratos / Água', val: `${t.carbs}g C • ${formatNum(t.waterMl)} ml`, sub: `(${state.profile.weight}kg×35) + (${state.profile.trainMinutes}m×10)` }
+        { title: 'Carboidratos / Água / Café', val: `${t.carbs}g C • ${formatNum(t.waterMl)} ml`, sub: `Limite café: até ${formatNum(t.maxCoffeeMl)} ml/dia` }
       ];
 
       document.getElementById('calculated-metrics-box').innerHTML = cards.map((c) => `
