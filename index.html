@@ -1062,273 +1062,29 @@
     let cloudSyncController = null;
 
     /**
-     * Retorna a data atual no formato YYYY-MM-DD (fuso local).
+     * Gera os lançamentos iniciais de ontem (14/12) e hoje (15/12) caso o armazenamento esteja limpo.
      */
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    /**
-     * Soma ou subtrai dias de uma data ISO YYYY-MM-DD.
-     */
-    function shiftISODate(isoDate, deltaDays) {
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      dt.setDate(dt.getDate() + deltaDays);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    /**
-     * Formata uma data ISO YYYY-MM-DD para DD/MM/AAAA (dia da semana).
-     */
-    function formatDateBR(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sexta', 'Sáb'];
-      return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y} (${weekdays[dt.getDay()]})`;
-    }
-
-    /**
-     * Formata números com separador brasileiro.
-     */
-    function formatNum(val, decimals = 0) {
-      const n = Number(val) || 0;
-      return n.toLocaleString('pt-BR', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      });
-    }
-
-    function isFridayDate(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
-      const [y, m, d] = isoDate.split('-').map(Number);
-      return new Date(y, m - 1, d).getDay() === 5;
-    }
-
-    function getNextFridayISO(fromIso) {
-      const base = fromIso && /^\d{4}-\d{2}-\d{2}$/.test(fromIso) ? fromIso : getTodayISO();
-      const [y, m, d] = base.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const day = dt.getDay();
-      const diff = day === 5 ? 7 : (5 - day + 7) % 7;
-      dt.setDate(dt.getDate() + diff);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    function addFourHoursToTime(timeStr) {
-      const [hh, mm] = String(timeStr || '08:00').split(':').map((v) => parseInt(v, 10) || 0);
-      const totalMin = ((hh * 60 + mm) + 240) % (24 * 60);
-      return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
-    }
-
-    function getCoffeeCutoffTime(bedtimeStr = '22:30') {
-      const [hh, mm] = String(bedtimeStr || '22:30').split(':').map((v) => parseInt(v, 10) || 0);
-      const totalMin = ((hh * 60 + mm) - 420 + (24 * 60)) % (24 * 60);
-      return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
-    }
-
-    function isPastCoffeeCutoff(bedtimeStr = '22:30') {
-      const cutoff = getCoffeeCutoffTime(bedtimeStr);
-      const [ch, cm] = cutoff.split(':').map(Number);
-      const now = new Date();
-      return (now.getHours() * 60 + now.getMinutes()) > (ch * 60 + cm);
-    }
-
-    function formatSecondsHMS(totalSec) {
-      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      const ss = String(s % 60).padStart(2, '0');
-      return `${hh}:${mm}:${ss}`;
-    }
-
-    function isRestrictedFridayMeat(desc) {
-      const txt = String(desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const keywords = [
-        'carne', 'boi', 'bovina', 'picanha', 'alcatra', 'patinho', 'acem', 'musculo', 'costela',
-        'file mignon', 'capa de file', 'contrafile', 'hamburguer', 'bife', 'porco', 'suina',
-        'bacon', 'linguica', 'salaminho', 'salame', 'presunto', 'frango', 'peito de frango',
-        'coxa', 'sobrecoxa', 'asa de frango', 'peru', 'chester'
-      ];
-      return keywords.some((kw) => txt.includes(kw));
-    }
-
-    let toastTimeout = null;
-    function showToast(msg, type = 'success') {
-      const banner = document.getElementById('toast-banner');
-      const msgEl = document.getElementById('toast-message');
-      if (!banner || !msgEl) return;
-      msgEl.textContent = msg;
-      banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-purple-50', 'border-purple-200', 'text-purple-900');
-      if (type === 'error') {
-        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-      } else if (type === 'info') {
-        banner.classList.add('bg-purple-50', 'border-purple-200', 'text-purple-900');
-      } else {
-        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-      }
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => banner.classList.add('hidden'), 5000);
-    }
-
-    function updateFastingWaterUI(dayEntries) {
-      const chk = document.getElementById('chk-fasting-water');
-      const badge = document.getElementById('fasting-water-status');
-      const done = Array.isArray(dayEntries) && dayEntries.some((item) => item.id === 'fasting_water_400');
-      if (chk) chk.checked = done;
-      if (badge) {
-        if (done) {
-          badge.textContent = '✨ Concluído (+400 ml)';
-          badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900';
-        } else {
-          badge.textContent = 'Pendente hoje';
-          badge.className = 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
-        }
-      }
-    }
-
-    /**
-     * Carrega o repositório de múltiplos perfis (migrando dados antigos se existirem).
-     */
-    function loadProfilesStore() {
-      try {
-        const rawStore = localStorage.getItem(STORAGE_KEYS.PROFILES_STORE);
-        if (rawStore) {
-          const parsed = JSON.parse(rawStore);
-          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
-            return {
-              activeProfileId: parsed.activeProfileId || parsed.profiles[0].id,
-              updatedAt: Number(parsed.updatedAt) || 0,
-              profiles: parsed.profiles.map((p) => ({
-                ...DEFAULT_PROFILE,
-                ...p,
-                entriesByDate: p.entriesByDate && typeof p.entriesByDate === 'object' ? p.entriesByDate : {},
-                workoutsByDate: p.workoutsByDate && typeof p.workoutsByDate === 'object' ? p.workoutsByDate : {},
-                fastTimer: p.fastTimer || { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
-              }))
-            };
-          }
-        }
-      } catch (_) {}
-
-      let legacyProfile = { ...DEFAULT_PROFILE };
-      let legacyEntries = null;
-      let legacyTimer = { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
-      try {
-        const lp = localStorage.getItem(STORAGE_KEYS.LEGACY_PROFILE);
-        if (lp) legacyProfile = { ...DEFAULT_PROFILE, ...JSON.parse(lp) };
-        const le = localStorage.getItem(STORAGE_KEYS.LEGACY_ENTRIES);
-        if (le) legacyEntries = JSON.parse(le);
-        const lt = localStorage.getItem(STORAGE_KEYS.LEGACY_FAST_TIMER);
-        if (lt) legacyTimer = JSON.parse(lt);
-      } catch (_) {}
-
-      if (!legacyEntries || typeof legacyEntries !== 'object' || Object.keys(legacyEntries).length === 0) {
-        legacyEntries = { [getTodayISO()]: buildSampleEntries() };
-      }
-
+    function buildDefaultSeedEntries() {
       return {
-        activeProfileId: 'profile_main',
-        updatedAt: 0,
-        profiles: [
-          {
-            ...legacyProfile,
-            id: 'profile_main',
-            entriesByDate: legacyEntries,
-            workoutsByDate: {},
-            fastTimer: legacyTimer
-          }
+        '2026-12-14': [
+          { id: 'seed_14_1', meal: 'Jantar', desc: 'Strogonoff de frango', qty: '2 conchas pequenas cheias (~200g)', kcal: 330, protein: 31.0, carbs: 7.5, fat: 19.5, water: 0, caffeineMl: 0 },
+          { id: 'seed_14_2', meal: 'Jantar', desc: 'Arroz branco cozido', qty: '1,5 xícara (~240g)', kcal: 307, protein: 6.0, carbs: 67.5, fat: 0.6, water: 0, caffeineMl: 0 },
+          { id: 'seed_14_3', meal: 'Jantar', desc: 'Batata palha', qty: '0,5 xícara (~30g)', kcal: 162, protein: 1.7, carbs: 15.5, fat: 10.5, water: 0, caffeineMl: 0 },
+          { id: 'seed_14_4', meal: 'Jantar', desc: 'Limonada', qty: '1 copo (300 ml)', kcal: 115, protein: 0.2, carbs: 29.0, fat: 0.0, water: 0, caffeineMl: 0 }
+        ],
+        '2026-12-15': [
+          { id: 'seed_15_1', meal: 'Café da Manhã', desc: 'Pão brioche', qty: '2 unidades (~100g)', kcal: 310, protein: 8.4, carbs: 49.0, fat: 8.8, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_2', meal: 'Café da Manhã', desc: 'Mortadela fatiada', qty: '1 fatia (1/2 em cada pão, ~15g)', kcal: 46, protein: 2.1, carbs: 0.5, fat: 3.9, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_3', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (1/2 em cada pão, ~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_4', meal: 'Lanche', desc: 'Uva verde sem caroço', qty: '0,5 xícara (~75g)', kcal: 52, protein: 0.5, carbs: 13.6, fat: 0.1, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_5', meal: 'Lanche', desc: 'Snickers Meio Amargo (Dark)', qty: '1 unidade (42g)', kcal: 204, protein: 4.2, carbs: 23.0, fat: 10.5, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_6', meal: 'Almoço', desc: 'Coxa de frango', qty: '1 unidade (~75g)', kcal: 158, protein: 19.5, carbs: 0.0, fat: 8.4, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_7', meal: 'Almoço', desc: 'Arroz branco cozido', qty: '2 xícaras (~320g)', kcal: 410, protein: 8.0, carbs: 90.0, fat: 0.8, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_8', meal: 'Almoço', desc: 'Feijão cozido', qty: '2 conchas pequenas (~80g)', kcal: 61, protein: 3.8, carbs: 11.0, fat: 0.4, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_9', meal: 'Almoço', desc: 'Batata palha', qty: '0,5 xícara (~30g)', kcal: 162, protein: 1.7, carbs: 15.5, fat: 10.5, water: 0, caffeineMl: 0 },
+          { id: 'seed_15_10', meal: 'Almoço', desc: 'Farofa tradicional', qty: '2 colheres de sopa (~30g)', kcal: 122, protein: 0.6, carbs: 24.0, fat: 2.7, water: 0, caffeineMl: 0 }
         ]
       };
-    }
-
-    /**
-     * Obtém ou gera um Código da Família amigável para parear celular e computador.
-     */
-    function getOrCreateFamilyCode() {
-      let code = '';
-      try {
-        code = (localStorage.getItem(STORAGE_KEYS.FAMILY_CODE) || '').trim();
-      } catch (_) {}
-      if (!code) {
-        const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
-        code = `CASA-${rand}`;
-        try {
-          localStorage.setItem(STORAGE_KEYS.FAMILY_CODE, code);
-        } catch (_) {}
-      }
-      return code.replace(/[^a-zA-Z0-9_-]/g, '-');
-    }
-
-    function updateCloudSyncUI(statusText, badgeText, tone = 'neutral') {
-      const badgeEl = document.getElementById('cloud-sync-badge');
-      const detailEl = document.getElementById('cloud-sync-detail-status');
-      if (badgeEl) {
-        badgeEl.textContent = badgeText;
-        if (tone === 'online') {
-          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/90';
-        } else if (tone === 'syncing') {
-          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200/90';
-        } else if (tone === 'error') {
-          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200/90';
-        } else {
-          badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80';
-        }
-      }
-      if (detailEl) {
-        detailEl.textContent = statusText;
-      }
-    }
-
-    /**
-     * Sincroniza os dados em edição do perfil ativo de volta para `state.profilesStore`.
-     */
-    function syncActiveProfileBackToStore() {
-      if (!state.profilesStore || !Array.isArray(state.profilesStore.profiles)) return;
-      const idx = state.profilesStore.profiles.findIndex((p) => p.id === state.profilesStore.activeProfileId);
-      if (idx === -1) return;
-      state.profilesStore.profiles[idx] = {
-        ...state.profilesStore.profiles[idx],
-        ...state.profile,
-        id: state.profilesStore.activeProfileId,
-        entriesByDate: state.entriesByDate,
-        workoutsByDate: state.workoutsByDate,
-        fastTimer: state.fastTimer
-      };
-    }
-
-    /**
-     * Carrega no `state` ativo o perfil escolhido pelo ID.
-     */
-    function activateProfileInState(profileId) {
-      const found = state.profilesStore.profiles.find((p) => p.id === profileId) || state.profilesStore.profiles[0];
-      if (!found) return;
-      state.profilesStore.activeProfileId = found.id;
-      const { entriesByDate, workoutsByDate, fastTimer, ...profFields } = found;
-      state.profile = { ...DEFAULT_PROFILE, ...profFields };
-      state.entriesByDate = entriesByDate && typeof entriesByDate === 'object' ? entriesByDate : {};
-      state.workoutsByDate = workoutsByDate && typeof workoutsByDate === 'object' ? workoutsByDate : {};
-      state.fastTimer = normalizeFastTimer(fastTimer);
-    }
-
-    /**
-     * Gera os itens iniciais do dia com base nos lançamentos de hoje.
-     */
-    function buildSampleEntries() {
-      return [
-        { id: 'fasting_water_400', meal: 'Hidratação', desc: 'Água em temperatura ambiente (em jejum ao acordar)', qty: '400 ml', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 400, caffeineMl: 0 },
-        { id: 'sample_1', meal: 'Café da Manhã', desc: 'Pão brioche', qty: '2 unidades (~100g)', kcal: 310, protein: 8.4, carbs: 49.0, fat: 8.8, water: 0, caffeineMl: 0 },
-        { id: 'sample_2', meal: 'Café da Manhã', desc: 'Salaminho fatiado', qty: '2 rodelas (~10g)', kcal: 42, protein: 2.3, carbs: 0.1, fat: 3.6, water: 0, caffeineMl: 0 },
-        { id: 'sample_3', meal: 'Café da Manhã', desc: 'Queijo muçarela/prato', qty: '1 fatia (1/2 em cada pão, ~20g)', kcal: 65, protein: 4.5, carbs: 0.6, fat: 5.0, water: 0, caffeineMl: 0 },
-        { id: 'sample_4', meal: 'Café da Manhã', desc: 'Ovo inteiro', qty: '2 unidades (1 em cada pão)', kcal: 144, protein: 12.6, carbs: 0.8, fat: 9.6, water: 0, caffeineMl: 0 },
-        { id: 'sample_5', meal: 'Lanche', desc: 'Maçã pequena (Turma da Mônica)', qty: '1 unidade (~80g)', kcal: 45, protein: 0.2, carbs: 12.2, fat: 0.1, water: 0, caffeineMl: 0 },
-        { id: 'sample_6', meal: 'Hidratação', desc: 'Água', qty: '2 garrafas (500 ml cada = 1.000 ml)', kcal: 0, protein: 0.0, carbs: 0.0, fat: 0.0, water: 1000, caffeineMl: 0 }
-      ];
     }
 
     /**
@@ -1489,7 +1245,8 @@
     }
 
     /**
-     * Garante a criação das tabelas relacionais SQLite (`perfis`, `registros_v2` e `treinos_v1`).
+     * Garante a criação das tabelas relacionais SQLite (`perfis`, `registros_v2` e `treinos_v1`)
+     * e migra bancos antigos sem quebrar colunas ausentes.
      */
     function ensureSQLiteSchema(db) {
       db.run(`
@@ -1512,6 +1269,10 @@
           is_active INTEGER DEFAULT 0
         );
       `);
+      try { db.run(`ALTER TABLE perfis ADD COLUMN bedtime TEXT DEFAULT '22:30';`); } catch (_) {}
+      try { db.run(`ALTER TABLE perfis ADD COLUMN custom_friday_start INTEGER DEFAULT 0;`); } catch (_) {}
+      try { db.run(`ALTER TABLE perfis ADD COLUMN is_active INTEGER DEFAULT 0;`); } catch (_) {}
+
       db.run(`
         CREATE TABLE IF NOT EXISTS registros_v2 (
           id TEXT PRIMARY KEY,
@@ -1528,6 +1289,8 @@
           caffeine_ml REAL DEFAULT 0
         );
       `);
+      try { db.run(`ALTER TABLE registros_v2 ADD COLUMN caffeine_ml REAL DEFAULT 0;`); } catch (_) {}
+
       db.run(`
         CREATE TABLE IF NOT EXISTS treinos_v1 (
           id TEXT PRIMARY KEY,
@@ -1677,25 +1440,30 @@
           });
         });
 
-        const regRes = db.exec('SELECT id, profile_id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml FROM registros_v2;');
+        const regRes = db.exec('SELECT * FROM registros_v2;');
         if (regRes.length && regRes[0].values.length) {
-          regRes[0].values.forEach((r) => {
-            const [rawId, profileId, dateIso, meal, desc, qty, kcal, protein, carbs, fat, water, caffeineMl] = r;
+          const rCols = regRes[0].columns;
+          regRes[0].values.forEach((row) => {
+            const rObj = {};
+            rCols.forEach((c, idx) => { rObj[c] = row[idx]; });
+            const rawId = rObj.id;
+            const profileId = rObj.profile_id;
+            const dateIso = rObj.date_iso;
             const targetProf = profilesList.find((p) => p.id === profileId);
-            if (!targetProf) return;
+            if (!targetProf || !dateIso) return;
             if (!targetProf.entriesByDate[dateIso]) targetProf.entriesByDate[dateIso] = [];
             const cleanId = String(rawId).includes('::') ? String(rawId).split('::').slice(1).join('::') : String(rawId);
             targetProf.entriesByDate[dateIso].push({
               id: cleanId,
-              meal,
-              desc,
-              qty: qty || '',
-              kcal: Number(kcal) || 0,
-              protein: Number(protein) || 0,
-              carbs: Number(carbs) || 0,
-              fat: Number(fat) || 0,
-              water: Number(water) || 0,
-              caffeineMl: Number(caffeineMl) || 0
+              meal: rObj.meal || 'Outros',
+              desc: rObj.description || '',
+              qty: rObj.quantity || '',
+              kcal: Number(rObj.kcal) || 0,
+              protein: Number(rObj.protein) || 0,
+              carbs: Number(rObj.carbs) || 0,
+              fat: Number(rObj.fat) || 0,
+              water: Number(rObj.water) || 0,
+              caffeineMl: Number(rObj.caffeine_ml) || 0
             });
           });
         }
@@ -2094,7 +1862,7 @@
     const initialStore = loadProfilesStore();
     const initialActiveProf = initialStore.profiles.find((p) => p.id === initialStore.activeProfileId) || initialStore.profiles[0];
 
-    const state = {
+    const state = window.state = {
       profilesStore: initialStore,
       profile: { ...DEFAULT_PROFILE, ...initialActiveProf },
       entriesByDate: initialActiveProf.entriesByDate || {},
@@ -2103,1071 +1871,749 @@
       activeTab: 'painel',
       fastTimer: normalizeFastTimer(initialActiveProf.fastTimer)
     };
-
-    let fastTimerInterval = null;
+    window.cloudSyncController = null;
 
     /**
-     * Renderiza o seletor rápido de perfis no cabeçalho e os chips na aba Perfil & Metas.
+     * Carrega ou migra a estrutura de múltiplos perfis do localStorage.
      */
+    function loadProfilesStore() {
+      try {
+        const rawStore = localStorage.getItem(STORAGE_KEYS.PROFILES_STORE);
+        if (rawStore) {
+          const parsed = JSON.parse(rawStore);
+          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+            parsed.profiles = parsed.profiles.map((p) => ({
+              ...DEFAULT_PROFILE,
+              ...p,
+              entriesByDate: p.entriesByDate && typeof p.entriesByDate === 'object' ? p.entriesByDate : {},
+              workoutsByDate: p.workoutsByDate && typeof p.workoutsByDate === 'object' ? p.workoutsByDate : {},
+              fastTimer: p.fastTimer || { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+            }));
+            if (!parsed.activeProfileId || !parsed.profiles.some((p) => p.id === parsed.activeProfileId)) {
+              parsed.activeProfileId = parsed.profiles[0].id;
+            }
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Falha ao ler store de perfis:', err);
+      }
+
+      // Migração de armazenamento legado ou criação inicial com dados de 14/12 e 15/12
+      let legacyProfile = { ...DEFAULT_PROFILE };
+      let legacyEntries = buildDefaultSeedEntries();
+      try {
+        const rawProf = localStorage.getItem(STORAGE_KEYS.LEGACY_PROFILE);
+        if (rawProf) legacyProfile = { ...DEFAULT_PROFILE, ...JSON.parse(rawProf) };
+        const rawEnt = localStorage.getItem(STORAGE_KEYS.LEGACY_ENTRIES);
+        if (rawEnt) {
+          const parsedEnt = JSON.parse(rawEnt);
+          if (parsedEnt && Object.keys(parsedEnt).length > 0) legacyEntries = parsedEnt;
+        }
+      } catch (_) {}
+
+      const mainProfile = {
+        ...legacyProfile,
+        id: 'profile_main',
+        entriesByDate: legacyEntries,
+        workoutsByDate: {},
+        fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+      };
+
+      const freshStore = {
+        activeProfileId: 'profile_main',
+        updatedAt: Date.now(),
+        profiles: [mainProfile]
+      };
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(freshStore));
+      } catch (_) {}
+      return freshStore;
+    }
+
+    /**
+     * Sincroniza os dados em memória do perfil ativo de volta para o array `profilesStore.profiles`.
+     */
+    function syncActiveProfileBackToStore() {
+      if (!state || !state.profilesStore) return;
+      const idx = state.profilesStore.profiles.findIndex((p) => p.id === state.profilesStore.activeProfileId);
+      if (idx >= 0) {
+        state.profilesStore.profiles[idx] = {
+          ...state.profilesStore.profiles[idx],
+          ...state.profile,
+          id: state.profilesStore.activeProfileId,
+          entriesByDate: state.entriesByDate,
+          workoutsByDate: state.workoutsByDate,
+          fastTimer: state.fastTimer
+        };
+      }
+    }
+
+    /**
+     * Carrega um perfil específico pelo ID para o estado ativo.
+     */
+    function activateProfileInState(profileId) {
+      const found = state.profilesStore.profiles.find((p) => p.id === profileId) || state.profilesStore.profiles[0];
+      if (!found) return;
+      state.profilesStore.activeProfileId = found.id;
+      state.profile = { ...DEFAULT_PROFILE, ...found };
+      state.entriesByDate = found.entriesByDate || {};
+      state.workoutsByDate = found.workoutsByDate || {};
+      state.fastTimer = normalizeFastTimer(found.fastTimer);
+    }
+
+    /**
+     * Retorna a data atual no fuso local no formato YYYY-MM-DD.
+     */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Soma ou subtrai dias de uma data ISO YYYY-MM-DD.
+     */
+    function shiftISODate(isoStr, deltaDays) {
+      const [y, m, d] = (isoStr || getTodayISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    /**
+     * Formata uma data YYYY-MM-DD para DD/MM/YYYY.
+     */
+    function formatDateBR(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr || '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    /**
+     * Formata números com separador decimal brasileiro.
+     */
+    function formatNum(val, decimals = 0) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function isFridayDate(isoStr) {
+      if (!isoStr) return false;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay() === 5;
+    }
+
+    function getNextFridayISO(baseIso) {
+      const [y, m, d] = (baseIso || getTodayISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const diff = (5 - dt.getDay() + 7) % 7;
+      dt.setDate(dt.getDate() + diff);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function addFourHoursToTime(hhmm) {
+      const [hh, mm] = (hhmm || '08:00').split(':').map(Number);
+      const totalMin = ((hh || 0) * 60 + (mm || 0) + 240) % (24 * 60);
+      return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
+    }
+
+    function getCoffeeCutoffTime(bedtimeStr) {
+      const [hh, mm] = (bedtimeStr || '22:30').split(':').map(Number);
+      const totalMin = (((hh || 22) * 60 + (mm || 30) - 420) + 1440) % 1440;
+      return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
+    }
+
+    function isPastCoffeeCutoff(cutoffHHMM) {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const [ch, cm] = (cutoffHHMM || '15:30').split(':').map(Number);
+      return nowMin > ((ch || 15) * 60 + (cm || 30));
+    }
+
+    function formatSecondsHMS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function isRestrictedFridayMeat(text) {
+      const norm = (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const forbidden = ['carne', 'boi', 'bovina', 'picanha', 'alcatra', 'patinho', 'acem', 'musculo', 'costela', 'hamburguer', 'frango', 'galinha', 'peito de frango', 'coxa', 'sobrecoxa', 'strogonoff de frango', 'porco', 'suina', 'bacon', 'linguica', 'presunto', 'mortadela', 'salsicha', 'calabresa'];
+      return forbidden.some((kw) => norm.includes(kw));
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-950', 'bg-rose-50', 'border-rose-300', 'text-rose-950', 'bg-purple-50', 'border-purple-300', 'text-purple-950');
+      if (type === 'error') {
+        banner.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+      } else if (type === 'info') {
+        banner.classList.add('bg-purple-50', 'border-purple-300', 'text-purple-950');
+      } else {
+        banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+      }
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add('hidden'), 4500);
+    }
+
+    function getOrCreateFamilyCode() {
+      let code = localStorage.getItem(STORAGE_KEYS.FAMILY_CODE);
+      if (!code) {
+        const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+        code = `CASA-${rand}`;
+        localStorage.setItem(STORAGE_KEYS.FAMILY_CODE, code);
+      }
+      return code;
+    }
+
+    function updateCloudSyncUI(detailText, badgeText, statusKind) {
+      const badge = document.getElementById('cloud-sync-badge');
+      const detail = document.getElementById('cloud-sync-detail-status');
+      if (badge && badgeText) {
+        badge.textContent = badgeText;
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold border ';
+        if (statusKind === 'online') {
+          badge.className += 'bg-emerald-100 text-emerald-900 border-emerald-200';
+        } else if (statusKind === 'syncing') {
+          badge.className += 'bg-purple-100 text-purple-900 border-purple-200';
+        } else if (statusKind === 'error') {
+          badge.className += 'bg-amber-100 text-amber-900 border-amber-200';
+        } else {
+          badge.className += 'bg-slate-100 text-slate-700 border-slate-200/80';
+        }
+      }
+      if (detail && detailText) detail.textContent = detailText;
+    }
+
     function renderProfileSelector() {
-      const selectEl = document.getElementById('active-profile-select');
-      const pillsListEl = document.getElementById('profiles-pills-list');
-      const deleteBtn = document.getElementById('btn-delete-active-profile');
+      const sel = document.getElementById('active-profile-select');
+      const pillsList = document.getElementById('profiles-pills-list');
+      const delBtn = document.getElementById('btn-delete-active-profile');
       const profiles = state.profilesStore.profiles || [];
       const activeId = state.profilesStore.activeProfileId;
 
-      if (selectEl) {
-        selectEl.innerHTML = profiles
-          .map((p) => `<option value="${escapeHTML(p.id)}" ${p.id === activeId ? 'selected' : ''}>${escapeHTML(p.name || 'Perfil')}</option>`)
+      if (sel) {
+        sel.innerHTML = profiles
+          .map((p) => `<option value="${p.id}" ${p.id === activeId ? 'selected' : ''}>${p.name}</option>`)
+          .join('');
+      }
+      if (pillsList) {
+        pillsList.innerHTML = profiles
+          .map((p) => {
+            const isAct = p.id === activeId;
+            return `<button type="button" data-switch-prof="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              isAct
+                ? 'bg-gradient-to-r from-pink-600 to-purple-600 text-white shadow-xs'
+                : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200'
+            }">${isAct ? '🌸 ' : ''}${p.name}</button>`;
+          })
+          .join('');
+      }
+      if (delBtn) {
+        delBtn.classList.toggle('hidden', profiles.length <= 1);
+      }
+    }
+
+    function fillProfileForm() {
+      const p = state.profile;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('prof-name', p.name || 'Meu Perfil');
+      setVal('prof-weight', p.weight);
+      setVal('prof-goal-weight', p.goalWeight);
+      setVal('prof-height', p.height);
+      setVal('prof-age', p.age);
+      setVal('prof-sex', p.sex);
+      setVal('prof-train-min', p.trainMinutes);
+      setVal('prof-train-days', p.trainDays);
+      setVal('prof-surplus', p.surplus);
+      setVal('prof-bedtime', p.bedtime || '22:30');
+      setVal('friday-fast-start', p.fridayFastStart || '08:00');
+
+      const chkMeat = document.getElementById('friday-no-red-meat');
+      const chkFast = document.getElementById('friday-fasting-4h');
+      if (chkMeat) chkMeat.checked = Boolean(p.fridayNoRedMeat);
+      if (chkFast) chkFast.checked = Boolean(p.fridayFasting4h);
+
+      const cutoff = getCoffeeCutoffTime(p.bedtime || '22:30');
+      const cutoffEl = document.getElementById('prof-coffee-cutoff-preview');
+      if (cutoffEl) cutoffEl.textContent = cutoff;
+
+      const endFri = addFourHoursToTime(p.fridayFastStart || '08:00');
+      const endFriEl = document.getElementById('friday-fast-end-profile');
+      const prevPill = document.getElementById('profile-friday-preview-pill');
+      if (endFriEl) endFriEl.textContent = endFri;
+      if (prevPill) prevPill.textContent = `Janela: ${p.fridayFastStart || '08:00'} → ${endFri}`;
+
+      renderCalculatedMetricsBox();
+    }
+
+    function renderCalculatedMetricsBox() {
+      const box = document.getElementById('calculated-metrics-box');
+      if (!box) return;
+      const t = calculateTargets(state.profile);
+      const cards = [
+        { label: 'IMC Atual / Meta', val: `${formatNum(t.imcCurrent, 1)} → ${formatNum(t.imcGoal, 1)}`, sub: 'Índice de Massa Corporal' },
+        { label: 'Taxa Metabólica Basal', val: `${formatNum(t.tmb)} kcal`, sub: 'Gasto em repouso (Mifflin-St Jeor)' },
+        { label: 'Gasto Total (GET)', val: `${formatNum(t.get)} kcal`, sub: `Fator atividade ${formatNum(t.activityFactor, 2)}x` },
+        { label: 'Meta Calórica Diária', val: `${formatNum(t.calories)} kcal`, sub: `Inclui ${t.weightDiff >= 0 ? '+' : ''}${state.profile.surplus} kcal` },
+        { label: 'Metas de Macros', val: `${t.protein}g P • ${t.carbs}g C • ${t.fat}g G`, sub: 'Distribuição diária ideal' },
+        { label: 'Água & Limite Café', val: `${formatNum(t.waterMl)} ml / ${formatNum(t.maxCoffeeMl)} ml`, sub: 'Hidratação e teto diário Pilão' }
+      ];
+      box.innerHTML = cards
+        .map(
+          (c) => `
+          <div class="rounded-2xl bg-white/90 border border-pink-200/80 p-3.5 shadow-2xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-purple-700">${c.label}</div>
+            <div class="text-base font-extrabold text-slate-900 mt-1">${c.val}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${c.sub}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function updateFridayTimerUI() {
+      const disp = document.getElementById('friday-timer-display');
+      const btnToggle = document.getElementById('btn-fast-timer-toggle');
+      if (disp) disp.textContent = `Timer: ${formatSecondsHMS(state.fastTimer.remainingSec)}`;
+      if (btnToggle) {
+        btnToggle.textContent = state.fastTimer.running ? 'Pausar' : 'Iniciar 4h';
+      }
+    }
+
+    function renderDailyPanel() {
+      const p = state.profile;
+      const targets = calculateTargets(p);
+
+      // Atualiza cabeçalho
+      const goalBadge = document.getElementById('header-goal-badge');
+      const weightPill = document.getElementById('header-weight-pill');
+      const trainPill = document.getElementById('header-train-pill');
+      const calTargetEl = document.getElementById('header-cal-target');
+      const surplusSubEl = document.getElementById('header-surplus-sub');
+      const waterTargetEl = document.getElementById('header-water-target');
+
+      if (goalBadge) goalBadge.textContent = `Meta: ${formatNum(p.goalWeight, 1)} kg`;
+      if (weightPill) weightPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span><span>${formatNum(p.weight, 1)} kg → <strong class="text-purple-700">${formatNum(p.goalWeight, 1)} kg</strong></span>`;
+      if (trainPill) trainPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Treino • ${p.trainMinutes} min (${p.trainDays}x/sem)</span>`;
+      if (calTargetEl) calTargetEl.textContent = `${formatNum(targets.calories)} kcal`;
+      if (surplusSubEl) surplusSubEl.textContent = `Superávit ${Number(p.surplus) >= 0 ? '+' : ''}${p.surplus} kcal`;
+      if (waterTargetEl) waterTargetEl.textContent = `${formatNum(targets.waterMl)} ml`;
+
+      // Sincroniza inputs de data
+      const selDateInput = document.getElementById('selected-date');
+      const entryDateInput = document.getElementById('entry-date');
+      if (selDateInput) selDateInput.value = state.selectedDate;
+      if (entryDateInput) entryDateInput.value = state.selectedDate;
+
+      // Ofensivas e exercício do dia
+      renderStreaksAndWorkoutUI();
+
+      // Itens e totais do dia
+      const items = state.entriesByDate[state.selectedDate] || [];
+      const totals = sumEntries(items);
+
+      // Checklist água em jejum
+      const hasFastingWater = items.some((i) => i.id === 'fasting_water_400');
+      const chkFastWater = document.getElementById('chk-fasting-water');
+      const fastWaterStatus = document.getElementById('fasting-water-status');
+      if (chkFastWater) chkFastWater.checked = hasFastingWater;
+      if (fastWaterStatus) {
+        fastWaterStatus.textContent = hasFastingWater ? '✨ Feito (+400 ml)' : 'Pendente hoje';
+        fastWaterStatus.className = hasFastingWater
+          ? 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900'
+          : 'self-start sm:self-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+      }
+
+      // Horário limite café
+      const cutoffTime = getCoffeeCutoffTime(p.bedtime || '22:30');
+      const pastCutoff = state.selectedDate === getTodayISO() && isPastCoffeeCutoff(cutoffTime);
+      const coffeeAlertHtml = pastCutoff
+        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 mt-1">⚠️ Passou das ${cutoffTime} (sono ${p.bedtime || '22:30'})</span>`
+        : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/90 text-amber-900 mt-1">🌙 Parar até ${cutoffTime} (sono ${p.bedtime || '22:30'})</span>`;
+
+      // Renderiza os 6 cards de progresso
+      const grid = document.getElementById('progress-cards-grid');
+      if (grid) {
+        const cardsConfig = [
+          {
+            title: '🔥 Calorias',
+            current: totals.kcal,
+            target: targets.calories,
+            unit: 'kcal',
+            decimals: 0,
+            barColor: 'bg-gradient-to-r from-pink-500 to-purple-600',
+            cardBg: 'from-pink-50/70 via-white to-purple-50/60'
+          },
+          {
+            title: '🥩 Proteínas',
+            current: totals.protein,
+            target: targets.protein,
+            unit: 'g',
+            decimals: 1,
+            barColor: 'bg-gradient-to-r from-rose-500 to-pink-600',
+            cardBg: 'from-rose-50/70 via-white to-pink-50/50'
+          },
+          {
+            title: '🍚 Carboidratos',
+            current: totals.carbs,
+            target: targets.carbs,
+            unit: 'g',
+            decimals: 1,
+            barColor: 'bg-gradient-to-r from-purple-500 to-indigo-500',
+            cardBg: 'from-purple-50/70 via-white to-indigo-50/50'
+          },
+          {
+            title: '🥑 Gorduras',
+            current: totals.fat,
+            target: targets.fat,
+            unit: 'g',
+            decimals: 1,
+            barColor: 'bg-gradient-to-r from-amber-500 to-orange-500',
+            cardBg: 'from-amber-50/60 via-white to-orange-50/50'
+          },
+          {
+            title: '💧 Água',
+            current: totals.water,
+            target: targets.waterMl,
+            unit: 'ml',
+            decimals: 0,
+            barColor: 'bg-gradient-to-r from-emerald-500 to-teal-500',
+            cardBg: 'from-emerald-50/70 via-white to-teal-50/60'
+          },
+          {
+            title: '☕ Café / Cafeína',
+            current: totals.caffeineMl,
+            target: targets.maxCoffeeMl,
+            unit: 'ml',
+            decimals: 0,
+            isLimit: true,
+            extraHtml: coffeeAlertHtml,
+            barColor: totals.caffeineMl > targets.maxCoffeeMl ? 'bg-rose-600' : 'bg-gradient-to-r from-amber-600 to-yellow-600',
+            cardBg: 'from-amber-50/75 via-white to-yellow-50/60'
+          }
+        ];
+
+        grid.innerHTML = cardsConfig
+          .map((c) => {
+            const pct = c.target > 0 ? Math.min(100, Math.round((c.current / c.target) * 100)) : 0;
+            const diff = c.target - c.current;
+            const statusText = c.isLimit
+              ? diff >= 0
+                ? `Margem segura: ${formatNum(diff, c.decimals)} ${c.unit}`
+                : `Excedeu ${formatNum(Math.abs(diff), c.decimals)} ${c.unit}`
+              : diff > 0
+              ? `Faltam ${formatNum(diff, c.decimals)} ${c.unit}`
+              : `Meta atingida! (+${formatNum(Math.abs(diff), c.decimals)} ${c.unit})`;
+
+            return `
+              <div class="glass-card metric-card rounded-2xl p-4 bg-gradient-to-br ${c.cardBg}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">${c.title}</span>
+                  <span class="text-xs font-extrabold text-purple-800 tabular-nums">${pct}%</span>
+                </div>
+                <div class="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
+                  <span class="text-xl font-extrabold text-slate-900">${formatNum(c.current, c.decimals)}</span>
+                  <span class="text-xs font-semibold text-slate-500">/ ${formatNum(c.target, c.decimals)} ${c.unit}</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200/80 overflow-hidden mt-2.5">
+                  <div class="progress-bar-fill h-full rounded-full ${c.barColor}" style="width: ${pct}%"></div>
+                </div>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-[11px] font-semibold ${c.isLimit && diff < 0 ? 'text-rose-700 font-bold' : 'text-slate-600'}">${statusText}</span>
+                </div>
+                ${c.extraHtml || ''}
+              </div>`;
+          })
           .join('');
       }
 
-      if (pillsListEl) {
-        pillsListEl.innerHTML = profiles
-          .map((p) => {
-            const isActive = p.id === activeId;
-            return `
-              <button
-                type="button"
-                data-switch-profile="${escapeHTML(p.id)}"
-                class="switch-profile-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  isActive
-                    ? 'bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-xs'
-                    : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/80'
-                }"
-              >
-                ${isActive ? '✨ ' : ''}${escapeHTML(p.name || 'Perfil')} (${formatNum(p.weight, 1)} kg)
-              </button>
-            `;
-          })
-          .join('') + `
-            <button type="button" id="btn-new-profile-tab" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200/90 transition cursor-pointer">
-              + Adicionar irmã / perfil
-            </button>
-          `;
-
-        pillsListEl.querySelectorAll('.switch-profile-pill').forEach((btn) => {
-          btn.addEventListener('click', () => switchActiveProfile(btn.dataset.switchProfile));
-        });
-        const btnNewTab = document.getElementById('btn-new-profile-tab');
-        if (btnNewTab) btnNewTab.addEventListener('click', openNewProfileModal);
+      // Banner regra de sexta-feira
+      const fridayBanner = document.getElementById('friday-rule-banner');
+      if (fridayBanner) {
+        const showFri = isFridayDate(state.selectedDate) && (p.fridayNoRedMeat || p.fridayFasting4h);
+        fridayBanner.classList.toggle('hidden', !showFri);
+        if (showFri) {
+          const startStr = p.fridayFastStart || '08:00';
+          const endStr = addFourHoursToTime(startStr);
+          const badge = document.getElementById('friday-fast-badge');
+          const pill = document.getElementById('friday-fast-status-pill');
+          const startInput = document.getElementById('friday-fast-start-today');
+          const endDiv = document.getElementById('friday-fast-end-today');
+          if (badge) badge.textContent = `⏳ Jejum das ${startStr} às ${endStr}`;
+          if (pill) pill.textContent = `${startStr} – ${endStr}`;
+          if (startInput) startInput.value = startStr;
+          if (endDiv) endDiv.textContent = endStr;
+          updateFridayTimerUI();
+        }
       }
 
-      if (deleteBtn) {
-        deleteBtn.classList.toggle('hidden', profiles.length <= 1);
+      // Lista de lançamentos do dia
+      const countEl = document.getElementById('day-items-count');
+      const container = document.getElementById('day-entries-container');
+      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'item registrado' : 'itens registrados'} em ${formatDateBR(state.selectedDate)}`;
+
+      if (container) {
+        if (!items.length) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-pink-200 bg-pink-50/40 p-6 text-center text-xs text-slate-600">
+              Nenhum alimento ou água registrado nesta data ainda. Use o formulário ao lado ou os atalhos rápidos acima!
+            </div>`;
+        } else {
+          const mealOrder = ['Café da Manhã', 'Almoço', 'Lanche', 'Jantar', 'Ceia', 'Hidratação'];
+          const grouped = {};
+          items.forEach((item) => {
+            const m = item.meal || 'Outros';
+            if (!grouped[m]) grouped[m] = [];
+            grouped[m].push(item);
+          });
+          const orderedMeals = [...mealOrder.filter((m) => grouped[m]), ...Object.keys(grouped).filter((m) => !mealOrder.includes(m))];
+
+          container.innerHTML = orderedMeals
+            .map((mealName) => {
+              const mealItems = grouped[mealName];
+              const mSum = sumEntries(mealItems);
+              return `
+                <div class="rounded-2xl border border-pink-100 bg-white/85 p-3.5 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-pink-100/80">
+                    <span class="text-xs font-extrabold text-purple-900">${mealName}</span>
+                    <span class="text-[11px] font-bold text-slate-600 tabular-nums">
+                      ${formatNum(mSum.kcal)} kcal • ${formatNum(mSum.protein, 1)}g P • ${formatNum(mSum.carbs, 1)}g C • ${formatNum(mSum.fat, 1)}g G
+                      ${mSum.water > 0 ? ` • 💧 ${formatNum(mSum.water)} ml` : ''}
+                      ${mSum.caffeineMl > 0 ? ` • ☕ ${formatNum(mSum.caffeineMl)} ml` : ''}
+                    </span>
+                  </div>
+                  <div class="divide-y divide-pink-50">
+                    ${mealItems
+                      .map(
+                        (it) => `
+                        <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                          <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${it.desc}</div>
+                            <div class="text-[11px] text-slate-500">
+                              ${it.qty ? `${it.qty} • ` : ''}${formatNum(it.kcal)} kcal | ${formatNum(it.protein, 1)}g P | ${formatNum(it.carbs, 1)}g C | ${formatNum(it.fat, 1)}g G
+                              ${Number(it.water) > 0 ? ` | 💧 ${formatNum(it.water)} ml` : ''}
+                              ${Number(it.caffeineMl) > 0 ? ` | ☕ ${formatNum(it.caffeineMl)} ml` : ''}
+                            </div>
+                          </div>
+                          <button type="button" data-delete-entry="${it.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0">
+                            Remover
+                          </button>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`;
+            })
+            .join('');
+        }
       }
     }
 
-    /**
-     * Troca o perfil ativo e atualiza toda a interface.
-     */
-    function switchActiveProfile(newProfileId) {
-      if (!newProfileId || newProfileId === state.profilesStore.activeProfileId) return;
-      syncActiveProfileBackToStore();
-      activateProfileInState(newProfileId);
-      persistProfilesStore();
-      syncFastTimerInterval();
+    function renderHistory() {
+      const listEl = document.getElementById('history-list');
+      const summaryPill = document.getElementById('history-summary-pill');
+      const targets = calculateTargets(state.profile);
+
+      const allDatesSet = new Set([
+        ...Object.keys(state.entriesByDate || {}).filter((d) => (state.entriesByDate[d] || []).length > 0),
+        ...Object.keys(state.workoutsByDate || {}).filter((d) => state.workoutsByDate[d] && state.workoutsByDate[d].done)
+      ]);
+      const sortedDates = Array.from(allDatesSet).sort().reverse();
+
+      if (summaryPill) {
+        summaryPill.textContent = `${sortedDates.length} ${sortedDates.length === 1 ? 'dia registrado' : 'dias registrados'}`;
+      }
+      if (!listEl) return;
+
+      if (!sortedDates.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-pink-200 bg-pink-50/40 p-6 text-center text-xs text-slate-600">
+            Ainda não há dias registrados no histórico deste perfil.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = sortedDates
+        .map((dateIso) => {
+          const items = state.entriesByDate[dateIso] || [];
+          const t = sumEntries(items);
+          const dietOk = isDietAndWaterGoalMet(dateIso, targets);
+          const workoutObj = state.workoutsByDate[dateIso];
+          const workoutOk = Boolean(workoutObj && workoutObj.done);
+
+          return `
+            <div class="rounded-2xl border border-pink-200/80 bg-white/90 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-900">${formatDateBR(dateIso)}</span>
+                  ${dietOk ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-900">🔥 Dieta + Água OK</span>' : ''}
+                  ${workoutOk ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">💪 ${workoutObj.note || 'Treino feito'}</span>` : ''}
+                </div>
+                <div class="text-xs text-slate-600 tabular-nums">
+                  <strong>${formatNum(t.kcal)}</strong> / ${formatNum(targets.calories)} kcal •
+                  <strong>${formatNum(t.protein, 1)}g</strong> P •
+                  <strong>${formatNum(t.carbs, 1)}g</strong> C •
+                  <strong>${formatNum(t.fat, 1)}g</strong> G •
+                  💧 <strong>${formatNum(t.water)}</strong> ml
+                  ${t.caffeineMl > 0 ? ` • ☕ <strong>${formatNum(t.caffeineMl)}</strong> ml` : ''}
+                </div>
+              </div>
+              <button type="button" data-open-history-date="${dateIso}" class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 transition cursor-pointer shrink-0">
+                Ver / Editar dia
+              </button>
+            </div>`;
+        })
+        .join('');
+    }
+
+    function addQuickDrinkEntry(desc, waterMl, caffeineMl, carbs = 0, kcal = 0) {
+      const list = state.entriesByDate[state.selectedDate] || [];
+      list.push({
+        id: `entry_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        meal: 'Hidratação',
+        desc,
+        qty: waterMl > 0 ? `${waterMl} ml` : `${caffeineMl} ml eq.`,
+        kcal,
+        protein: 0,
+        carbs,
+        fat: 0,
+        water: waterMl,
+        caffeineMl
+      });
+      state.entriesByDate[state.selectedDate] = list;
+      saveEntriesByDate(state.entriesByDate);
+      renderDailyPanel();
+      if (state.activeTab === 'historico') renderHistory();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-content').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isAct = btn.dataset.tab === tabName;
+        btn.className = isAct
+          ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-sm'
+          : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80';
+      });
+      if (tabName === 'historico') renderHistory();
+      if (tabName === 'perfil') fillProfileForm();
+    }
+
+    // Inicialização de eventos da interface
+    document.addEventListener('DOMContentLoaded', () => {
       renderProfileSelector();
       fillProfileForm();
       renderDailyPanel();
-      if (state.activeTab === 'historico') renderHistory();
-      showToast(`Perfil alterado para "${state.profile.name}".`, 'info');
-    }
+      initSQLiteEngine();
 
-    function openNewProfileModal() {
-      const modal = document.getElementById('new-profile-modal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      const nameInput = document.getElementById('new-prof-name');
-      if (nameInput) {
-        nameInput.value = '';
-        nameInput.focus();
-      }
-    }
+      // Preenche código da família na aba Histórico
+      const famInput = document.getElementById('cloud-family-code');
+      if (famInput) famInput.value = getOrCreateFamilyCode();
 
-    function closeNewProfileModal() {
-      const modal = document.getElementById('new-profile-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    /**
-     * Atualiza a interface do cronômetro/janela de jejum de 4 horas às sextas-feiras.
-     */
-    function updateFridayTimerUI() {
-      const startInput = document.getElementById('friday-fast-start-today');
-      const endBox = document.getElementById('friday-fast-end-today');
-      const timerDisplay = document.getElementById('friday-timer-display');
-      const toggleBtn = document.getElementById('btn-fast-timer-toggle');
-      const statusPill = document.getElementById('friday-fast-status-pill');
-
-      const startTime = state.profile.fridayFastStart || '08:00';
-      const endTime = addFourHoursToTime(startTime);
-
-      if (startInput && startInput.value !== startTime) {
-        startInput.value = startTime;
-      }
-      if (endBox) {
-        endBox.textContent = endTime;
-      }
-      if (timerDisplay) {
-        timerDisplay.textContent = `Timer: ${formatSecondsHMS(state.fastTimer.remainingSec)}`;
-      }
-      if (toggleBtn) {
-        if (state.fastTimer.running) {
-          toggleBtn.textContent = 'Pausar';
-          toggleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-600 hover:bg-pink-700 text-white transition cursor-pointer';
-        } else {
-          toggleBtn.textContent = state.fastTimer.remainingSec < FOUR_HOURS_SECONDS && state.fastTimer.remainingSec > 0
-            ? 'Retomar'
-            : 'Iniciar 4h';
-          toggleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer';
-        }
-      }
-      if (statusPill) {
-        if (state.fastTimer.running) {
-          statusPill.textContent = 'Em andamento';
-          statusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-900';
-        } else if (state.fastTimer.remainingSec === 0) {
-          statusPill.textContent = '4h concluídas!';
-          statusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        } else {
-          statusPill.textContent = `${startTime} – ${endTime}`;
-          statusPill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        }
-      }
-    }
-
-    /**
-     * Inicia ou pausa o intervalo de contagem regressiva de 4 horas.
-     */
-    function syncFastTimerInterval() {
-      if (fastTimerInterval) {
-        clearInterval(fastTimerInterval);
-        fastTimerInterval = null;
-      }
-
-      if (state.fastTimer.running) {
-        state.fastTimer.lastTickMs = Date.now();
-        saveFastTimerState(state.fastTimer);
-
-        fastTimerInterval = setInterval(() => {
-          if (!state.fastTimer.running) return;
-          if (state.fastTimer.remainingSec > 1) {
-            state.fastTimer.remainingSec -= 1;
-            state.fastTimer.lastTickMs = Date.now();
-            saveFastTimerState(state.fastTimer);
-            updateFridayTimerUI();
-          } else {
-            state.fastTimer.remainingSec = 0;
-            state.fastTimer.running = false;
-            state.fastTimer.lastTickMs = null;
-            saveFastTimerState(state.fastTimer);
-            updateFridayTimerUI();
-            if (fastTimerInterval) {
-              clearInterval(fastTimerInterval);
-              fastTimerInterval = null;
-            }
-            showToast('Janela de jejum de 4 horas concluída! Refeições liberadas dentro da sua meta diária.');
-          }
-        }, 1000);
-      }
-    }
-
-    /**
-     * Renderiza o aviso/card de Sexta-feira na aba Hoje quando aplicável.
-     */
-    function renderFridayBanner() {
-      const banner = document.getElementById('friday-rule-banner');
-      if (!banner) return;
-
-      const isFri = isFridayDate(state.selectedDate);
-      const hasAnyRule = Boolean(state.profile.fridayNoRedMeat || state.profile.fridayFasting4h);
-
-      if (!isFri || !hasAnyRule) {
-        banner.classList.add('hidden');
-        return;
-      }
-
-      banner.classList.remove('hidden');
-
-      const redBadge = document.getElementById('friday-no-red-badge');
-      const fastBadge = document.getElementById('friday-fast-badge');
-      const fastWidget = document.getElementById('friday-fast-widget');
-      const copyEl = document.getElementById('friday-rule-copy');
-
-      redBadge.classList.toggle('hidden', !state.profile.fridayNoRedMeat);
-      fastBadge.classList.toggle('hidden', !state.profile.fridayFasting4h);
-      fastWidget.classList.toggle('hidden', !state.profile.fridayFasting4h);
-
-      const parts = [];
-      if (state.profile.fridayNoRedMeat) {
-        parts.push('sem carne vermelha e sem frango (priorizando peixe/tilápia, ovos, laticínios, feijão/grãos e tofu)');
-      }
-      if (state.profile.fridayFasting4h) {
-        const startTime = state.profile.fridayFastStart || '08:00';
-        const endTime = addFourHoursToTime(startTime);
-        parts.push(`jejum de 4 horas das ${startTime} às ${endTime}`);
-        fastBadge.textContent = `Jejum das ${startTime} às ${endTime}`;
-      }
-
-      copyEl.innerHTML = `Hoje é sexta-feira: regra ativa com <strong>${parts.join(' e ')}</strong>. <strong>Sua meta total de calorias, proteínas, carboidratos, gorduras e água continua igual</strong> para chegar aos 70 kg — basta concentrar as refeições fora da janela de 4h.`;
-
-      updateFridayTimerUI();
-    }
-
-    /**
-     * Alterna entre as abas principais do aplicativo.
-     */
-    function setActiveTab(tabName) {
-      state.activeTab = tabName;
-
-      document.querySelectorAll('.tab-content').forEach((section) => {
-        section.classList.add('hidden');
-      });
-
-      const targetSection = document.getElementById(`tab-${tabName}`);
-      if (targetSection) {
-        targetSection.classList.remove('hidden');
-      }
-
+      // Navegação entre abas
       document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const isCurrent = btn.dataset.tab === tabName;
-        if (isCurrent) {
-          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 text-white shadow-sm';
-        } else {
-          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-purple-50/90 text-purple-900 hover:bg-purple-100/80';
-        }
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      if (tabName === 'historico') {
-        renderHistory();
-      } else if (tabName === 'perfil') {
-        renderProfileMetrics();
-      }
-    }
+      // Fechar banner de alerta
+      const toastClose = document.getElementById('toast-close');
+      if (toastClose) toastClose.addEventListener('click', () => document.getElementById('toast-banner')?.classList.add('hidden'));
 
-    /**
-     * Renderiza cabeçalho e cards de progresso diário.
-     */
-    function renderDailyPanel() {
-      const targets = calculateTargets(state.profile);
-      const dayEntries = state.entriesByDate[state.selectedDate] || [];
-      const totals = sumEntries(dayEntries);
-
-      // Atualiza resumo do cabeçalho
-      const profNameLabel = state.profile.name ? `${state.profile.name} • ` : '';
-      document.getElementById('header-goal-badge').textContent = `${profNameLabel}Meta: ${formatNum(state.profile.goalWeight, 1)} kg`;
-      document.getElementById('header-weight-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span><span>${formatNum(state.profile.weight, 1)} kg → <strong class="text-purple-700">${formatNum(state.profile.goalWeight, 1)} kg</strong></span>`;
-      document.getElementById('header-train-pill').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Treino • ${state.profile.trainMinutes} min (${state.profile.trainDays}x/sem)</span>`;
-      document.getElementById('header-cal-target').textContent = `${formatNum(targets.calories)} kcal`;
-      document.getElementById('header-water-target').textContent = `${formatNum(targets.waterMl)} ml`;
-
-      const selectedDateInput = document.getElementById('selected-date');
-      if (selectedDateInput) selectedDateInput.value = state.selectedDate;
-      const entryDateInput = document.getElementById('entry-date');
-      if (entryDateInput) entryDateInput.value = state.selectedDate;
-
-      // Atualiza ofensivas e treino do dia
-      renderStreaksAndWorkoutUI();
-
-      // Definição dos 6 cards de acompanhamento
-      const metrics = [
-        {
-          label: 'Calorias',
-          icon: '🔥',
-          consumed: totals.kcal,
-          target: targets.calories,
-          unit: 'kcal',
-          decimals: 0,
-          isCeiling: false,
-          barColor: 'bg-gradient-to-r from-pink-500 to-rose-500',
-          badgeBg: 'bg-pink-100 text-pink-800',
-          iconBg: 'bg-pink-100/90 text-pink-700'
-        },
-        {
-          label: 'Proteínas',
-          icon: '🌿',
-          consumed: totals.protein,
-          target: targets.protein,
-          unit: 'g',
-          decimals: 1,
-          isCeiling: false,
-          barColor: 'bg-gradient-to-r from-emerald-500 to-green-500',
-          badgeBg: 'bg-emerald-100 text-emerald-800',
-          iconBg: 'bg-emerald-100/90 text-emerald-700'
-        },
-        {
-          label: 'Carboidratos',
-          icon: '🍓',
-          consumed: totals.carbs,
-          target: targets.carbs,
-          unit: 'g',
-          decimals: 1,
-          isCeiling: false,
-          barColor: 'bg-gradient-to-r from-purple-500 to-violet-500',
-          badgeBg: 'bg-purple-100 text-purple-900',
-          iconBg: 'bg-purple-100/90 text-purple-700'
-        },
-        {
-          label: 'Gorduras',
-          icon: '🥑',
-          consumed: totals.fat,
-          target: targets.fat,
-          unit: 'g',
-          decimals: 1,
-          isCeiling: false,
-          barColor: 'bg-gradient-to-r from-fuchsia-500 to-pink-500',
-          badgeBg: 'bg-fuchsia-100 text-fuchsia-800',
-          iconBg: 'bg-fuchsia-100/90 text-fuchsia-700'
-        },
-        {
-          label: 'Água',
-          icon: '💧',
-          consumed: totals.water,
-          target: targets.waterMl,
-          unit: 'ml',
-          decimals: 0,
-          isCeiling: false,
-          barColor: 'bg-gradient-to-r from-teal-500 to-emerald-500',
-          badgeBg: 'bg-teal-100 text-teal-900',
-          iconBg: 'bg-teal-100/90 text-teal-700'
-        },
-        {
-          label: 'Café / Cafeína',
-          icon: '☕',
-          consumed: totals.caffeineMl,
-          target: targets.maxCoffeeMl,
-          unit: 'ml',
-          decimals: 0,
-          isCeiling: true,
-          barColor: totals.caffeineMl > targets.maxCoffeeMl
-            ? 'bg-gradient-to-r from-rose-500 to-red-600'
-            : 'bg-gradient-to-r from-amber-500 to-orange-500',
-          badgeBg: totals.caffeineMl > targets.maxCoffeeMl
-            ? 'bg-rose-100 text-rose-900'
-            : 'bg-amber-100 text-amber-900',
-          iconBg: 'bg-amber-100/90 text-amber-800'
-        }
-      ];
-
-      const gridEl = document.getElementById('progress-cards-grid');
-      gridEl.innerHTML = metrics.map((m) => {
-        const pctRaw = m.target > 0 ? (m.consumed / m.target) * 100 : 0;
-        const pctWidth = Math.min(100, Math.max(0, pctRaw));
-        const remaining = m.target - m.consumed;
-
-        let remainingText = '';
-        if (m.isCeiling) {
-          const bedtime = state.profile.bedtime || '22:30';
-          const cutoffTime = getCoffeeCutoffTime(bedtime);
-          const pastCutoff = state.selectedDate === getTodayISO() && isPastCoffeeCutoff(bedtime);
-          const sleepTag = pastCutoff
-            ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200/80">🌙 Já passou das ${cutoffTime} (sono ${bedtime})</div>`
-            : `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200/80">🌙 Parar até <strong>${cutoffTime}</strong> (sono ${bedtime})</div>`;
-
-          if (remaining >= 0) {
-            remainingText = `Margem segura: ${formatNum(remaining, 0)} ml restantes${sleepTag}`;
-          } else {
-            remainingText = `⚠️ +${formatNum(Math.abs(remaining), 0)} ml acima do limite diário${sleepTag}`;
-          }
-        } else if (remaining > 0) {
-          remainingText = `Faltam ${formatNum(remaining, m.decimals)} ${m.unit}`;
-        } else if (remaining === 0) {
-          remainingText = '✨ Meta atingida!';
-        } else {
-          remainingText = `+${formatNum(Math.abs(remaining), m.decimals)} ${m.unit} acima`;
-        }
-
-        return `
-          <div class="glass-card metric-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between gap-1.5 mb-2.5 min-w-0">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="w-6 h-6 rounded-lg ${m.iconBg} flex items-center justify-center text-xs shrink-0">${m.icon}</span>
-                  <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-600 truncate">${m.label}</span>
-                </div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${m.badgeBg}">${Math.round(pctRaw)}%</span>
-              </div>
-              <div class="text-lg font-extrabold text-slate-900 leading-tight">
-                ${formatNum(m.consumed, m.decimals)}
-                <span class="text-xs font-medium text-slate-400">/ ${formatNum(m.target, 0)} ${m.unit}</span>
-              </div>
-            </div>
-
-            <div class="mt-3">
-              <div class="w-full h-2.5 bg-pink-100/80 rounded-full overflow-hidden p-0.5">
-                <div class="progress-bar-fill h-full rounded-full ${m.barColor}" style="width: ${pctWidth}%"></div>
-              </div>
-              <div class="text-xs font-semibold text-slate-600 mt-2">${remainingText}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      renderDayEntriesList(dayEntries);
-      renderFridayBanner();
-      updateFastingWaterUI(dayEntries);
-    }
-
-    /**
-     * Renderiza os itens do dia agrupados por refeição com selos delicados e botão de excluir.
-     */
-    function renderDayEntriesList(dayEntries) {
-      const container = document.getElementById('day-entries-container');
-      const countEl = document.getElementById('day-items-count');
-
-      countEl.textContent = `${dayEntries.length} ${dayEntries.length === 1 ? 'item' : 'itens'} em ${formatDateBR(state.selectedDate)}`;
-
-      if (!dayEntries.length) {
-        container.innerHTML = `
-          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-pink-300/80 bg-gradient-to-br from-pink-50/60 to-emerald-50/40">
-            <div class="text-2xl mb-1.5">🌸🌿</div>
-            <p class="text-sm font-bold text-slate-800">Nenhum item registrado nesta data ainda.</p>
-            <p class="text-xs text-rose-900/75 mt-1">Use o formulário ao lado ou os botões rápidos de água acima.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const mealMeta = {
-        'Café da Manhã': { icon: '☕', badge: 'bg-pink-100 text-pink-800 border-pink-200/80' },
-        'Almoço': { icon: '🍽️', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200/80' },
-        'Lanche': { icon: '🍓', badge: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-200/80' },
-        'Jantar': { icon: '🌙', badge: 'bg-rose-100 text-rose-800 border-rose-200/80' },
-        'Ceia': { icon: '✨', badge: 'bg-purple-100 text-purple-800 border-purple-200/80' },
-        'Hidratação': { icon: '💧', badge: 'bg-teal-100 text-teal-900 border-teal-200/80' }
-      };
-
-      const mealOrder = ['Café da Manhã', 'Almoço', 'Lanche', 'Jantar', 'Ceia', 'Hidratação'];
-      const grouped = {};
-      dayEntries.forEach((item) => {
-        const meal = item.meal || 'Outros';
-        if (!grouped[meal]) grouped[meal] = [];
-        grouped[meal].push(item);
-      });
-
-      const orderedMeals = [
-        ...mealOrder.filter((m) => grouped[m] && grouped[m].length > 0),
-        ...Object.keys(grouped).filter((m) => !mealOrder.includes(m))
-      ];
-
-      container.innerHTML = orderedMeals.map((mealName) => {
-        const items = grouped[mealName];
-        const mealTotals = sumEntries(items);
-        const styleInfo = mealMeta[mealName] || { icon: '🍴', badge: 'bg-pink-100 text-pink-800 border-pink-200' };
-
-        const rowsHtml = items.map((item) => {
-          const waterPart = item.water > 0
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 text-emerald-900 border border-emerald-200/80">💧 +${formatNum(item.water)} ml</span>`
-            : '';
-          const coffeePart = item.caffeineMl > 0
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/90 text-amber-900 border border-amber-200/80">☕ ${formatNum(item.caffeineMl)} ml café</span>`
-            : '';
-
-          return `
-            <div class="flex items-start sm:items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-white/85 hover:bg-pink-50/90 transition border border-pink-100/90 shadow-2xs">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(item.desc)}</span>
-                  ${item.qty ? `<span class="text-xs text-slate-500">(${escapeHTML(item.qty)})</span>` : ''}
-                  ${waterPart}
-                  ${coffeePart}
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5">
-                  <strong class="text-pink-700">${formatNum(item.kcal, 0)} kcal</strong>
-                  • P: ${formatNum(item.protein, 1)}g
-                  • C: ${formatNum(item.carbs, 1)}g
-                  • G: ${formatNum(item.fat, 1)}g
-                </div>
-              </div>
-              <button
-                type="button"
-                data-delete-id="${item.id}"
-                class="delete-entry-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-500 hover:text-rose-800 hover:bg-rose-100/80 transition cursor-pointer"
-                title="Excluir item"
-              >
-                Excluir
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="border border-pink-200/75 rounded-2xl p-3.5 bg-gradient-to-br from-pink-50/40 via-white/70 to-emerald-50/30">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-pink-100/90">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${styleInfo.badge}">
-                <span>${styleInfo.icon}</span>
-                <span>${escapeHTML(mealName)}</span>
-              </span>
-              <span class="text-xs font-bold text-emerald-800">
-                ${formatNum(mealTotals.kcal, 0)} kcal • P ${formatNum(mealTotals.protein, 1)}g • C ${formatNum(mealTotals.carbs, 1)}g • G ${formatNum(mealTotals.fat, 1)}g${mealTotals.water > 0 ? ` • ${formatNum(mealTotals.water)} ml` : ''}
-              </span>
-            </div>
-            <div class="space-y-2">
-              ${rowsHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.delete-entry-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.deleteId;
-          deleteEntry(id);
+      // Tooltips (?)
+      document.addEventListener('click', (e) => {
+        const tipBtn = e.target.closest('.help-tip-btn');
+        document.querySelectorAll('.help-tip.open').forEach((el) => {
+          if (!tipBtn || !el.contains(tipBtn)) el.classList.remove('open');
         });
+        if (tipBtn) tipBtn.parentElement?.classList.toggle('open');
       });
-    }
 
-    /**
-     * Escapa caracteres especiais para evitar injeção em HTML dinâmico.
-     */
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    /**
-     * Adiciona um item a uma data específica (padrão: data selecionada) e atualiza a tela.
-     */
-    function addEntryToDate(entry, targetDate = state.selectedDate) {
-      const validDate = targetDate && /^\d{4}-\d{2}-\d{2}$/.test(targetDate) ? targetDate : state.selectedDate;
-      if (!state.entriesByDate[validDate]) {
-        state.entriesByDate[validDate] = [];
-      }
-      state.entriesByDate[validDate].push(entry);
-      saveEntriesByDate(state.entriesByDate);
-
-      if (validDate !== state.selectedDate) {
-        state.selectedDate = validDate;
-        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
-      }
-
-      renderDailyPanel();
-      if (state.activeTab === 'historico') {
-        renderHistory();
-      }
-    }
-
-    /**
-     * Remove um item pelo ID da data selecionada.
-     */
-    function deleteEntry(entryId) {
-      const list = state.entriesByDate[state.selectedDate] || [];
-      const filtered = list.filter((item) => item.id !== entryId);
-      state.entriesByDate[state.selectedDate] = filtered;
-      saveEntriesByDate(state.entriesByDate);
-      renderDailyPanel();
-      if (state.activeTab === 'historico') {
-        renderHistory();
-      }
-      showToast('Item removido do dia.', 'info');
-    }
-
-    /**
-     * Adiciona água rapidamente (+250 ml ou +500 ml).
-     */
-    function addQuickWater(ml) {
-      const entry = {
-        id: `water_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        meal: 'Hidratação',
-        desc: 'Água',
-        qty: `${ml} ml`,
-        kcal: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-        water: ml,
-        caffeineMl: 0
-      };
-      addEntryToDate(entry, state.selectedDate);
-      showToast(`+${ml} ml de água adicionados em ${formatDateBR(state.selectedDate)}.`);
-    }
-
-    /**
-     * Adiciona café coado Pilão, espresso ou energético em ml equivalentes de café coado.
-     */
-    function addQuickCaffeine(type) {
-      let item;
-      if (type === 'pilao100') {
-        item = {
-          id: `coffee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          meal: 'Café da Manhã',
-          desc: 'Café coado Pilão (sem açúcar)',
-          qty: '100 ml',
-          kcal: 2,
-          protein: 0.1,
-          carbs: 0,
-          fat: 0,
-          water: 0,
-          caffeineMl: 100
-        };
-      } else if (type === 'espresso') {
-        item = {
-          id: `coffee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          meal: 'Café da Manhã',
-          desc: 'Café espresso (1 dose ~40 ml)',
-          qty: 'equiv. 90 ml café coado',
-          kcal: 3,
-          protein: 0.1,
-          carbs: 0.5,
-          fat: 0,
-          water: 0,
-          caffeineMl: 90
-        };
-      } else {
-        item = {
-          id: `coffee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          meal: 'Lanche',
-          desc: 'Energético (lata 250 ml)',
-          qty: '250 ml (equiv. 115 ml café)',
-          kcal: 112,
-          protein: 0,
-          carbs: 27.5,
-          fat: 0,
-          water: 0,
-          caffeineMl: 115
-        };
-      }
-
-      addEntryToDate(item, state.selectedDate);
-      const dayTotals = sumEntries(state.entriesByDate[state.selectedDate] || []);
-      const targets = calculateTargets(state.profile);
-      const bedtime = state.profile.bedtime || '22:30';
-      const cutoffTime = getCoffeeCutoffTime(bedtime);
-      const pastCutoff = state.selectedDate === getTodayISO() && isPastCoffeeCutoff(bedtime);
-
-      if (dayTotals.caffeineMl > targets.maxCoffeeMl) {
-        showToast(
-          `⚠️ Atenção: você chegou a ${formatNum(dayTotals.caffeineMl)} ml equivalentes de café hoje (acima do seu limite diário de ${formatNum(targets.maxCoffeeMl)} ml).`,
-          'error'
-        );
-      } else if (pastCutoff) {
-        showToast(
-          `🌙 ${item.desc} registrado! Lembrete: já passou das ${cutoffTime} — evite mais cafeína para dormir bem às ${bedtime}.`,
-          'info'
-        );
-      } else {
-        showToast(`☕ ${item.desc} registrado (+${item.caffeineMl} ml • parar até ${cutoffTime} para dormir às ${bedtime}).`);
-      }
-    }
-
-    /**
-     * Renderiza a aba de Histórico com resumo de cada data registrada e selos de ofensiva/treino.
-     */
-    function renderHistory() {
-      const targets = calculateTargets(state.profile);
-      const dateSet = new Set([
-        ...Object.keys(state.entriesByDate).filter((d) => Array.isArray(state.entriesByDate[d]) && state.entriesByDate[d].length > 0),
-        ...Object.keys(state.workoutsByDate).filter((d) => state.workoutsByDate[d] && state.workoutsByDate[d].done)
-      ]);
-      const dates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
-
-      const pillEl = document.getElementById('history-summary-pill');
-      const listEl = document.getElementById('history-list');
-
-      pillEl.textContent = `${dates.length} ${dates.length === 1 ? 'dia registrado' : 'dias registrados'}`;
-
-      if (!dates.length) {
-        listEl.innerHTML = `
-          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-pink-200 bg-pink-50/40">
-            <p class="text-sm font-semibold text-slate-700">Ainda não há dias com registros.</p>
-            <p class="text-xs text-rose-900/70 mt-1">Vá até a aba Hoje e comece a lançar suas refeições, água e treinos.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = dates.map((dateStr) => {
-        const items = state.entriesByDate[dateStr] || [];
-        const t = sumEntries(items);
-        const calPct = targets.calories > 0 ? Math.round((t.kcal / targets.calories) * 100) : 0;
-        const waterPct = targets.waterMl > 0 ? Math.round((t.water / targets.waterMl) * 100) : 0;
-        const diff = targets.calories - t.kcal;
-        const diffLabel = diff > 0
-          ? `Faltaram ${formatNum(diff)} kcal`
-          : diff === 0
-            ? 'Meta exata'
-            : `+${formatNum(Math.abs(diff))} kcal`;
-
-        const dietOk = isDietAndWaterGoalMet(dateStr, targets);
-        const dietStreakBadge = dietOk
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-900 border border-orange-200/80">🔥 Dieta + Água OK</span>`
-          : '';
-
-        const workoutDone = state.workoutsByDate[dateStr] && state.workoutsByDate[dateStr].done;
-        const workoutBadge = workoutDone
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200/80">💪 ${escapeHTML(state.workoutsByDate[dateStr].note || 'Treino feito')}</span>`
-          : '';
-
-        const isFri = isFridayDate(dateStr);
-        const fridayTagHtml = isFri
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200/80">Sexta • Sem carne vermelha/frango + Jejum 4h</span>`
-          : '';
-
-        return `
-          <div class="border border-pink-200/80 rounded-2xl p-4 hover:border-pink-400 transition bg-pink-50/35">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-pink-100">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold text-slate-900">${formatDateBR(dateStr)}</span>
-                ${dietStreakBadge}
-                ${workoutBadge}
-                ${fridayTagHtml}
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800">${diffLabel}</span>
-                <span class="text-xs text-slate-500">(${items.length} ${items.length === 1 ? 'item' : 'itens'})</span>
-              </div>
-              <button
-                type="button"
-                data-open-date="${dateStr}"
-                class="open-day-btn self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition cursor-pointer"
-              >
-                Abrir dia
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3 text-xs">
-              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
-                <div class="text-slate-400 font-medium">Calorias</div>
-                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.kcal, 0)} <span class="text-[11px] font-normal text-slate-500">/ ${formatNum(targets.calories)}</span></div>
-                <div class="text-[11px] text-pink-700 font-semibold mt-0.5">${calPct}% da meta</div>
-              </div>
-
-              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
-                <div class="text-slate-400 font-medium">Proteínas</div>
-                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.protein, 1)}g <span class="text-[11px] font-normal text-slate-500">/ ${targets.protein}g</span></div>
-                <div class="text-[11px] text-emerald-700 font-medium mt-0.5">Meta: ${targets.protein}g</div>
-              </div>
-
-              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
-                <div class="text-slate-400 font-medium">Carboidratos</div>
-                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.carbs, 1)}g <span class="text-[11px] font-normal text-slate-500">/ ${targets.carbs}g</span></div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Meta: ${targets.carbs}g</div>
-              </div>
-
-              <div class="bg-white rounded-xl p-2.5 border border-pink-100">
-                <div class="text-slate-400 font-medium">Gorduras</div>
-                <div class="text-sm font-bold text-slate-900 mt-0.5">${formatNum(t.fat, 1)}g <span class="text-[11px] font-normal text-slate-500">/ ${targets.fat}g</span></div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Meta: ${targets.fat}g</div>
-              </div>
-
-              <div class="bg-white rounded-xl p-2.5 border border-pink-100 col-span-2 sm:col-span-1">
-                <div class="text-slate-400 font-medium">Água</div>
-                <div class="text-sm font-bold text-emerald-900 mt-0.5">${formatNum(t.water, 0)} ml <span class="text-[11px] font-normal text-slate-500">/ ${formatNum(targets.waterMl)}</span></div>
-                <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${waterPct}% da meta</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('.open-day-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.selectedDate = btn.dataset.openDate;
+      // Data selecionada
+      const selDate = document.getElementById('selected-date');
+      if (selDate) {
+        selDate.addEventListener('change', (e) => {
+          if (!e.target.value) return;
+          state.selectedDate = e.target.value;
           localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
-          setActiveTab('painel');
           renderDailyPanel();
         });
-      });
-    }
-
-    /**
-     * Preenche os campos do formulário de Perfil e renderiza os cálculos automáticos.
-     */
-    function fillProfileForm() {
-      const nameInput = document.getElementById('prof-name');
-      if (nameInput) nameInput.value = state.profile.name || 'Meu Perfil';
-      document.getElementById('prof-weight').value = state.profile.weight;
-      document.getElementById('prof-goal-weight').value = state.profile.goalWeight;
-      document.getElementById('prof-height').value = state.profile.height;
-      document.getElementById('prof-age').value = state.profile.age;
-      document.getElementById('prof-sex').value = state.profile.sex;
-      document.getElementById('prof-train-min').value = state.profile.trainMinutes;
-      document.getElementById('prof-train-days').value = state.profile.trainDays;
-      document.getElementById('prof-surplus').value = state.profile.surplus;
-
-      const bedtimeVal = state.profile.bedtime || '22:30';
-      const bedtimeInput = document.getElementById('prof-bedtime');
-      if (bedtimeInput) bedtimeInput.value = bedtimeVal;
-      const cutoffPreview = document.getElementById('prof-coffee-cutoff-preview');
-      if (cutoffPreview) cutoffPreview.textContent = getCoffeeCutoffTime(bedtimeVal);
-
-      document.getElementById('friday-no-red-meat').checked = Boolean(state.profile.fridayNoRedMeat);
-      document.getElementById('friday-fasting-4h').checked = Boolean(state.profile.fridayFasting4h);
-      const startVal = state.profile.fridayFastStart || '08:00';
-      document.getElementById('friday-fast-start').value = startVal;
-      document.getElementById('friday-fast-end-profile').textContent = addFourHoursToTime(startVal);
-      document.getElementById('profile-friday-preview-pill').textContent = `Janela: ${startVal} → ${addFourHoursToTime(startVal)}`;
-
-      renderProfileMetrics();
-    }
-
-    /**
-     * Renderiza os cards de métricas calculadas na aba Perfil & Metas.
-     */
-    function renderProfileMetrics() {
-      const t = calculateTargets(state.profile);
-      const diffTxt = t.weightDiff > 0
-        ? `+${formatNum(t.weightDiff, 1)} kg para ganhar`
-        : t.weightDiff < 0
-          ? `${formatNum(t.weightDiff, 1)} kg para reduzir`
-          : 'Na meta de peso';
-
-      const cards = [
-        { title: 'IMC Atual → Na Meta', val: `${formatNum(t.imcCurrent, 1)} → ${formatNum(t.imcGoal, 1)}`, sub: diffTxt },
-        { title: 'TMB (Mifflin-St Jeor)', val: `${formatNum(t.tmb)} kcal/dia`, sub: 'Gasto basal em repouso' },
-        { title: 'GET Estimado', val: `${formatNum(t.get)} kcal/dia`, sub: `Fator atividade ${formatNum(t.activityFactor, 2)}x` },
-        { title: 'Meta Calórica Diária', val: `${formatNum(t.calories)} kcal/dia`, sub: `Inclui ${state.profile.surplus >= 0 ? '+' : ''}${state.profile.surplus} kcal` },
-        { title: 'Proteínas / Gorduras', val: `${t.protein}g P • ${t.fat}g G`, sub: '1,8g/kg P • 0,9g/kg G' },
-        { title: 'Carboidratos / Água / Café', val: `${t.carbs}g C • ${formatNum(t.waterMl)} ml`, sub: `Limite café: até ${formatNum(t.maxCoffeeMl)} ml/dia` }
-      ];
-
-      document.getElementById('calculated-metrics-box').innerHTML = cards.map((c) => `
-        <div class="rounded-xl border border-pink-200/80 bg-pink-50/45 p-3.5">
-          <div class="text-xs font-semibold text-slate-500">${c.title}</div>
-          <div class="text-base font-bold text-slate-900 mt-1">${c.val}</div>
-          <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${c.sub}</div>
-        </div>
-      `).join('');
-    }
-
-    /**
-     * Inicializa todos os ouvintes de eventos da aplicação.
-     */
-    function bindEvents() {
-      document.getElementById('toast-close').addEventListener('click', () => {
-        document.getElementById('toast-banner').classList.add('hidden');
-      });
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setActiveTab(btn.dataset.tab);
-        });
-      });
-
-      document.getElementById('selected-date').addEventListener('change', (e) => {
-        state.selectedDate = e.target.value || getTodayISO();
-        localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
-        renderDailyPanel();
-      });
-
-      document.getElementById('btn-today').addEventListener('click', () => {
+      }
+      document.getElementById('btn-today')?.addEventListener('click', () => {
         state.selectedDate = getTodayISO();
         localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
         renderDailyPanel();
       });
-
-      document.getElementById('btn-next-friday').addEventListener('click', () => {
+      document.getElementById('btn-next-friday')?.addEventListener('click', () => {
         state.selectedDate = getNextFridayISO(state.selectedDate);
         localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
         renderDailyPanel();
-        showToast(`Exibindo sexta-feira (${formatDateBR(state.selectedDate)}).`, 'info');
       });
 
-      document.getElementById('btn-quick-water-250').addEventListener('click', () => addQuickWater(250));
-      document.getElementById('btn-quick-water-500').addEventListener('click', () => addQuickWater(500));
-      document.getElementById('btn-quick-coffee-100').addEventListener('click', () => addQuickCaffeine('pilao100'));
-      document.getElementById('btn-quick-espresso').addEventListener('click', () => addQuickCaffeine('espresso'));
-      document.getElementById('btn-quick-energy').addEventListener('click', () => addQuickCaffeine('energy'));
-
-      // Marcador de treino do dia
-      const btnToggleWorkout = document.getElementById('btn-toggle-workout-day');
-      if (btnToggleWorkout) {
-        btnToggleWorkout.addEventListener('click', toggleWorkoutForSelectedDate);
-      }
-
-      const chkFastingWater = document.getElementById('chk-fasting-water');
-      if (chkFastingWater) {
-        chkFastingWater.addEventListener('change', (e) => {
-          toggleFastingWater(Boolean(e.target.checked));
-        });
-      }
-
-      // Seletor e modal de múltiplos perfis
-      const activeProfSelect = document.getElementById('active-profile-select');
-      if (activeProfSelect) {
-        activeProfSelect.addEventListener('change', (e) => {
-          switchActiveProfile(e.target.value);
-        });
-      }
-      const btnNewProfHeader = document.getElementById('btn-new-profile-header');
-      if (btnNewProfHeader) btnNewProfHeader.addEventListener('click', openNewProfileModal);
-      const btnCloseModal = document.getElementById('btn-close-profile-modal');
-      if (btnCloseModal) btnCloseModal.addEventListener('click', closeNewProfileModal);
-      const btnCancelModal = document.getElementById('btn-cancel-profile-modal');
-      if (btnCancelModal) btnCancelModal.addEventListener('click', closeNewProfileModal);
-
-      const createProfileForm = document.getElementById('create-profile-form');
-      if (createProfileForm) {
-        createProfileForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nameVal = (document.getElementById('new-prof-name').value || '').trim();
-          if (!nameVal) {
-            showToast('Digite um nome para o novo perfil.', 'error');
-            document.getElementById('new-prof-name').focus();
-            return;
-          }
-
-          syncActiveProfileBackToStore();
-          const newId = `profile_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-          const newProfileObj = {
-            ...DEFAULT_PROFILE,
-            id: newId,
-            name: nameVal,
-            weight: Math.max(20, Number(document.getElementById('new-prof-weight').value) || 60),
-            goalWeight: Math.max(20, Number(document.getElementById('new-prof-goal-weight').value) || 62),
-            height: Math.max(100, Number(document.getElementById('new-prof-height').value) || 165),
-            age: Math.max(10, Number(document.getElementById('new-prof-age').value) || 20),
-            sex: document.getElementById('new-prof-sex').value === 'Masculino' ? 'Masculino' : 'Feminino',
-            surplus: Number(document.getElementById('new-prof-surplus').value) || 0,
-            bedtime: document.getElementById('new-prof-bedtime').value || '22:30',
-            entriesByDate: {},
-            workoutsByDate: {},
-            fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
-          };
-
-          state.profilesStore.profiles.push(newProfileObj);
-          activateProfileInState(newId);
-          persistProfilesStore();
-          syncFastTimerInterval();
-          closeNewProfileModal();
-          renderProfileSelector();
-          fillProfileForm();
-          renderDailyPanel();
-          if (state.activeTab === 'historico') renderHistory();
-          showToast(`✨ Perfil "${nameVal}" criado e ativado!`);
-        });
-      }
-
-      const btnDeleteActiveProf = document.getElementById('btn-delete-active-profile');
-      if (btnDeleteActiveProf) {
-        btnDeleteActiveProf.addEventListener('click', () => {
-          if (state.profilesStore.profiles.length <= 1) return;
-          const deletedName = state.profile.name;
-          state.profilesStore.profiles = state.profilesStore.profiles.filter(
-            (p) => p.id !== state.profilesStore.activeProfileId
-          );
-          const nextProf = state.profilesStore.profiles[0];
-          activateProfileInState(nextProf.id);
-          persistProfilesStore();
-          syncFastTimerInterval();
-          renderProfileSelector();
-          fillProfileForm();
-          renderDailyPanel();
-          if (state.activeTab === 'historico') renderHistory();
-          showToast(`Perfil "${deletedName}" removido. Voltamos para "${nextProf.name}".`, 'info');
-        });
-      }
-
-      // Controles da janela de jejum de 4h na aba Hoje
-      document.getElementById('friday-fast-start-today').addEventListener('change', (e) => {
-        const newStart = e.target.value || '08:00';
-        state.profile.fridayFastStart = newStart;
-        state.profile._customFridayStart = true;
-        saveProfile(state.profile);
-        fillProfileForm();
-        renderFridayBanner();
-        showToast(`Janela de jejum atualizada para ${newStart} às ${addFourHoursToTime(newStart)}.`);
+      // Atalhos rápidos de água e café
+      document.getElementById('btn-quick-water-250')?.addEventListener('click', () => {
+        addQuickDrinkEntry('Água (atalho rápido)', 250, 0);
+        showToast('💧 +250 ml de água registrados!');
+      });
+      document.getElementById('btn-quick-water-500')?.addEventListener('click', () => {
+        addQuickDrinkEntry('Água (garrafinha 500 ml)', 500, 0);
+        showToast('🌿 +500 ml de água registrados!');
+      });
+      document.getElementById('btn-quick-coffee-100')?.addEventListener('click', () => {
+        addQuickDrinkEntry('Café coado Pilão (100 ml)', 0, 100);
+        showToast('☕ +100 ml de café Pilão registrados!');
+      });
+      document.getElementById('btn-quick-espresso')?.addEventListener('click', () => {
+        addQuickDrinkEntry('Café Espresso (1 dose)', 0, 90);
+        showToast('⚡ +1 dose de Espresso (+90 ml eq.) registrada!');
+      });
+      document.getElementById('btn-quick-energy')?.addEventListener('click', () => {
+        addQuickDrinkEntry('Energético (lata 250 ml)', 0, 115, 27.5, 112);
+        showToast('🔋 +Energético 250 ml (+115 ml eq. café) registrado!');
       });
 
-      document.getElementById('btn-fast-timer-toggle').addEventListener('click', () => {
-        if (state.fastTimer.running) {
-          state.fastTimer.running = false;
-          state.fastTimer.lastTickMs = null;
-          saveFastTimerState(state.fastTimer);
-          syncFastTimerInterval();
-          updateFridayTimerUI();
-          showToast('Timer de jejum de 4h pausado.', 'info');
-        } else {
-          if (state.fastTimer.remainingSec <= 0) {
-            state.fastTimer.remainingSec = FOUR_HOURS_SECONDS;
-          }
-          state.fastTimer.running = true;
-          state.fastTimer.lastTickMs = Date.now();
-          saveFastTimerState(state.fastTimer);
-          syncFastTimerInterval();
-          updateFridayTimerUI();
-          showToast('Timer de jejum de 4h iniciado!');
-        }
-      });
+      // Água em jejum & Treino do dia
+      document.getElementById('chk-fasting-water')?.addEventListener('change', (e) => toggleFastingWater(e.target.checked));
+      document.getElementById('btn-toggle-workout-day')?.addEventListener('click', toggleWorkoutForSelectedDate);
 
-      document.getElementById('btn-fast-timer-reset').addEventListener('click', () => {
-        state.fastTimer = { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null };
-        saveFastTimerState(state.fastTimer);
-        syncFastTimerInterval();
-        updateFridayTimerUI();
-        showToast('Timer de 4h zerado.', 'info');
-      });
-
-      // Atualização ao vivo das configurações de sexta-feira na aba Perfil & Metas
-      const syncFridaySettingsFromForm = (notify = false) => {
-        const startVal = document.getElementById('friday-fast-start').value || '08:00';
-        state.profile.fridayNoRedMeat = document.getElementById('friday-no-red-meat').checked;
-        state.profile.fridayFasting4h = document.getElementById('friday-fasting-4h').checked;
-        state.profile.fridayFastStart = startVal;
-        state.profile._customFridayStart = true;
-        saveProfile(state.profile);
-        document.getElementById('friday-fast-end-profile').textContent = addFourHoursToTime(startVal);
-        document.getElementById('profile-friday-preview-pill').textContent = `Janela: ${startVal} → ${addFourHoursToTime(startVal)}`;
-        renderFridayBanner();
-        if (notify) {
-          showToast('Regra de sexta-feira salva!');
-        }
-      };
-
-      document.getElementById('friday-no-red-meat').addEventListener('change', () => syncFridaySettingsFromForm(true));
-      document.getElementById('friday-fasting-4h').addEventListener('change', () => syncFridaySettingsFromForm(true));
-      document.getElementById('friday-fast-start').addEventListener('change', () => syncFridaySettingsFromForm(true));
-
-      const bedtimeInput = document.getElementById('prof-bedtime');
-      if (bedtimeInput) {
-        bedtimeInput.addEventListener('change', (e) => {
-          const val = e.target.value || '22:30';
-          const cutoffPreview = document.getElementById('prof-coffee-cutoff-preview');
-          if (cutoffPreview) cutoffPreview.textContent = getCoffeeCutoffTime(val);
-        });
-      }
-
-      // Limpar itens da data selecionada
-      document.getElementById('btn-clear-day').addEventListener('click', () => {
-        state.entriesByDate[state.selectedDate] = [];
-        saveEntriesByDate(state.entriesByDate);
-        renderDailyPanel();
-        if (state.activeTab === 'historico') renderHistory();
-        showToast(`Itens de ${formatDateBR(state.selectedDate)} limpos.`, 'info');
-      });
-
-      // Envio do formulário de lançamento de refeição/item
-      document.getElementById('entry-form').addEventListener('submit', (e) => {
+      // Formulário de lançamento de alimento
+      document.getElementById('entry-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const chosenDate = document.getElementById('entry-date').value || state.selectedDate;
-        const meal = document.getElementById('entry-meal').value;
-        const qty = document.getElementById('entry-qty').value.trim();
-        const desc = document.getElementById('entry-desc').value.trim();
-        const kcal = Math.max(0, Number(document.getElementById('entry-kcal').value) || 0);
-        const water = Math.max(0, Number(document.getElementById('entry-water').value) || 0);
-        const caffeineMl = Math.max(0, Number(document.getElementById('entry-caffeine-ml').value) || 0);
-        const protein = Math.max(0, Number(document.getElementById('entry-protein').value) || 0);
-        const carbs = Math.max(0, Number(document.getElementById('entry-carbs').value) || 0);
-        const fat = Math.max(0, Number(document.getElementById('entry-fat').value) || 0);
-
+        const desc = (document.getElementById('entry-desc')?.value || '').trim();
         if (!desc) {
-          showToast('Informe a descrição ou nome do alimento.', 'error');
-          document.getElementById('entry-desc').focus();
+          showToast('Informe o nome do alimento ou bebida.', 'error');
           return;
         }
+        const dateVal = document.getElementById('entry-date')?.value || state.selectedDate;
+        const meal = document.getElementById('entry-meal')?.value || 'Lanche';
+        const qty = (document.getElementById('entry-qty')?.value || '').trim();
+        const kcal = Math.max(0, Number(document.getElementById('entry-kcal')?.value) || 0);
+        const water = Math.max(0, Number(document.getElementById('entry-water')?.value) || 0);
+        const caffeineMl = Math.max(0, Number(document.getElementById('entry-caffeine-ml')?.value) || 0);
+        const protein = Math.max(0, Number(document.getElementById('entry-protein')?.value) || 0);
+        const carbs = Math.max(0, Number(document.getElementById('entry-carbs')?.value) || 0);
+        const fat = Math.max(0, Number(document.getElementById('entry-fat')?.value) || 0);
 
-        if (isFridayDate(chosenDate) && state.profile.fridayNoRedMeat && isRestrictedFridayMeat(desc)) {
-          showToast(
-            `Lembrete: às sextas a regra é sem carne vermelha e sem frango (ex.: tilápia/peixe, ovos, laticínios, feijão). Item "${desc}" registrado mesmo assim.`,
-            'info'
-          );
+        if (isFridayDate(dateVal) && state.profile.fridayNoRedMeat && isRestrictedFridayMeat(desc)) {
+          showToast('🌿 Lembrete de Sexta: este item parece conter carne vermelha ou frango.', 'info');
         }
 
-        const newItem = {
-          id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        const list = state.entriesByDate[dateVal] || [];
+        list.push({
+          id: `entry_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           meal,
           desc,
           qty,
@@ -3177,175 +2623,242 @@
           fat,
           water,
           caffeineMl
-        };
-
-        addEntryToDate(newItem, chosenDate);
-        e.target.reset();
-        document.getElementById('entry-date').value = state.selectedDate;
-        document.getElementById('entry-meal').value = meal;
-        document.getElementById('entry-desc').focus();
-        showToast(`"${desc}" adicionado em ${meal} (${formatDateBR(chosenDate)}).`);
-      });
-
-      // Envio do formulário de Perfil e Metas
-      document.getElementById('profile-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const updated = {
-          ...state.profile,
-          name: (document.getElementById('prof-name') && document.getElementById('prof-name').value.trim()) || state.profile.name || 'Meu Perfil',
-          weight: Math.max(20, Number(document.getElementById('prof-weight').value) || DEFAULT_PROFILE.weight),
-          goalWeight: Math.max(20, Number(document.getElementById('prof-goal-weight').value) || DEFAULT_PROFILE.goalWeight),
-          height: Math.max(100, Number(document.getElementById('prof-height').value) || DEFAULT_PROFILE.height),
-          age: Math.max(10, Number(document.getElementById('prof-age').value) || DEFAULT_PROFILE.age),
-          sex: document.getElementById('prof-sex').value === 'Masculino' ? 'Masculino' : 'Feminino',
-          trainMinutes: Math.max(0, Number(document.getElementById('prof-train-min').value) || 0),
-          trainDays: Math.min(7, Math.max(0, Number(document.getElementById('prof-train-days').value) || 0)),
-          surplus: Number(document.getElementById('prof-surplus').value) || 0,
-          bedtime: (document.getElementById('prof-bedtime') && document.getElementById('prof-bedtime').value) || '22:30',
-          fridayNoRedMeat: document.getElementById('friday-no-red-meat').checked,
-          fridayFasting4h: document.getElementById('friday-fasting-4h').checked,
-          fridayFastStart: document.getElementById('friday-fast-start').value || '08:00',
-          _customFridayStart: true
-        };
-
-        state.profile = updated;
-        saveProfile(updated);
-        renderProfileSelector();
-        fillProfileForm();
-        renderDailyPanel();
-        if (state.activeTab === 'historico') renderHistory();
-        showToast('Perfil salvo e metas recalculadas na hora!');
-      });
-
-      // Restaurar perfil padrão
-      document.getElementById('btn-reset-profile').addEventListener('click', () => {
-        state.profile = { ...DEFAULT_PROFILE, id: state.profile.id, name: state.profile.name };
-        saveProfile(state.profile);
-        renderProfileSelector();
-        fillProfileForm();
-        renderDailyPanel();
-        if (state.activeTab === 'historico') renderHistory();
-        showToast('Perfil restaurado para os valores padrão.', 'info');
-      });
-
-      // Exportar / Importar banco SQLite na aba Histórico
-      const btnExportSqlite = document.getElementById('btn-export-sqlite');
-      if (btnExportSqlite) {
-        btnExportSqlite.addEventListener('click', exportSQLiteFile);
-      }
-      const inputImportSqlite = document.getElementById('input-import-sqlite');
-      if (inputImportSqlite) {
-        inputImportSqlite.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (file) importSQLiteFile(file);
-          e.target.value = '';
         });
-      }
+        state.entriesByDate[dateVal] = list;
+        state.selectedDate = dateVal;
+        saveEntriesByDate(state.entriesByDate);
 
-      // Suporte a clique/toque nos botões de ajuda (?) para dispositivos móveis
+        ['entry-desc', 'entry-qty', 'entry-kcal', 'entry-water', 'entry-caffeine-ml', 'entry-protein', 'entry-carbs', 'entry-fat'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+
+        renderDailyPanel();
+        showToast(`✨ "${desc}" salvo com sucesso!`);
+      });
+
+      // Delegação de clique para remover item ou abrir dia do histórico
       document.addEventListener('click', (e) => {
-        const helpBtn = e.target.closest('.help-tip-btn');
-        if (helpBtn) {
-          e.preventDefault();
-          e.stopPropagation();
-          const wrapper = helpBtn.closest('.help-tip');
-          const wasOpen = wrapper && wrapper.classList.contains('open');
-          document.querySelectorAll('.help-tip.open').forEach((el) => el.classList.remove('open'));
-          if (wrapper && !wasOpen) {
-            wrapper.classList.add('open');
-          }
+        const delBtn = e.target.closest('[data-delete-entry]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteEntry;
+          const list = state.entriesByDate[state.selectedDate] || [];
+          state.entriesByDate[state.selectedDate] = list.filter((it) => it.id !== id);
+          saveEntriesByDate(state.entriesByDate);
+          renderDailyPanel();
+          showToast('Item removido.', 'info');
           return;
         }
-        document.querySelectorAll('.help-tip.open').forEach((el) => el.classList.remove('open'));
+        const openHistBtn = e.target.closest('[data-open-history-date]');
+        if (openHistBtn) {
+          state.selectedDate = openHistBtn.dataset.openHistoryDate;
+          localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
+          switchTab('painel');
+          renderDailyPanel();
+        }
+        const switchProfBtn = e.target.closest('[data-switch-prof]');
+        if (switchProfBtn) {
+          syncActiveProfileBackToStore();
+          activateProfileInState(switchProfBtn.dataset.switchProf);
+          persistProfilesStore();
+          renderProfileSelector();
+          fillProfileForm();
+          renderDailyPanel();
+          showToast(`Perfil ativo: ${state.profile.name}`);
+        }
       });
-    }
 
-    // Inicialização da aplicação ao carregar a página
-    document.addEventListener('DOMContentLoaded', () => {
-      bindEvents();
-      renderProfileSelector();
-      fillProfileForm();
-      renderDailyPanel();
-      renderHistory();
-      syncFastTimerInterval();
-      initSQLiteEngine();
+      // Limpar dia
+      document.getElementById('btn-clear-day')?.addEventListener('click', () => {
+        state.entriesByDate[state.selectedDate] = [];
+        saveEntriesByDate(state.entriesByDate);
+        renderDailyPanel();
+        showToast('Registros do dia limpos.', 'info');
+      });
 
-      const familyInput = document.getElementById('cloud-family-code');
-      if (familyInput) familyInput.value = getOrCreateFamilyCode();
+      // Timer jejum sexta-feira
+      setInterval(() => {
+        if (state.fastTimer && state.fastTimer.running) {
+          state.fastTimer.remainingSec = Math.max(0, state.fastTimer.remainingSec - 1);
+          state.fastTimer.lastTickMs = Date.now();
+          if (state.fastTimer.remainingSec === 0) state.fastTimer.running = false;
+          updateFridayTimerUI();
+        }
+      }, 1000);
 
-      const extJsonInput = document.getElementById('external-cloud-json');
-      if (extJsonInput) {
+      document.getElementById('btn-fast-timer-toggle')?.addEventListener('click', () => {
+        state.fastTimer.running = !state.fastTimer.running;
+        state.fastTimer.lastTickMs = state.fastTimer.running ? Date.now() : null;
+        saveFastTimerState(state.fastTimer);
+        updateFridayTimerUI();
+      });
+      document.getElementById('btn-fast-timer-reset')?.addEventListener('click', () => {
+        saveFastTimerState({ remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null });
+        updateFridayTimerUI();
+      });
+      document.getElementById('friday-fast-start-today')?.addEventListener('change', (e) => {
+        saveProfile({ fridayFastStart: e.target.value || '08:00', _customFridayStart: true });
+        fillProfileForm();
+        renderDailyPanel();
+      });
+
+      // Formulário de perfil e metas
+      document.getElementById('prof-bedtime')?.addEventListener('change', (e) => {
+        const cutoffEl = document.getElementById('prof-coffee-cutoff-preview');
+        if (cutoffEl) cutoffEl.textContent = getCoffeeCutoffTime(e.target.value || '22:30');
+      });
+
+      document.getElementById('profile-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveProfile({
+          name: (document.getElementById('prof-name')?.value || '').trim() || 'Meu Perfil',
+          weight: Number(document.getElementById('prof-weight')?.value) || 66.4,
+          goalWeight: Number(document.getElementById('prof-goal-weight')?.value) || 70.0,
+          height: Number(document.getElementById('prof-height')?.value) || 170,
+          age: Number(document.getElementById('prof-age')?.value) || 22,
+          sex: document.getElementById('prof-sex')?.value || 'Feminino',
+          trainMinutes: Number(document.getElementById('prof-train-min')?.value) || 0,
+          trainDays: Number(document.getElementById('prof-train-days')?.value) || 0,
+          surplus: Number(document.getElementById('prof-surplus')?.value) || 0,
+          bedtime: document.getElementById('prof-bedtime')?.value || '22:30',
+          fridayNoRedMeat: Boolean(document.getElementById('friday-no-red-meat')?.checked),
+          fridayFasting4h: Boolean(document.getElementById('friday-fasting-4h')?.checked),
+          fridayFastStart: document.getElementById('friday-fast-start')?.value || '08:00'
+        });
+        renderProfileSelector();
+        fillProfileForm();
+        renderDailyPanel();
+        showToast('✨ Perfil salvo e metas recalculadas!');
+      });
+
+      document.getElementById('btn-reset-profile')?.addEventListener('click', () => {
+        saveProfile({ ...DEFAULT_PROFILE, name: state.profile.name });
+        fillProfileForm();
+        renderDailyPanel();
+        showToast('Medidas restauradas para o padrão.', 'info');
+      });
+
+      // Seletor e modal de múltiplos perfis
+      document.getElementById('active-profile-select')?.addEventListener('change', (e) => {
+        syncActiveProfileBackToStore();
+        activateProfileInState(e.target.value);
+        persistProfilesStore();
+        renderProfileSelector();
+        fillProfileForm();
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+      });
+
+      const modal = document.getElementById('new-profile-modal');
+      document.getElementById('btn-new-profile-header')?.addEventListener('click', () => modal?.classList.remove('hidden'));
+      document.getElementById('btn-close-profile-modal')?.addEventListener('click', () => modal?.classList.add('hidden'));
+      document.getElementById('btn-cancel-profile-modal')?.addEventListener('click', () => modal?.classList.add('hidden'));
+
+      document.getElementById('create-profile-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (document.getElementById('new-prof-name')?.value || '').trim();
+        if (!name) {
+          showToast('Digite um nome para o novo perfil.', 'error');
+          return;
+        }
+        syncActiveProfileBackToStore();
+        const newId = `profile_${Date.now()}`;
+        const newProf = {
+          ...DEFAULT_PROFILE,
+          id: newId,
+          name,
+          weight: Number(document.getElementById('new-prof-weight')?.value) || 60,
+          goalWeight: Number(document.getElementById('new-prof-goal-weight')?.value) || 62,
+          height: Number(document.getElementById('new-prof-height')?.value) || 165,
+          age: Number(document.getElementById('new-prof-age')?.value) || 20,
+          sex: document.getElementById('new-prof-sex')?.value || 'Feminino',
+          surplus: Number(document.getElementById('new-prof-surplus')?.value) || 300,
+          bedtime: document.getElementById('new-prof-bedtime')?.value || '22:30',
+          entriesByDate: {},
+          workoutsByDate: {},
+          fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
+        };
+        state.profilesStore.profiles.push(newProf);
+        activateProfileInState(newId);
+        persistProfilesStore();
+        modal?.classList.add('hidden');
+        document.getElementById('new-prof-name').value = '';
+        renderProfileSelector();
+        fillProfileForm();
+        renderDailyPanel();
+        showToast(`👩‍👧‍👧 Perfil "${name}" criado!`);
+      });
+
+      document.getElementById('btn-delete-active-profile')?.addEventListener('click', () => {
+        if (state.profilesStore.profiles.length <= 1) return;
+        const removedName = state.profile.name;
+        state.profilesStore.profiles = state.profilesStore.profiles.filter((p) => p.id !== state.profilesStore.activeProfileId);
+        activateProfileInState(state.profilesStore.profiles[0].id);
+        persistProfilesStore();
+        renderProfileSelector();
+        fillProfileForm();
+        renderDailyPanel();
+        showToast(`Perfil "${removedName}" excluído.`, 'info');
+      });
+
+      // Exportação e importação SQLite
+      document.getElementById('btn-export-sqlite')?.addEventListener('click', exportSQLiteFile);
+      document.getElementById('input-import-sqlite')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) importSQLiteFile(file);
+        e.target.value = '';
+      });
+
+      // Controles de Sincronização na Nuvem
+      document.getElementById('btn-copy-family-code')?.addEventListener('click', () => {
+        const inp = document.getElementById('cloud-family-code');
+        if (!inp) return;
+        inp.select();
+        document.execCommand('copy');
+        showToast('Código da família copiado!');
+      });
+
+      document.getElementById('btn-apply-family-code')?.addEventListener('click', () => {
+        const rawCode = (document.getElementById('cloud-family-code')?.value || '').trim();
+        if (!rawCode) {
+          showToast('Digite um Código da Família válido.', 'error');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.FAMILY_CODE, rawCode);
+        if (window.cloudSyncController && typeof window.cloudSyncController.reconnect === 'function') {
+          window.cloudSyncController.reconnect(rawCode);
+        }
+        showToast(`🔄 Conectando ao grupo "${rawCode}"...`);
+      });
+
+      document.getElementById('btn-toggle-external-cloud')?.addEventListener('click', () => {
+        document.getElementById('external-cloud-box')?.classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-save-external-cloud')?.addEventListener('click', () => {
+        const rawJson = (document.getElementById('external-cloud-json')?.value || '').trim();
         try {
-          extJsonInput.value = localStorage.getItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG) || '';
-        } catch (_) {}
-      }
-
-      const btnToggleExt = document.getElementById('btn-toggle-external-cloud');
-      const extBox = document.getElementById('external-cloud-box');
-      if (btnToggleExt && extBox) {
-        btnToggleExt.addEventListener('click', () => {
-          extBox.classList.toggle('hidden');
-        });
-      }
-
-      const btnCopyCode = document.getElementById('btn-copy-family-code');
-      if (btnCopyCode && familyInput) {
-        btnCopyCode.addEventListener('click', () => {
-          familyInput.select();
-          document.execCommand('copy');
-          showToast(`Código "${familyInput.value}" copiado! Cole no outro aparelho para sincronizar.`);
-        });
-      }
-
-      const btnApplyCode = document.getElementById('btn-apply-family-code');
-      if (btnApplyCode && familyInput) {
-        btnApplyCode.addEventListener('click', () => {
-          const clean = (familyInput.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
-          if (!clean) {
-            showToast('Digite um código da família válido.', 'error');
-            return;
+          const parsed = JSON.parse(rawJson);
+          if (!parsed.apiKey) throw new Error('invalid');
+          localStorage.setItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG, JSON.stringify(parsed));
+          if (window.cloudSyncController && typeof window.cloudSyncController.reconnect === 'function') {
+            window.cloudSyncController.reconnect(getOrCreateFamilyCode());
           }
-          familyInput.value = clean;
-          localStorage.setItem(STORAGE_KEYS.FAMILY_CODE, clean);
-          if (cloudSyncController && typeof cloudSyncController.reconnect === 'function') {
-            cloudSyncController.reconnect(clean);
-            showToast(`Sincronizando com o código "${clean}"...`, 'info');
-          }
-        });
-      }
+          showToast('☁️ Configuração externa salva! Conectando...');
+        } catch (_) {
+          showToast('JSON inválido. Cole o objeto completo com "apiKey".', 'error');
+        }
+      });
 
-      const btnSaveExt = document.getElementById('btn-save-external-cloud');
-      if (btnSaveExt && extJsonInput) {
-        btnSaveExt.addEventListener('click', () => {
-          const raw = (extJsonInput.value || '').trim();
-          try {
-            const parsed = JSON.parse(raw);
-            if (!parsed || !parsed.apiKey || !parsed.projectId) {
-              showToast('Cole um JSON de configuração web válido (com apiKey e projectId).', 'error');
-              return;
-            }
-            localStorage.setItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG, JSON.stringify(parsed));
-            if (cloudSyncController && typeof cloudSyncController.reconnect === 'function') {
-              cloudSyncController.reconnect(getOrCreateFamilyCode());
-            }
-            showToast('Configuração externa salva! Conectando à nuvem...');
-          } catch (_) {
-            showToast('JSON inválido. Confira as chaves e aspas do texto colado.', 'error');
-          }
-        });
-      }
-
-      const btnClearExt = document.getElementById('btn-clear-external-cloud');
-      if (btnClearExt && extJsonInput) {
-        btnClearExt.addEventListener('click', () => {
-          localStorage.removeItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG);
-          extJsonInput.value = '';
-          if (cloudSyncController && typeof cloudSyncController.reconnect === 'function') {
-            cloudSyncController.reconnect(getOrCreateFamilyCode());
-          }
-          showToast('Configuração externa removida.', 'info');
-        });
-      }
+      document.getElementById('btn-clear-external-cloud')?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.EXTERNAL_CLOUD_CFG);
+        const ta = document.getElementById('external-cloud-json');
+        if (ta) ta.value = '';
+        if (window.cloudSyncController && typeof window.cloudSyncController.reconnect === 'function') {
+          window.cloudSyncController.reconnect(getOrCreateFamilyCode());
+        }
+        showToast('Configuração externa removida.', 'info');
+      });
     });
   </script>
 
@@ -3361,6 +2874,7 @@
     let currentAppId = 'default-app-id';
     let lastPushedHash = '';
     let isApplyingRemote = false;
+    let isConnecting = false;
 
     function resolveCloudConfig() {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
@@ -3380,18 +2894,19 @@
     }
 
     function applyRemoteProfilesStore(remoteData) {
-      if (!remoteData || !Array.isArray(remoteData.profiles) || !remoteData.profiles.length) return;
-      const localUpdatedAt = Number(state.profilesStore?.updatedAt) || 0;
+      const appState = window.state;
+      if (!appState || !remoteData || !Array.isArray(remoteData.profiles) || !remoteData.profiles.length) return;
+      const localUpdatedAt = Number(appState.profilesStore?.updatedAt) || 0;
       const remoteUpdatedAt = Number(remoteData.updatedAt) || 0;
       if (remoteUpdatedAt <= localUpdatedAt) return;
 
       isApplyingRemote = true;
       try {
-        const keepActiveId = remoteData.profiles.some((p) => p.id === state.profilesStore.activeProfileId)
-          ? state.profilesStore.activeProfileId
+        const keepActiveId = remoteData.profiles.some((p) => p.id === appState.profilesStore.activeProfileId)
+          ? appState.profilesStore.activeProfileId
           : (remoteData.activeProfileId || remoteData.profiles[0].id);
 
-        state.profilesStore = {
+        appState.profilesStore = {
           activeProfileId: keepActiveId,
           updatedAt: remoteUpdatedAt,
           profiles: remoteData.profiles.map((p) => ({
@@ -3404,12 +2919,12 @@
         };
 
         activateProfileInState(keepActiveId);
-        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(state.profilesStore));
-        syncAllProfilesToSQLite(state.profilesStore);
+        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(appState.profilesStore));
+        syncAllProfilesToSQLite(appState.profilesStore);
         renderProfileSelector();
         fillProfileForm();
         renderDailyPanel();
-        if (state.activeTab === 'historico') renderHistory();
+        if (appState.activeTab === 'historico') renderHistory();
         updateCloudSyncUI('Sincronizado em tempo real', '☁️ Sincronizado', 'online');
       } finally {
         isApplyingRemote = false;
@@ -3417,7 +2932,7 @@
     }
 
     async function pushStoreToCloud(storeObj) {
-      if (isApplyingRemote || !currentUser || !currentDb) return;
+      if (isApplyingRemote || !currentUser || !currentDb || !storeObj) return;
       const familyCode = getOrCreateFamilyCode();
       const payload = {
         profiles: storeObj.profiles || [],
@@ -3452,20 +2967,22 @@
       unsubscribeSnapshot = onSnapshot(
         docRef,
         (snap) => {
+          const appState = window.state;
+          if (!appState) return;
           if (snap.exists()) {
             const remoteData = snap.data();
             const remoteTs = Number(remoteData.updatedAt) || 0;
-            const localTs = Number(state.profilesStore?.updatedAt) || 0;
+            const localTs = Number(appState.profilesStore?.updatedAt) || 0;
             if (remoteTs > localTs) {
               applyRemoteProfilesStore(remoteData);
             } else {
               updateCloudSyncUI(`Sincronizado (${familyCode})`, '☁️ Sincronizado', 'online');
               if (localTs > remoteTs) {
-                pushStoreToCloud(state.profilesStore);
+                pushStoreToCloud(appState.profilesStore);
               }
             }
           } else {
-            pushStoreToCloud(state.profilesStore);
+            pushStoreToCloud(appState.profilesStore);
           }
         },
         (err) => {
@@ -3476,12 +2993,14 @@
     }
 
     async function initCloudSync(familyCodeOverride) {
+      if (isConnecting) return;
       const resolved = resolveCloudConfig();
       if (!resolved) {
         updateCloudSyncUI('Modo local (configure a nuvem para usar no GitHub Pages)', '☁️ Local', 'neutral');
         return;
       }
 
+      isConnecting = true;
       try {
         for (const existingApp of getApps()) {
           await deleteApp(existingApp);
@@ -3492,8 +3011,13 @@
         currentAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
         if (resolved.isEnv && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
+          try {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } catch (_) {
+            const anonCred = await signInAnonymously(auth);
+            currentUser = anonCred.user;
+          }
         } else {
           const cred = await signInAnonymously(auth);
           currentUser = cred.user;
@@ -3503,17 +3027,24 @@
         const code = familyCodeOverride || getOrCreateFamilyCode();
         subscribeToFamilyDoc(code);
       } catch (err) {
-        console.error('Erro ao inicializar nuvem:', err);
-        updateCloudSyncUI('Modo local ativo (verifique a conexão)', '☁️ Local', 'error');
+        console.warn('Sincronização em nuvem indisponível neste ambiente, operando em modo local:', err?.code || err?.message || err);
+        updateCloudSyncUI('Modo local ativo (sem rede externa no preview)', '☁️ Local', 'neutral');
+      } finally {
+        isConnecting = false;
       }
     }
 
-    cloudSyncController = {
+    cloudSyncController = window.cloudSyncController = {
       pushStore: pushStoreToCloud,
-      reconnect: (newCode) => initCloudSync(newCode)
+      reconnect: (newCode) => initCloudSync(newCode),
+      start: () => initCloudSync()
     };
 
-    initCloudSync();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => initCloudSync());
+    } else if (window.state) {
+      initCloudSync();
+    }
   </script>
 </body>
 </html>
