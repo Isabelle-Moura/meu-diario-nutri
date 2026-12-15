@@ -234,7 +234,7 @@
           </button>
         </div>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Cada perfil guarda suas próprias medidas, metas de calorias/água/café, regra de sexta-feira e lançamentos diários de forma totalmente independente.
+          Cada perfil guarda suas próprias medidas, metas de calorias/água/café, ofensivas, regra de sexta-feira e lançamentos diários de forma totalmente independente.
         </p>
         <form id="create-profile-form" class="space-y-3" novalidate>
           <div>
@@ -347,6 +347,86 @@
               +Energético 250ml 🔋
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Painel de Ofensivas (Streaks) + Marcador Diário de Treino -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <!-- Card 1: Ofensiva de Alimentação + Água -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 border border-orange-200/90 bg-gradient-to-br from-orange-50/80 via-white to-pink-50/70 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 flex items-center gap-1">
+                <span>🔥</span> Ofensiva Dieta + Água
+              </span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="streak-diet-current" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0 dias</span>
+                <span id="streak-diet-today-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                  Em progresso hoje
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Recorde</span>
+              <span id="streak-diet-best" class="text-xs font-extrabold text-orange-700">0 dias</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-2.5 leading-relaxed">
+            Conta cada dia seguido atingindo <strong>≥ 85%</strong> de calorias, proteínas e água.
+          </p>
+        </div>
+
+        <!-- Card 2: Ofensiva de Exercícios / Treinos -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 border border-purple-200/90 bg-gradient-to-br from-purple-50/80 via-white to-emerald-50/70 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700 flex items-center gap-1">
+                <span>⚡</span> Ofensiva de Treinos
+              </span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="streak-workout-current" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0 dias</span>
+                <span id="streak-workout-week-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-900">
+                  0 / 5 na semana
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Recorde</span>
+              <span id="streak-workout-best" class="text-xs font-extrabold text-purple-700">0 dias</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-2.5 leading-relaxed">
+            Dias seguidos com treino concluído + acompanhamento da sua meta semanal.
+          </p>
+        </div>
+
+        <!-- Card 3: Marcador rápido do treino do dia selecionado -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 border border-emerald-200/90 bg-gradient-to-br from-emerald-50/85 via-white to-teal-50/70 flex flex-col justify-between space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+              <span>💪</span> Exercício do Dia
+            </span>
+            <span id="workout-day-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+              Não marcado
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="workout-day-note"
+              placeholder="Ex.: Musculação 30 min, Caminhada..."
+              class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white/95 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="btn-toggle-workout-day"
+            class="w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition cursor-pointer shadow-xs"
+          >
+            💪 Marcar treino feito hoje
+          </button>
         </div>
       </div>
 
@@ -592,9 +672,9 @@
       <div class="glass-card rounded-3xl p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">✨ Histórico de Constância</h2>
+            <h2 class="text-lg font-extrabold text-slate-900">✨ Histórico de Constância &amp; Ofensivas</h2>
             <p class="text-xs sm:text-sm text-rose-900/75">
-              Comparativo diário de calorias, macronutrientes e água em relação às suas metas atuais.
+              Comparativo diário de calorias, macronutrientes, água e treinos realizados.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
@@ -632,7 +712,7 @@
                 <span>☁️ Sincronização Automática (Celular ↔ Computador)</span>
               </h3>
               <p class="text-xs text-slate-600 mt-0.5">
-                Compartilhe o mesmo <strong>Código da Família</strong> nos aparelhos para atualizar perfis, água, café e refeições em tempo real.
+                Compartilhe o mesmo <strong>Código da Família</strong> nos aparelhos para atualizar perfis, água, café, treinos e refeições em tempo real.
               </p>
             </div>
             <span id="cloud-sync-detail-status" class="self-start sm:self-auto inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200/80">
@@ -676,7 +756,7 @@
               <button type="button" id="btn-save-external-cloud" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
                 Salvar e conectar
               </button>
-              <button type="button" id="btn-clear-external-cloud" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+              <button type="button" id="btn-clear-external-cloud" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
                 Limpar config. externa
               </button>
             </div>
@@ -993,6 +1073,16 @@
     }
 
     /**
+     * Soma ou subtrai dias de uma data ISO YYYY-MM-DD.
+     */
+    function shiftISODate(isoDate, deltaDays) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    /**
      * Formata uma data ISO YYYY-MM-DD para DD/MM/AAAA (dia da semana).
      */
     function formatDateBR(isoDate) {
@@ -1118,6 +1208,7 @@
                 ...DEFAULT_PROFILE,
                 ...p,
                 entriesByDate: p.entriesByDate && typeof p.entriesByDate === 'object' ? p.entriesByDate : {},
+                workoutsByDate: p.workoutsByDate && typeof p.workoutsByDate === 'object' ? p.workoutsByDate : {},
                 fastTimer: p.fastTimer || { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
               }))
             };
@@ -1149,6 +1240,7 @@
             ...legacyProfile,
             id: 'profile_main',
             entriesByDate: legacyEntries,
+            workoutsByDate: {},
             fastTimer: legacyTimer
           }
         ]
@@ -1194,20 +1286,6 @@
     }
 
     /**
-     * Salva todo o repositório de perfis no localStorage e sincroniza com o SQLite.
-     */
-    function persistProfilesStore() {
-      syncActiveProfileBackToStore();
-      try {
-        localStorage.setItem(STORAGE_KEYS.PROFILES_STORE, JSON.stringify(state.profilesStore));
-      } catch (err) {
-        console.error('Erro ao salvar perfis:', err);
-        showToast('Não foi possível salvar os perfis no navegador.', 'error');
-      }
-      syncAllProfilesToSQLite(state.profilesStore);
-    }
-
-    /**
      * Sincroniza os dados em edição do perfil ativo de volta para `state.profilesStore`.
      */
     function syncActiveProfileBackToStore() {
@@ -1219,6 +1297,7 @@
         ...state.profile,
         id: state.profilesStore.activeProfileId,
         entriesByDate: state.entriesByDate,
+        workoutsByDate: state.workoutsByDate,
         fastTimer: state.fastTimer
       };
     }
@@ -1230,9 +1309,10 @@
       const found = state.profilesStore.profiles.find((p) => p.id === profileId) || state.profilesStore.profiles[0];
       if (!found) return;
       state.profilesStore.activeProfileId = found.id;
-      const { entriesByDate, fastTimer, ...profFields } = found;
+      const { entriesByDate, workoutsByDate, fastTimer, ...profFields } = found;
       state.profile = { ...DEFAULT_PROFILE, ...profFields };
       state.entriesByDate = entriesByDate && typeof entriesByDate === 'object' ? entriesByDate : {};
+      state.workoutsByDate = workoutsByDate && typeof workoutsByDate === 'object' ? workoutsByDate : {};
       state.fastTimer = normalizeFastTimer(fastTimer);
     }
 
@@ -1287,7 +1367,8 @@
             protein: 0,
             carbs: 0,
             fat: 0,
-            water: 400
+            water: 400,
+            caffeineMl: 0
           },
           ...withoutItem
         ];
@@ -1305,7 +1386,35 @@
     }
 
     /**
-     * Salva o perfil no localStorage e na tabela SQLite `perfil`.
+     * Alterna o status de treino feito na data selecionada.
+     */
+    function toggleWorkoutForSelectedDate() {
+      const dateStr = state.selectedDate;
+      const current = state.workoutsByDate[dateStr];
+      const noteInput = document.getElementById('workout-day-note');
+      const noteVal = (noteInput ? noteInput.value : '').trim();
+
+      if (current && current.done) {
+        delete state.workoutsByDate[dateStr];
+        persistProfilesStore();
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast('Treino desmarcado nesta data.', 'info');
+      } else {
+        state.workoutsByDate[dateStr] = {
+          done: true,
+          note: noteVal || `Treino (${state.profile.trainMinutes || 30} min)`,
+          updatedAt: Date.now()
+        };
+        persistProfilesStore();
+        renderDailyPanel();
+        if (state.activeTab === 'historico') renderHistory();
+        showToast(`💪 Treino concluído em ${formatDateBR(dateStr)}! Sua ofensiva foi atualizada.`);
+      }
+    }
+
+    /**
+     * Salva o perfil no localStorage e na tabela SQLite.
      */
     function saveProfile(profile) {
       state.profile = { ...state.profile, ...profile };
@@ -1313,7 +1422,7 @@
     }
 
     /**
-     * Persiste os lançamentos por data no localStorage e na tabela SQLite `registros`.
+     * Persiste os lançamentos por data no localStorage e na tabela SQLite.
      */
     function saveEntriesByDate(map) {
       state.entriesByDate = map;
@@ -1321,7 +1430,7 @@
     }
 
     /**
-     * Lê e grava os bytes binários do banco SQLite no IndexedDB (capacidade ampla) + espelho.
+     * Lê e grava os bytes binários do banco SQLite no IndexedDB.
      */
     function idbReadBytes() {
       return new Promise((resolve) => {
@@ -1380,7 +1489,7 @@
     }
 
     /**
-     * Garante a criação das tabelas relacionais SQLite (`perfis` e `registros_v2`).
+     * Garante a criação das tabelas relacionais SQLite (`perfis`, `registros_v2` e `treinos_v1`).
      */
     function ensureSQLiteSchema(db) {
       db.run(`
@@ -1419,6 +1528,15 @@
           caffeine_ml REAL DEFAULT 0
         );
       `);
+      db.run(`
+        CREATE TABLE IF NOT EXISTS treinos_v1 (
+          id TEXT PRIMARY KEY,
+          profile_id TEXT NOT NULL,
+          date_iso TEXT NOT NULL,
+          done INTEGER DEFAULT 1,
+          note TEXT
+        );
+      `);
       db.run(`CREATE INDEX IF NOT EXISTS idx_registros_v2_prof_date ON registros_v2(profile_id, date_iso);`);
     }
 
@@ -1439,6 +1557,7 @@
         sqliteDB.run('BEGIN TRANSACTION;');
         sqliteDB.run('DELETE FROM perfis;');
         sqliteDB.run('DELETE FROM registros_v2;');
+        sqliteDB.run('DELETE FROM treinos_v1;');
 
         const stmtProf = sqliteDB.prepare(`
           INSERT INTO perfis (
@@ -1451,6 +1570,11 @@
         const stmtReg = sqliteDB.prepare(`
           INSERT INTO registros_v2 (id, profile_id, date_iso, meal, description, quantity, kcal, protein, carbs, fat, water, caffeine_ml)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        `);
+
+        const stmtWorkout = sqliteDB.prepare(`
+          INSERT INTO treinos_v1 (id, profile_id, date_iso, done, note)
+          VALUES (?, ?, ?, ?, ?);
         `);
 
         (store.profiles || []).forEach((prof) => {
@@ -1492,10 +1616,25 @@
               ]);
             });
           });
+
+          const workoutsMap = prof.workoutsByDate || {};
+          Object.keys(workoutsMap).forEach((dateIso) => {
+            const w = workoutsMap[dateIso];
+            if (w && w.done) {
+              stmtWorkout.run([
+                `${prof.id}::workout::${dateIso}`,
+                String(prof.id),
+                String(dateIso),
+                1,
+                String(w.note || '')
+              ]);
+            }
+          });
         });
 
         stmtProf.free();
         stmtReg.free();
+        stmtWorkout.free();
         sqliteDB.run('COMMIT;');
         persistSQLiteBinary();
       } catch (err) {
@@ -1533,6 +1672,7 @@
             fridayFastStart: obj.friday_fast_start || '08:00',
             _customFridayStart: Boolean(obj.custom_friday_start),
             entriesByDate: {},
+            workoutsByDate: {},
             fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
           });
         });
@@ -1558,6 +1698,19 @@
               caffeineMl: Number(caffeineMl) || 0
             });
           });
+        }
+
+        const hasWorkoutTable = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='treinos_v1';");
+        if (hasWorkoutTable.length && hasWorkoutTable[0].values.length) {
+          const wRes = db.exec('SELECT profile_id, date_iso, done, note FROM treinos_v1;');
+          if (wRes.length && wRes[0].values.length) {
+            wRes[0].values.forEach((wRow) => {
+              const [profileId, dateIso, done, note] = wRow;
+              const targetProf = profilesList.find((p) => p.id === profileId);
+              if (!targetProf || !done) return;
+              targetProf.workoutsByDate[dateIso] = { done: true, note: note || '' };
+            });
+          }
         }
 
         state.profilesStore = {
@@ -1779,6 +1932,164 @@
       );
     }
 
+    /**
+     * Verifica se em uma data ISO as metas de Dieta + Água foram atingidas (>= 85% de calorias, proteínas e água).
+     */
+    function isDietAndWaterGoalMet(dateIso, targets) {
+      const items = state.entriesByDate[dateIso] || [];
+      if (!items.length) return false;
+      const t = sumEntries(items);
+      const calOk = targets.calories > 0 && t.kcal >= targets.calories * 0.85;
+      const protOk = targets.protein > 0 && t.protein >= targets.protein * 0.85;
+      const waterOk = targets.waterMl > 0 && t.water >= targets.waterMl * 0.85;
+      return calOk && protOk && waterOk;
+    }
+
+    /**
+     * Calcula as ofensivas (atual e recorde) de Dieta + Água e de Treinos.
+     */
+    function computeStreaksAndWorkoutStats() {
+      const targets = calculateTargets(state.profile);
+      const todayIso = getTodayISO();
+      const refIso = state.selectedDate || todayIso;
+
+      // Ofensiva atual de Dieta + Água (a partir da data de referência ou ontem se hoje ainda estiver em progresso)
+      let dietCurrent = 0;
+      let cursor = refIso;
+      if (!isDietAndWaterGoalMet(cursor, targets)) {
+        cursor = shiftISODate(cursor, -1);
+      }
+      while (isDietAndWaterGoalMet(cursor, targets)) {
+        dietCurrent += 1;
+        cursor = shiftISODate(cursor, -1);
+      }
+
+      // Recorde histórico de Dieta + Água
+      const allEntryDates = Object.keys(state.entriesByDate)
+        .filter((d) => isDietAndWaterGoalMet(d, targets))
+        .sort();
+      let dietBest = dietCurrent;
+      let runDiet = 0;
+      let prevDietDate = null;
+      allEntryDates.forEach((d) => {
+        if (prevDietDate && shiftISODate(prevDietDate, 1) === d) {
+          runDiet += 1;
+        } else {
+          runDiet = 1;
+        }
+        if (runDiet > dietBest) dietBest = runDiet;
+        prevDietDate = d;
+      });
+
+      // Ofensiva atual de Treinos
+      let workoutCurrent = 0;
+      let wCursor = refIso;
+      if (!(state.workoutsByDate[wCursor] && state.workoutsByDate[wCursor].done)) {
+        wCursor = shiftISODate(wCursor, -1);
+      }
+      while (state.workoutsByDate[wCursor] && state.workoutsByDate[wCursor].done) {
+        workoutCurrent += 1;
+        wCursor = shiftISODate(wCursor, -1);
+      }
+
+      // Recorde histórico de Treinos
+      const allWorkoutDates = Object.keys(state.workoutsByDate)
+        .filter((d) => state.workoutsByDate[d] && state.workoutsByDate[d].done)
+        .sort();
+      let workoutBest = workoutCurrent;
+      let runWorkout = 0;
+      let prevWorkoutDate = null;
+      allWorkoutDates.forEach((d) => {
+        if (prevWorkoutDate && shiftISODate(prevWorkoutDate, 1) === d) {
+          runWorkout += 1;
+        } else {
+          runWorkout = 1;
+        }
+        if (runWorkout > workoutBest) workoutBest = runWorkout;
+        prevWorkoutDate = d;
+      });
+
+      // Contagem de treinos na semana (domingo a sábado) da data selecionada
+      const [ry, rm, rd] = refIso.split('-').map(Number);
+      const refDateObj = new Date(ry, rm - 1, rd);
+      const sundayIso = shiftISODate(refIso, -refDateObj.getDay());
+      let workoutsThisWeek = 0;
+      for (let i = 0; i < 7; i += 1) {
+        const dCheck = shiftISODate(sundayIso, i);
+        if (state.workoutsByDate[dCheck] && state.workoutsByDate[dCheck].done) {
+          workoutsThisWeek += 1;
+        }
+      }
+
+      return {
+        dietCurrent,
+        dietBest,
+        dietMetOnSelected: isDietAndWaterGoalMet(refIso, targets),
+        workoutCurrent,
+        workoutBest,
+        workoutsThisWeek,
+        weeklyTarget: Math.max(1, Number(state.profile.trainDays) || 5)
+      };
+    }
+
+    /**
+     * Atualiza os cartões de Ofensiva e o card de Exercício do Dia na aba Hoje.
+     */
+    function renderStreaksAndWorkoutUI() {
+      const stats = computeStreaksAndWorkoutStats();
+      const dietCurrEl = document.getElementById('streak-diet-current');
+      const dietBestEl = document.getElementById('streak-diet-best');
+      const dietPillEl = document.getElementById('streak-diet-today-pill');
+
+      if (dietCurrEl) dietCurrEl.textContent = `${stats.dietCurrent} ${stats.dietCurrent === 1 ? 'dia' : 'dias'}`;
+      if (dietBestEl) dietBestEl.textContent = `${stats.dietBest} ${stats.dietBest === 1 ? 'dia' : 'dias'}`;
+      if (dietPillEl) {
+        if (stats.dietMetOnSelected) {
+          dietPillEl.textContent = '🔥 Meta batida!';
+          dietPillEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-900';
+        } else {
+          dietPillEl.textContent = 'Em progresso';
+          dietPillEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+        }
+      }
+
+      const wCurrEl = document.getElementById('streak-workout-current');
+      const wBestEl = document.getElementById('streak-workout-best');
+      const wWeekPillEl = document.getElementById('streak-workout-week-pill');
+
+      if (wCurrEl) wCurrEl.textContent = `${stats.workoutCurrent} ${stats.workoutCurrent === 1 ? 'dia' : 'dias'}`;
+      if (wBestEl) wBestEl.textContent = `${stats.workoutBest} ${stats.workoutBest === 1 ? 'dia' : 'dias'}`;
+      if (wWeekPillEl) wWeekPillEl.textContent = `${stats.workoutsThisWeek} / ${stats.weeklyTarget} na semana`;
+
+      const workoutObj = state.workoutsByDate[state.selectedDate];
+      const isWorkoutDone = Boolean(workoutObj && workoutObj.done);
+      const statusBadge = document.getElementById('workout-day-status-badge');
+      const noteInput = document.getElementById('workout-day-note');
+      const toggleBtn = document.getElementById('btn-toggle-workout-day');
+
+      if (noteInput) {
+        noteInput.value = isWorkoutDone && workoutObj.note ? workoutObj.note : '';
+      }
+      if (statusBadge) {
+        if (isWorkoutDone) {
+          statusBadge.textContent = '✨ Feito!';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900';
+        } else {
+          statusBadge.textContent = 'Pendente';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+        }
+      }
+      if (toggleBtn) {
+        if (isWorkoutDone) {
+          toggleBtn.textContent = '✅ Treino concluído (clique p/ desmarcar)';
+          toggleBtn.className = 'w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-300 transition cursor-pointer';
+        } else {
+          toggleBtn.textContent = '💪 Marcar treino feito';
+          toggleBtn.className = 'w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition cursor-pointer shadow-xs';
+        }
+      }
+    }
+
     // Estado global da aplicação
     const initialStore = loadProfilesStore();
     const initialActiveProf = initialStore.profiles.find((p) => p.id === initialStore.activeProfileId) || initialStore.profiles[0];
@@ -1787,6 +2098,7 @@
       profilesStore: initialStore,
       profile: { ...DEFAULT_PROFILE, ...initialActiveProf },
       entriesByDate: initialActiveProf.entriesByDate || {},
+      workoutsByDate: initialActiveProf.workoutsByDate || {},
       selectedDate: localStorage.getItem(STORAGE_KEYS.SELECTED_DATE) || getTodayISO(),
       activeTab: 'painel',
       fastTimer: normalizeFastTimer(initialActiveProf.fastTimer)
@@ -2055,7 +2367,10 @@
       const entryDateInput = document.getElementById('entry-date');
       if (entryDateInput) entryDateInput.value = state.selectedDate;
 
-      // Definição dos 6 cards de acompanhamento com ícones e degradês rosa, roxo, verde + café (ml)
+      // Atualiza ofensivas e treino do dia
+      renderStreaksAndWorkoutUI();
+
+      // Definição dos 6 cards de acompanhamento
       const metrics = [
         {
           label: 'Calorias',
@@ -2295,7 +2610,6 @@
         `;
       }).join('');
 
-      // Liga eventos de exclusão de cada item
       container.querySelectorAll('.delete-entry-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.deleteId;
@@ -2442,13 +2756,15 @@
     }
 
     /**
-     * Renderiza a aba de Histórico com resumo de cada data registrada.
+     * Renderiza a aba de Histórico com resumo de cada data registrada e selos de ofensiva/treino.
      */
     function renderHistory() {
       const targets = calculateTargets(state.profile);
-      const dates = Object.keys(state.entriesByDate)
-        .filter((d) => Array.isArray(state.entriesByDate[d]) && state.entriesByDate[d].length > 0)
-        .sort((a, b) => b.localeCompare(a));
+      const dateSet = new Set([
+        ...Object.keys(state.entriesByDate).filter((d) => Array.isArray(state.entriesByDate[d]) && state.entriesByDate[d].length > 0),
+        ...Object.keys(state.workoutsByDate).filter((d) => state.workoutsByDate[d] && state.workoutsByDate[d].done)
+      ]);
+      const dates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
 
       const pillEl = document.getElementById('history-summary-pill');
       const listEl = document.getElementById('history-list');
@@ -2459,14 +2775,14 @@
         listEl.innerHTML = `
           <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-pink-200 bg-pink-50/40">
             <p class="text-sm font-semibold text-slate-700">Ainda não há dias com registros.</p>
-            <p class="text-xs text-rose-900/70 mt-1">Vá até a aba Hoje e comece a lançar suas refeições e água.</p>
+            <p class="text-xs text-rose-900/70 mt-1">Vá até a aba Hoje e comece a lançar suas refeições, água e treinos.</p>
           </div>
         `;
         return;
       }
 
       listEl.innerHTML = dates.map((dateStr) => {
-        const items = state.entriesByDate[dateStr];
+        const items = state.entriesByDate[dateStr] || [];
         const t = sumEntries(items);
         const calPct = targets.calories > 0 ? Math.round((t.kcal / targets.calories) * 100) : 0;
         const waterPct = targets.waterMl > 0 ? Math.round((t.water / targets.waterMl) * 100) : 0;
@@ -2476,6 +2792,17 @@
           : diff === 0
             ? 'Meta exata'
             : `+${formatNum(Math.abs(diff))} kcal`;
+
+        const dietOk = isDietAndWaterGoalMet(dateStr, targets);
+        const dietStreakBadge = dietOk
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-900 border border-orange-200/80">🔥 Dieta + Água OK</span>`
+          : '';
+
+        const workoutDone = state.workoutsByDate[dateStr] && state.workoutsByDate[dateStr].done;
+        const workoutBadge = workoutDone
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200/80">💪 ${escapeHTML(state.workoutsByDate[dateStr].note || 'Treino feito')}</span>`
+          : '';
+
         const isFri = isFridayDate(dateStr);
         const fridayTagHtml = isFri
           ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200/80">Sexta • Sem carne vermelha/frango + Jejum 4h</span>`
@@ -2486,6 +2813,8 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-pink-100">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-sm font-bold text-slate-900">${formatDateBR(dateStr)}</span>
+                ${dietStreakBadge}
+                ${workoutBadge}
                 ${fridayTagHtml}
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800">${diffLabel}</span>
                 <span class="text-xs text-slate-500">(${items.length} ${items.length === 1 ? 'item' : 'itens'})</span>
@@ -2608,19 +2937,16 @@
      * Inicializa todos os ouvintes de eventos da aplicação.
      */
     function bindEvents() {
-      // Fechar banner de notificação
       document.getElementById('toast-close').addEventListener('click', () => {
         document.getElementById('toast-banner').classList.add('hidden');
       });
 
-      // Troca de abas
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           setActiveTab(btn.dataset.tab);
         });
       });
 
-      // Seletor de data, atalhos Hoje / Sexta-feira, água rápida, café rápido e água em jejum
       document.getElementById('selected-date').addEventListener('change', (e) => {
         state.selectedDate = e.target.value || getTodayISO();
         localStorage.setItem(STORAGE_KEYS.SELECTED_DATE, state.selectedDate);
@@ -2645,6 +2971,12 @@
       document.getElementById('btn-quick-coffee-100').addEventListener('click', () => addQuickCaffeine('pilao100'));
       document.getElementById('btn-quick-espresso').addEventListener('click', () => addQuickCaffeine('espresso'));
       document.getElementById('btn-quick-energy').addEventListener('click', () => addQuickCaffeine('energy'));
+
+      // Marcador de treino do dia
+      const btnToggleWorkout = document.getElementById('btn-toggle-workout-day');
+      if (btnToggleWorkout) {
+        btnToggleWorkout.addEventListener('click', toggleWorkoutForSelectedDate);
+      }
 
       const chkFastingWater = document.getElementById('chk-fasting-water');
       if (chkFastingWater) {
@@ -2692,6 +3024,7 @@
             surplus: Number(document.getElementById('new-prof-surplus').value) || 0,
             bedtime: document.getElementById('new-prof-bedtime').value || '22:30',
             entriesByDate: {},
+            workoutsByDate: {},
             fastTimer: { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
           };
 
@@ -2797,18 +3130,6 @@
         });
       }
 
-      // Restaurar exemplos iniciais na data selecionada (se presente)
-      const btnLoadSample = document.getElementById('btn-load-sample');
-      if (btnLoadSample) {
-        btnLoadSample.addEventListener('click', () => {
-          state.entriesByDate[state.selectedDate] = buildSampleEntries();
-          saveEntriesByDate(state.entriesByDate);
-          renderDailyPanel();
-          if (state.activeTab === 'historico') renderHistory();
-          showToast(`Exemplos carregados em ${formatDateBR(state.selectedDate)}.`);
-        });
-      }
-
       // Limpar itens da data selecionada
       document.getElementById('btn-clear-day').addEventListener('click', () => {
         state.entriesByDate[state.selectedDate] = [];
@@ -2838,7 +3159,6 @@
           return;
         }
 
-        // Lembrete discreto ao lançar possível carne vermelha ou frango em sexta-feira (não bloqueia o lançamento)
         if (isFridayDate(chosenDate) && state.profile.fridayNoRedMeat && isRestrictedFridayMeat(desc)) {
           showToast(
             `Lembrete: às sextas a regra é sem carne vermelha e sem frango (ex.: tilápia/peixe, ovos, laticínios, feijão). Item "${desc}" registrado mesmo assim.`,
@@ -2849,7 +3169,7 @@
         const newItem = {
           id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           meal,
-          desc: qty ? `${desc}` : desc,
+          desc,
           qty,
           kcal,
           protein,
@@ -3078,6 +3398,7 @@
             ...DEFAULT_PROFILE,
             ...p,
             entriesByDate: p.entriesByDate && typeof p.entriesByDate === 'object' ? p.entriesByDate : {},
+            workoutsByDate: p.workoutsByDate && typeof p.workoutsByDate === 'object' ? p.workoutsByDate : {},
             fastTimer: p.fastTimer || { remainingSec: FOUR_HOURS_SECONDS, running: false, lastTickMs: null }
           }))
         };
@@ -3144,7 +3465,6 @@
               }
             }
           } else {
-            // Primeiro aparelho a usar esse Código da Família envia os dados iniciais
             pushStoreToCloud(state.profilesStore);
           }
         },
