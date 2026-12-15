@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid g2" style="align-items:start">
+  <div style="display:grid;gap:1rem">
+    {% for kind, label, campos in cfg.kinds %}
+    <form method="post" action="{{ url_for('modulo_add', mod=mod, kind=kind) }}" class="card" style="margin:0">
+      <h2>{{ cfg.titulo }} · {{ label }}</h2>
+      <label class="label">Data</label><input class="input" type="date" name="date" value="{{ hoje }}">
+      {% for n, l, t in campos %}
+        {% if t == 'checkbox' %}<label class="chk"><input type="checkbox" name="{{ n }}"> {{ l }}</label>
+        {% elif t == 'textarea' %}<label class="label">{{ l }}</label><textarea class="input" name="{{ n }}" rows="2"></textarea>
+        {% else %}<label class="label">{{ l }}</label><input class="input" type="{{ t }}" name="{{ n }}">{% endif %}
+      {% endfor %}
+      <button class="btn btn-pink full">✨ Salvar</button>
+    </form>
+    {% endfor %}
+  </div>
+  <div class="card" style="margin:0"><h2>Registros</h2>
+    {% for r in registros %}
+    <div class="meal">
+      <div class="row between"><b style="font-size:.85rem;color:#581c87">{{ r.date|dbr }} · {{ r.kind|capitalize }}</b>
+        <form method="post" action="{{ url_for('apagar', rid=r.id) }}"><input type="hidden" name="volta" value="{{ url_for('modulo', mod=mod) }}"><button class="btn-del">Remover</button></form></div>
+      {% for k, v in r.data.items() if v %}<div class="muted"><b>{{ k|replace('_',' ')|capitalize }}:</b> {{ v }}</div>{% endfor %}
+      {% if r.data.total_paginas and r.data.pagina_atual %}
+        {% set pct = ([100, (r.data.pagina_atual|float / r.data.total_paginas|float * 100)|round|int]|min) %}
+        <div class="bar"><div style="width:{{ pct }}%"></div></div><div class="muted">{{ pct }}% lido</div>{% endif %}
+    </div>
+    {% else %}<p class="muted">Nada registrado ainda.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% macro campo(n, l, t='number') %}<div><label class="label">{{ l }}</label><input class="input" name="{{ n }}" type="{{ t }}" step="any" value="{{ perfil[n] }}" required></div>{% endmacro %}
+{% block content %}
+<section class="grid g2" style="align-items:start">
+  <div class="card" style="margin:0">
+    <h2>🌸 Seu Perfil e Rotina</h2>
+    <form method="post">
+      <div class="grid g-form">
+        <div style="grid-column:1/-1"><label class="label">Nome do perfil</label><input class="input" name="name" value="{{ perfil.name }}"></div>
+        {{ campo('weight','Peso atual (kg)') }}{{ campo('goal','Meta de peso (kg)') }}{{ campo('height','Altura (cm)') }}{{ campo('age','Idade') }}
+        <div><label class="label">Sexo</label><select class="input" name="sex">{% for s in ['Feminino','Masculino'] %}<option {{ 'selected' if perfil.sex == s }}>{{ s }}</option>{% endfor %}</select></div>
+        {{ campo('train_min','Treino (min/dia)') }}{{ campo('train_days','Dias/semana') }}{{ campo('surplus','Superávit (kcal)') }}
+        {{ campo('bedtime','Horário de dormir','time') }}
+        <div><label class="label">Parar café até (−7h do sono)</label><div class="pill amb" style="font-size:.9rem">{{ corte }}</div></div>
+      </div>
+      <h2 style="margin-top:1rem">🌿 Regra de Sexta-feira</h2>
+      <label class="chk"><input type="checkbox" name="fri_no_meat" {{ 'checked' if perfil.fri_no_meat }}><span><b>Sem carne vermelha e frango às sextas</b></span></label>
+      <label class="chk"><input type="checkbox" name="fri_fast" {{ 'checked' if perfil.fri_fast }}><span><b>Jejum de 4 horas</b> (término automático: {{ fim }})</span></label>
+      <div style="max-width:160px">{{ campo('fri_start','Início do jejum','time') }}</div>
+      <button class="btn btn-pink full">✨ Salvar e recalcular</button>
+    </form>
+  </div>
+
+  <div class="card" style="margin:0">
+    <h2>✨ Metas calculadas</h2>
+    <div class="grid g-form">
+      {% for l, v, s in [('IMC atual → meta', m.imc|br(1) ~ ' → ' ~ m.imc_meta|br(1), 'Massa corporal'),
+        ('Taxa metabólica basal', m.tmb|br ~ ' kcal', 'Mifflin-St Jeor'), ('Gasto total (GET)', m.gasto|br ~ ' kcal', 'Fator ' ~ m.fator|br(2) ~ 'x'),
+        ('Meta calórica', m.kcal|br ~ ' kcal', 'Superávit ' ~ perfil.surplus|br), ('Macros', m.prot ~ 'g P · ' ~ m.carb ~ 'g C · ' ~ m.gord ~ 'g G', 'Distribuição diária'),
+        ('Água / limite café', m.agua|br ~ ' / ' ~ m.cafe|br ~ ' ml', 'Hidratação e teto Pilão')] %}
+      <div class="meal"><div class="muted"><b>{{ l }}</b></div><div style="font-weight:800">{{ v }}</div><div class="muted">{{ s }}</div></div>{% endfor %}
+    </div>
+    <p class="muted">Proteínas 1,8 g/kg · Gorduras 0,9 g/kg · Carboidratos = restante · Água = peso×35 ml + treino×10 ml.</p>
+
+    <h2 style="margin-top:1rem">👩‍👧‍👧 Perfis</h2>
+    <form method="post" action="{{ url_for('perfil_novo') }}" class="row">
+      <input class="input" style="flex:1" name="name" placeholder="Nome do novo perfil" required><button class="btn btn-pink">+ Criar</button>
+    </form>
+    {% if perfis|length > 1 %}<form method="post" action="{{ url_for('perfil_excluir') }}" style="margin-top:.6rem"><button class="btn-del">Excluir o perfil “{{ perfil.name }}”</button></form>{% endif %}
+  </div>
+</section>
+{% endblock %}

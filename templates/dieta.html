@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card row between">
+  <form method="get" class="row">
+    <a class="btn" href="?d={{ anterior }}">◀</a>
+    <input class="input" style="width:auto" type="date" name="d" value="{{ d }}">
+    <button class="btn">Ir</button>
+    <a class="btn" href="?d={{ proximo }}">▶</a>
+    <a class="btn" href="?d={{ hoje }}">Hoje</a>
+    <a class="btn" href="?d={{ prox_sexta }}">🌿 Sexta-feira</a>
+  </form>
+  <div class="row">
+    {% for t, label, cls in [('agua250','+250 ml 💧',''),('agua500','+500 ml 🌿','btn-mint'),('cafe100','+100 ml Pilão ☕',''),('espresso','+Espresso ⚡',''),('energetico','+Energético 🔋','')] %}
+      <form method="post" action="{{ url_for('dieta_rapido', tipo=t, d=d) }}"><button class="btn {{ cls }}">{{ label }}</button></form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid g3">
+  <div class="card">
+    <span class="muted"><b>🔥 OFENSIVA DIETA + ÁGUA</b></span>
+    <div class="big num">{{ dieta_atual }} {{ 'dia' if dieta_atual == 1 else 'dias' }}</div>
+    <span class="pill {{ 'hot' if dieta_ok }}">{{ '🔥 Meta batida!' if dieta_ok else 'Em progresso' }}</span>
+    <span class="muted"> · recorde {{ dieta_rec }}</span>
+    <p class="muted">Dias seguidos com ≥ 85% de calorias, proteínas e água.</p>
+  </div>
+  <div class="card">
+    <span class="muted"><b>⚡ OFENSIVA DE TREINOS</b></span>
+    <div class="big num">{{ treino_atual }} {{ 'dia' if treino_atual == 1 else 'dias' }}</div>
+    <span class="pill">{{ treino_semana }} / {{ perfil.train_days }} na semana</span>
+    <span class="muted"> · recorde {{ treino_rec }}</span>
+  </div>
+  <div class="card">
+    <span class="muted"><b>💪 EXERCÍCIO DO DIA</b></span>
+    <span class="pill {{ 'ok' if treino }}">{{ '✨ Feito!' if treino else 'Pendente' }}</span>
+    <form method="post" action="{{ url_for('dieta_treino', d=d) }}">
+      <input type="hidden" name="feito" value="{{ 1 if treino else 0 }}">
+      <input class="input" name="note" placeholder="Ex.: Musculação 30 min" value="{{ treino.note if treino }}" style="margin-top:.5rem">
+      <button class="btn {{ '' if treino else 'btn-mint' }} full">{{ '✅ Concluído (desmarcar)' if treino else '💪 Marcar treino feito' }}</button>
+    </form>
+  </div>
+</section>
+
+<section class="card row between">
+  <form method="post" action="{{ url_for('dieta_jejum', d=d) }}" class="row">
+    <button class="btn {{ 'btn-mint' if jejum }}">{{ '✅' if jejum else '⬜' }} 400 ml de água em jejum ao acordar</button>
+  </form>
+  <span class="pill {{ 'ok' if jejum }}">{{ '✨ Feito (+400 ml)' if jejum else 'Pendente' }}</span>
+</section>
+
+<section class="grid g3" style="margin-bottom:1rem">
+  {% for b in barras %}
+  <div class="card" style="margin:0">
+    <div class="row between"><b style="font-size:.85rem">{{ b.titulo }}</b><b class="num" style="color:#6b21a8;font-size:.8rem">{{ b.pct }}%</b></div>
+    <div class="num"><span class="big" style="font-size:1.3rem">{{ b.cur|br(b.dec) }}</span> <span class="muted">/ {{ b.alvo|br(b.dec) }} {{ b.un }}</span></div>
+    <div class="bar {{ 'warn' if b.estourou else 'mint' if b.un == 'ml' and not b.limite }}"><div style="width:{{ b.pct }}%"></div></div>
+    <div class="muted" style="margin-top:.4rem">
+      {% if b.limite %}{{ 'Excedeu ' ~ (b.dif|br(0)) ~ ' ml' if b.estourou else 'Margem segura: ' ~ (b.dif|br(0)) ~ ' ml' }}
+      {% else %}{{ 'Faltam ' ~ (b.dif|br(b.dec)) ~ ' ' ~ b.un if b.falta else 'Meta atingida! (+' ~ (b.dif|br(b.dec)) ~ ' ' ~ b.un ~ ')' }}{% endif %}
+    </div>
+    {% if b.limite %}<span class="pill {{ 'warn' if passou else 'amb' }}">{{ '⚠️ Passou das ' if passou else '🌙 Parar até ' }}{{ corte }} (sono {{ perfil.bedtime }})</span>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+{% if sexta %}
+<section class="card sexta">
+  <div class="row">
+    <span class="pill warn">🌸 Sexta-feira — Regra Ativa</span>
+    {% if perfil.fri_no_meat %}<span class="pill ok">🌿 Sem carne vermelha e frango</span>{% endif %}
+    {% if perfil.fri_fast %}<span class="pill hot">⏳ Jejum das {{ perfil.fri_start }} às {{ fim_jejum }}</span>{% endif %}
+  </div>
+  <p class="muted">Priorize peixe/tilápia, ovos, laticínios, feijão e tofu. Sua meta total de calorias, macros e água continua a mesma — concentre as refeições fora da janela de jejum.</p>
+</section>
+{% endif %}
+
+<section class="grid g2" style="align-items:start">
+  <form method="post" action="{{ url_for('dieta_add') }}" class="card" style="margin:0">
+    <h2>＋ Adicionar item / refeição</h2>
+    <div class="grid g-form">
+      <div><label class="label">Data</label><input class="input" type="date" name="date" value="{{ d }}"></div>
+      <div><label class="label">Refeição</label>
+        <select class="input" name="meal">{% for r in ['Café da Manhã','Almoço','Lanche','Jantar','Ceia','Hidratação'] %}<option>{{ r }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="grid g-form">
+      <div><label class="label">Alimento / Descrição *</label><input class="input" name="desc" required placeholder="Ex.: Filé de tilápia"></div>
+      <div><label class="label">Quantidade</label><input class="input" name="qty" placeholder="Ex.: 150g"></div>
+    </div>
+    <div class="grid g-form">
+      {% for n, l in [('kcal','Calorias (kcal)'),('water','Água (ml)'),('cafe_ml','Café eq. (ml)'),('protein','Proteínas (g)'),('carbs','Carboidratos (g)'),('fat','Gorduras (g)')] %}
+      <div><label class="label">{{ l }}</label><input class="input" type="number" step="any" min="0" name="{{ n }}" placeholder="0"></div>{% endfor %}
+    </div>
+    <button class="btn btn-pink full">✨ Salvar no dia</button>
+  </form>
+
+  <div class="card" style="margin:0">
+    <div class="row between"><div><h2>🌿 Itens do dia</h2><span class="muted">{{ n_itens }} item(ns) em {{ d|dbr }}</span></div>
+      <form method="post" action="{{ url_for('dieta_limpar', d=d) }}"><button class="btn">Limpar dia</button></form></div>
+    {% for nome, itens, s in refeicoes %}
+    <div class="meal">
+      <div class="row between"><b style="font-size:.85rem;color:#581c87">{{ nome }}</b>
+        <span class="muted num">{{ s.kcal|br }} kcal · {{ s.protein|br(1) }}g P · {{ s.carbs|br(1) }}g C · {{ s.fat|br(1) }}g G{% if s.water %} · 💧{{ s.water|br }} ml{% endif %}{% if s.cafe_ml %} · ☕{{ s.cafe_ml|br }} ml{% endif %}</span></div>
+      {% for i in itens %}
+      <div class="item"><div><b style="font-size:.85rem">{{ i.desc }}</b><div class="muted">{{ i.qty ~ ' · ' if i.qty }}{{ i.kcal|br }} kcal | {{ i.protein|br(1) }}g P | {{ i.carbs|br(1) }}g C | {{ i.fat|br(1) }}g G</div></div>
+        <form method="post" action="{{ url_for('apagar', rid=i.id) }}"><input type="hidden" name="volta" value="{{ url_for('dieta', d=d) }}"><button class="btn-del">Remover</button></form></div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">Nada registrado nesta data ainda.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

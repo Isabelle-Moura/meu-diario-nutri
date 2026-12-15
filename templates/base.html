@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu Diário</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body><div class="wrap">
+  <header class="card">
+    <div class="row between">
+      <h1>Meu Diário <span class="grad">Vida &amp; Rotina</span></h1>
+      <form method="post" action="{{ url_for('trocar') }}" class="row">
+        <select name="pid" class="input" style="width:auto">
+          {% for x in perfis %}<option value="{{ x.id }}" {{ 'selected' if x.id == perfil.id }}>{{ x.name }}</option>{% endfor %}
+        </select>
+        <button class="btn">Trocar perfil</button>
+      </form>
+    </div>
+    <nav class="row" style="margin-top:.9rem">
+      {% for k, label, href in abas %}<a class="tab {{ 'on' if aba == k }}" href="{{ href }}">{{ label }}</a>{% endfor %}
+    </nav>
+  </header>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ 'err' if cat == 'err' else 'info' if cat == 'info' }}">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</div></body></html>

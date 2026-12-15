@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <div class="row between"><div><h2>✨ Histórico de constância</h2><span class="muted">{{ dias|length }} dia(s) registrado(s)</span></div>
+    <a class="btn btn-mint" href="{{ url_for('backup') }}">⬇️ Baixar .sqlite</a></div>
+  {% for x in dias %}
+  <div class="meal row between" style="margin-top:.7rem">
+    <div><b>{{ x.d|dbr }}</b>
+      {% if x.ok %}<span class="pill hot">🔥 Dieta + Água OK</span>{% endif %}
+      {% if x.treino %}<span class="pill ok">💪 {{ x.treino.note }}</span>{% endif %}
+      <div class="muted num"><b>{{ x.t.kcal|br }}</b> / {{ m.kcal|br }} kcal · {{ x.t.protein|br(1) }}g P · {{ x.t.carbs|br(1) }}g C · {{ x.t.fat|br(1) }}g G · 💧{{ x.t.water|br }} ml</div></div>
+    <a class="btn" href="{{ url_for('dieta', d=x.d) }}">Ver / Editar dia</a>
+  </div>
+  {% else %}<p class="muted">Ainda não há dias registrados.</p>{% endfor %}
+</section>
+{% endblock %}
