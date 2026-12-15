@@ -1,33 +1,117 @@
-/* Paleta: rosa #ec4899 · lilás #9333ea · menta #10b981 */
-:root{--pink:#ec4899;--purple:#9333ea;--violet:#7c3aed;--mint:#10b981;--ink:#271722;--line:#f3d8f5}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fdf2f8 fixed;
-background-image:radial-gradient(at 0 0,rgba(244,114,182,.22),transparent 50%),radial-gradient(at 52% 0,rgba(192,132,252,.22),transparent 48%),radial-gradient(at 100% 0,rgba(52,211,153,.2),transparent 50%)}
-h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;margin:0}
-h1{font-size:1.4rem;font-weight:800}h2{font-size:1.05rem;font-weight:800;margin-bottom:.5rem}
-.wrap{max-width:1100px;margin:0 auto;padding:1rem}
-.card{background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:1.4rem;padding:1.1rem;margin-bottom:1rem;box-shadow:0 10px 28px -10px rgba(168,85,247,.15)}
-.grad{background:linear-gradient(90deg,#db2777,#9333ea,#059669);-webkit-background-clip:text;background-clip:text;color:transparent}
-.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.between{justify-content:space-between}
-.grid{display:grid;gap:1rem}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g-form{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
-.tab{padding:.5rem 1rem;border-radius:.8rem;font-size:.85rem;font-weight:600;background:#faf5ff;color:#581c87;text-decoration:none}
-.tab.on{background:linear-gradient(90deg,#db2777,#9333ea,#7c3aed);color:#fff}
-.input{width:100%;padding:.5rem .7rem;border-radius:.8rem;border:1px solid #fbcfe8;background:#fff;font:inherit;font-size:.85rem}
-.input:focus{outline:2px solid #c084fc}.label{display:block;font-size:.72rem;font-weight:700;color:#334155;margin:.5rem 0 .2rem}
-.btn{padding:.45rem .9rem;border-radius:.8rem;border:1px solid #e9d5ff;background:#faf5ff;color:#581c87;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
-.btn:hover{background:#f3e8ff}
-.btn-pink{background:linear-gradient(135deg,#ec4899,#9333ea 55%,#7c3aed);color:#fff;border:0;box-shadow:0 8px 20px -6px rgba(147,51,234,.45)}
-.btn-pink:hover{filter:brightness(1.07);background:linear-gradient(135deg,#ec4899,#9333ea 55%,#7c3aed)}
-.btn-mint{background:linear-gradient(90deg,#059669,#0d9488);color:#fff;border:0}.btn-mint:hover{filter:brightness(1.1);background:linear-gradient(90deg,#059669,#0d9488)}
-.btn-del{background:none;border:0;color:#e11d48;font-size:.72rem;font-weight:700;cursor:pointer}
-.full{width:100%;margin-top:.8rem;padding:.65rem}
-.pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.7rem;font-weight:700;background:#f1f5f9;color:#475569}
-.pill.ok{background:#d1fae5;color:#065f46}.pill.hot{background:#ffedd5;color:#9a3412}.pill.warn{background:#ffe4e6;color:#9f1239}.pill.amb{background:#fef3c7;color:#92400e}
-.big{font-size:1.7rem;font-weight:800}.muted{font-size:.75rem;color:#64748b}.num{font-variant-numeric:tabular-nums}
-.bar{height:.6rem;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:.5rem}
-.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--purple))}.bar.mint>div{background:linear-gradient(90deg,#10b981,#14b8a6)}.bar.warn>div{background:#e11d48}
-.meal{border:1px solid #fce7f3;border-radius:1rem;padding:.7rem;margin-bottom:.7rem;background:#fff}
-.item{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem 0;border-top:1px solid #fdf2f8}
-.flash{border-radius:1rem;padding:.7rem 1rem;margin-bottom:1rem;font-size:.85rem;font-weight:600;border:1px solid #6ee7b7;background:#ecfdf5;color:#064e3b}
-.flash.err{background:#fff1f2;border-color:#fda4af;color:#881337}.flash.info{background:#faf5ff;border-color:#d8b4fe;color:#581c87}
-.sexta{border:2px solid #6ee7b7}.chk{display:flex;gap:.6rem;align-items:flex-start;font-size:.8rem;margin:.5rem 0}
+/* Estilos da versão original (página única), usados junto com o Tailwind.
+   Paleta: rosa #ec4899 · lilás #9333ea · menta #10b981.
+   Fundo com brilho sutil rosa, lilás e menta. */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #fdf2f8;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(244, 114, 182, 0.22) 0px, transparent 50%),
+    radial-gradient(at 52% 0%, rgba(192, 132, 252, 0.22) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(52, 211, 153, 0.20) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(233, 213, 255, 0.35) 0px, transparent 55%);
+  background-attachment: fixed;
+  color: #271722;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+/* Glassmorphism delicado para os cartões */
+.glass-card {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(243, 216, 245, 0.95);
+  box-shadow: 0 10px 28px -10px rgba(168, 85, 247, 0.13), 0 4px 10px -4px rgba(16, 185, 129, 0.06);
+}
+
+.metric-card {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.metric-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(192, 132, 252, 0.75);
+  box-shadow: 0 14px 30px -10px rgba(168, 85, 247, 0.18), 0 6px 14px -4px rgba(16, 185, 129, 0.10);
+}
+
+/* Barras de progresso com efeito shimmer sutil */
+.progress-bar-fill {
+  transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: translateX(-100%);
+  animation: barShimmer 2.8s infinite;
+}
+@keyframes barShimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* Botão principal com brilho rosa-roxo */
+.btn-chic-pink {
+  background: linear-gradient(135deg, #ec4899 0%, #9333ea 55%, #7c3aed 100%);
+  box-shadow: 0 8px 20px -6px rgba(147, 51, 234, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.btn-chic-pink:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -6px rgba(147, 51, 234, 0.55);
+}
+
+/* Tooltip interativo (?) para explicação dos campos */
+.help-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.help-tip-btn {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #f3e8ff;
+  color: #7e22ce;
+  border: 1px solid #d8b4fe;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.help-tip-btn:hover,
+.help-tip.open .help-tip-btn {
+  background: #9333ea;
+  color: #ffffff;
+  border-color: #9333ea;
+}
+.help-tip-bubble {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #1e1b4b;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.35);
+  z-index: 40;
+  pointer-events: none;
+}
+.help-tip:hover .help-tip-bubble,
+.help-tip.open .help-tip-bubble {
+  display: block;
+}

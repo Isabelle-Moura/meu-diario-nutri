@@ -1,42 +1,183 @@
 {% extends "base.html" %}
-{% macro campo(n, l, t='number') %}<div><label class="label">{{ l }}</label><input class="input" name="{{ n }}" type="{{ t }}" step="any" value="{{ perfil[n] }}" required></div>{% endmacro %}
+{% import "_ui.html" as ui %}
+{% macro campo(nome, rotulo, ajuda, step, min, max) -%}
+<div>
+  <label for="prof-{{ nome }}" class="{{ ui.LABEL }}">
+    <span>{{ rotulo }}</span>
+    {{ ui.tip(ajuda, rotulo) }}
+  </label>
+  <input type="number" step="{{ step }}" min="{{ min }}" max="{{ max }}" id="prof-{{ nome }}" name="{{ nome }}" value="{{ perfil[nome] }}" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+</div>
+{%- endmacro %}
 {% block content %}
-<section class="grid g2" style="align-items:start">
-  <div class="card" style="margin:0">
-    <h2>🌸 Seu Perfil e Rotina</h2>
-    <form method="post">
-      <div class="grid g-form">
-        <div style="grid-column:1/-1"><label class="label">Nome do perfil</label><input class="input" name="name" value="{{ perfil.name }}"></div>
-        {{ campo('weight','Peso atual (kg)') }}{{ campo('goal','Meta de peso (kg)') }}{{ campo('height','Altura (cm)') }}{{ campo('age','Idade') }}
-        <div><label class="label">Sexo</label><select class="input" name="sex">{% for s in ['Feminino','Masculino'] %}<option {{ 'selected' if perfil.sex == s }}>{{ s }}</option>{% endfor %}</select></div>
-        {{ campo('train_min','Treino (min/dia)') }}{{ campo('train_days','Dias/semana') }}{{ campo('surplus','Superávit (kcal)') }}
-        {{ campo('bedtime','Horário de dormir','time') }}
-        <div><label class="label">Parar café até (−7h do sono)</label><div class="pill amb" style="font-size:.9rem">{{ corte }}</div></div>
-      </div>
-      <h2 style="margin-top:1rem">🌿 Regra de Sexta-feira</h2>
-      <label class="chk"><input type="checkbox" name="fri_no_meat" {{ 'checked' if perfil.fri_no_meat }}><span><b>Sem carne vermelha e frango às sextas</b></span></label>
-      <label class="chk"><input type="checkbox" name="fri_fast" {{ 'checked' if perfil.fri_fast }}><span><b>Jejum de 4 horas</b> (término automático: {{ fim }})</span></label>
-      <div style="max-width:160px">{{ campo('fri_start','Início do jejum','time') }}</div>
-      <button class="btn btn-pink full">✨ Salvar e recalcular</button>
-    </form>
+<section class="space-y-5">
+  <!-- Card de gerenciamento de múltiplos perfis -->
+  <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-900">👩‍👧‍👧 Perfis Cadastrados</h2>
+      <p class="text-xs text-rose-900/75">Alterne entre você e suas irmãs ou crie novos perfis individuais.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% for x in perfis %}
+      <form method="post" action="{{ url_for('trocar') }}">
+        <input type="hidden" name="pid" value="{{ x.id }}" />
+        <button class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer {{ 'bg-gradient-to-r from-pink-600 to-purple-600 text-white shadow-xs' if x.id == perfil.id else 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200' }}">{{ '🌸 ' if x.id == perfil.id }}{{ x.name }}</button>
+      </form>
+      {% endfor %}
+      <button type="button" data-open-modal class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition cursor-pointer shadow-2xs">+ Novo</button>
+    </div>
   </div>
 
-  <div class="card" style="margin:0">
-    <h2>✨ Metas calculadas</h2>
-    <div class="grid g-form">
-      {% for l, v, s in [('IMC atual → meta', m.imc|br(1) ~ ' → ' ~ m.imc_meta|br(1), 'Massa corporal'),
-        ('Taxa metabólica basal', m.tmb|br ~ ' kcal', 'Mifflin-St Jeor'), ('Gasto total (GET)', m.gasto|br ~ ' kcal', 'Fator ' ~ m.fator|br(2) ~ 'x'),
-        ('Meta calórica', m.kcal|br ~ ' kcal', 'Superávit ' ~ perfil.surplus|br), ('Macros', m.prot ~ 'g P · ' ~ m.carb ~ 'g C · ' ~ m.gord ~ 'g G', 'Distribuição diária'),
-        ('Água / limite café', m.agua|br ~ ' / ' ~ m.cafe|br ~ ' ml', 'Hidratação e teto Pilão')] %}
-      <div class="meal"><div class="muted"><b>{{ l }}</b></div><div style="font-weight:800">{{ v }}</div><div class="muted">{{ s }}</div></div>{% endfor %}
-    </div>
-    <p class="muted">Proteínas 1,8 g/kg · Gorduras 0,9 g/kg · Carboidratos = restante · Água = peso×35 ml + treino×10 ml.</p>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Formulário de dados pessoais e treino -->
+    <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 class="text-lg font-extrabold text-slate-900">🌸 Seu Perfil e Rotina</h2>
+        {% if perfis|length > 1 %}
+        <form method="post" action="{{ url_for('perfil_excluir') }}" onsubmit="return confirm('Excluir o perfil “{{ perfil.name }}” e todos os registros dele?')">
+          <button class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition cursor-pointer">Excluir este perfil</button>
+        </form>
+        {% endif %}
+      </div>
+      <p class="text-xs text-rose-900/75 mb-4">
+        Ajuste o nome, medidas e treinos. Tudo recalcula automaticamente para o perfil ativo.
+      </p>
 
-    <h2 style="margin-top:1rem">👩‍👧‍👧 Perfis</h2>
-    <form method="post" action="{{ url_for('perfil_novo') }}" class="row">
-      <input class="input" style="flex:1" name="name" placeholder="Nome do novo perfil" required><button class="btn btn-pink">+ Criar</button>
-    </form>
-    {% if perfis|length > 1 %}<form method="post" action="{{ url_for('perfil_excluir') }}" style="margin-top:.6rem"><button class="btn-del">Excluir o perfil “{{ perfil.name }}”</button></form>{% endif %}
+      <form method="post" class="space-y-4">
+        <div>
+          <label for="prof-name" class="{{ ui.LABEL }}">
+            <span>Nome do Perfil</span>
+            {{ ui.tip("Identifica de quem são os dados e refeições exibidos no seletor do topo.", "Nome do Perfil") }}
+          </label>
+          <input type="text" id="prof-name" name="name" value="{{ perfil.name }}" placeholder="Seu nome" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/35 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          {{ campo('weight', 'Peso Atual (kg)', 'Seu peso atual em quilogramas. Usado para calcular TMB, proteínas, gorduras, água e limite de café.', '0.1', 25, 250) }}
+          {{ campo('goal', 'Meta de Peso (kg)', 'Peso objetivo que você deseja alcançar (ex.: 70,0 kg).', '0.1', 25, 250) }}
+          {{ campo('height', 'Altura (cm)', 'Sua altura em centímetros (ex.: 170 cm). Entra no cálculo do IMC e da TMB.', '1', 120, 230) }}
+          {{ campo('age', 'Idade', 'Idade em anos completos usada na fórmula de Mifflin-St Jeor para estimar seu gasto basal.', '1', 12, 100) }}
+
+          <div>
+            <label for="prof-sex" class="{{ ui.LABEL }}">
+              <span>Sexo</span>
+              {{ ui.tip("Ajusta a constante biológica da equação de Taxa Metabólica Basal (Mifflin-St Jeor).", "Sexo") }}
+            </label>
+            <select id="prof-sex" name="sex" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400">
+              {% for s in ['Feminino', 'Masculino'] %}<option value="{{ s }}" {{ 'selected' if perfil.sex == s }}>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+
+          {{ campo('train_min', 'Treino (min/dia)', 'Duração média de cada sessão de treino. Soma +10 ml por minuto na sua meta de água.', '5', 0, 240) }}
+          {{ campo('train_days', 'Dias/semana', 'Quantos dias por semana você treina (0 a 7). Define o multiplicador de gasto calórico diário.', '1', 0, 7) }}
+          {{ campo('surplus', 'Superávit (kcal)', 'Calorias extras adicionadas ao seu gasto diário para ganhar peso de forma gradual (+300 kcal padrão).', '25', -800, 1200) }}
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="prof-bedtime" class="{{ ui.LABEL }}">
+              <span>Horário de dormir (sono)</span>
+              {{ ui.tip("Define automaticamente o horário limite para tomar café (7 horas antes de dormir) para não atrapalhar seu sono profundo.", "Horário de dormir") }}
+            </label>
+            <input type="time" id="prof-bedtime" name="bedtime" value="{{ perfil.bedtime }}" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div>
+            <label class="{{ ui.LABEL }}">
+              <span>Parar café até (-7h do sono)</span>
+              {{ ui.tip("A cafeína leva de 6 a 8 horas para ser eliminada pela metade. Parar 7h antes protege a recuperação muscular noturna.", "Corte de Cafeína") }}
+            </label>
+            <div id="prof-coffee-cutoff-preview" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/80 text-sm font-extrabold text-amber-900">{{ corte }}</div>
+          </div>
+        </div>
+
+        <!-- Regra semanal de sexta-feira (salva junto com o perfil) -->
+        <div class="mt-2 pt-5 border-t border-pink-100 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">🌿 Regra Semanal de Sexta-feira</h3>
+              <p class="text-xs text-rose-900/70">
+                Aplica-se automaticamente às sextas-feiras sem reduzir suas metas diárias de calorias, macros ou água.
+              </p>
+            </div>
+            <span id="profile-friday-preview-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-gradient-to-r from-pink-100 to-emerald-100 text-pink-900 border border-pink-200/80">
+              Janela: {{ perfil.fri_start }} → {{ fim }}
+            </span>
+          </div>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/90 cursor-pointer hover:bg-emerald-50 transition">
+            <input type="checkbox" name="fri_no_meat" {{ 'checked' if perfil.fri_no_meat }} class="mt-0.5 h-4 w-4 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs text-slate-800 leading-relaxed">
+              <strong class="text-emerald-950 block">Sem carne vermelha e frango às sextas</strong>
+              Evita carnes bovinas, suínas e frango/aves, priorizando peixe/tilápia, ovos, laticínios, feijão/grãos e tofu para manter sua meta de proteínas.
+            </span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-pink-50/80 border border-pink-200/90 cursor-pointer hover:bg-pink-50 transition">
+            <input type="checkbox" name="fri_fast" {{ 'checked' if perfil.fri_fast }} class="mt-0.5 h-4 w-4 rounded border-pink-300 text-pink-600 focus:ring-pink-500" />
+            <span class="text-xs text-slate-800 leading-relaxed">
+              <strong class="text-pink-950 block">Jejum de 4 horas às sextas ({{ perfil.fri_start }} às {{ fim }})</strong>
+              Concentra as refeições fora da janela de jejum matinal de 4h, preservando a meta calórica total do dia para ganhar peso.
+            </span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="friday-fast-start" class="{{ ui.LABEL }}">
+                <span>Início do jejum (4h)</span>
+                {{ ui.tip("Horário em que começa a janela de 4 horas sem calorias às sextas-feiras (padrão: 08:00).", "Início do jejum") }}
+              </label>
+              <input type="time" id="friday-fast-start" name="fri_start" value="{{ perfil.fri_start }}" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            </div>
+            <div>
+              <label class="{{ ui.LABEL }}">
+                <span>Término automático (+4 horas)</span>
+                {{ ui.tip("Calculado somando exatamente 4 horas ao horário de início escolhido.", "Término automático") }}
+              </label>
+              <div id="friday-fast-end-profile" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/90 text-sm font-extrabold text-emerald-900">{{ fim }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button type="submit" class="btn-chic-pink px-5 py-2.5 rounded-xl text-white text-sm font-bold cursor-pointer">✨ Salvar e recalcular</button>
+          <button type="submit" formaction="{{ url_for('perfil_restaurar') }}" formnovalidate onclick="return confirm('Voltar as medidas e metas para o padrão? O nome e os registros continuam.')" class="px-4 py-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 text-sm font-bold border border-pink-200/80 transition cursor-pointer">Restaurar padrão</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Painel de cálculos automáticos e metas resultantes -->
+    <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">✨ Metas Calculadas Automaticamente</h2>
+        <p class="text-xs text-rose-900/75">
+          Mifflin-St Jeor + fator de atividade + superávit calórico + hidratação por peso e treino.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {% for rotulo, valor, sub in [
+          ('IMC Atual / Meta', m.imc|br(1) ~ ' → ' ~ m.imc_meta|br(1), 'Índice de Massa Corporal'),
+          ('Taxa Metabólica Basal', m.tmb|br ~ ' kcal', 'Gasto em repouso (Mifflin-St Jeor)'),
+          ('Gasto Total (GET)', m.gasto|br ~ ' kcal', 'Fator atividade ' ~ m.fator|br(2) ~ 'x'),
+          ('Meta Calórica Diária', m.kcal|br ~ ' kcal', 'Inclui ' ~ ('+' if perfil.surplus|float >= 0 else '') ~ perfil.surplus|br ~ ' kcal'),
+          ('Metas de Macros', m.prot ~ 'g P • ' ~ m.carb ~ 'g C • ' ~ m.gord ~ 'g G', 'Distribuição diária ideal'),
+          ('Água & Limite Café', m.agua|br ~ ' ml / ' ~ m.cafe|br ~ ' ml', 'Hidratação e teto diário Pilão')] %}
+        <div class="rounded-2xl bg-white/90 border border-pink-200/80 p-3.5 shadow-2xs">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-purple-700">{{ rotulo }}</div>
+          <div class="text-base font-extrabold text-slate-900 mt-1">{{ valor }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ sub }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-50/90 to-pink-50/80 border border-emerald-200/80 p-4 text-xs text-slate-800 space-y-1.5">
+        <div class="font-extrabold text-emerald-900 flex items-center gap-1.5"><span>🌿</span> Como as metas são definidas:</div>
+        <p>• <strong>Proteínas:</strong> 1,8 g por kg do peso atual para apoiar ganho de massa magra.</p>
+        <p>• <strong>Gorduras:</strong> 0,9 g por kg do peso atual para saúde hormonal e saciedade.</p>
+        <p>• <strong>Carboidratos:</strong> restante calórico após proteínas (4 kcal/g) e gorduras (9 kcal/g).</p>
+        <p>• <strong>Água:</strong> (Peso em kg × 35 ml) + (Minutos de treino × 10 ml).</p>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}

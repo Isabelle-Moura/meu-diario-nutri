@@ -52,8 +52,9 @@ def mais_4h(hhmm):
     t = (h * 60 + m + 240) % 1440
     return f"{t // 60:02d}:{t % 60:02d}"
 
-PROIBIDOS = ["carne", "boi", "bovina", "picanha", "alcatra", "patinho", "costela", "hamburguer", "frango", "galinha",
-             "coxa", "sobrecoxa", "porco", "bacon", "linguica", "presunto", "mortadela", "salsicha", "calabresa"]
+PROIBIDOS = ["carne", "boi", "bovina", "picanha", "alcatra", "patinho", "acem", "musculo", "costela", "hamburguer",
+             "frango", "galinha", "peito de frango", "coxa", "sobrecoxa", "strogonoff de frango", "porco", "suina",
+             "bacon", "linguica", "presunto", "mortadela", "salsicha", "calabresa"]
 def carne_sexta(texto):
     import unicodedata
     n = unicodedata.normalize("NFD", texto.lower()).encode("ascii", "ignore").decode()

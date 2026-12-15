@@ -1,4 +1,4 @@
-import os, uuid
+import os, shutil, sqlite3, time, uuid
 from datetime import date, timedelta
 from flask import Flask, flash, redirect, render_template, request, send_file, session, url_for
 import db, calculos as C
@@ -46,8 +46,9 @@ def volta(endpoint="dieta", **kw): return redirect(url_for(endpoint, **kw))
 
 @app.context_processor
 def globais():
-    return dict(perfil=perfil(), perfis=db.profiles(), hoje=hoje(),
-                abas=[("dieta", "🌸 Dieta & Treino", url_for("dieta")), ("perfil", "🌿 Perfil & Metas", url_for("perfil_page")),
+    p = perfil()
+    return dict(perfil=p, perfis=db.profiles(), hoje=hoje(), metas=C.metas(p),
+                abas=[("dieta", "🌸 Hoje", url_for("dieta")), ("perfil", "🌿 Perfil & Metas", url_for("perfil_page")),
                       ("historico", "✨ Histórico", url_for("historico"))] +
                      [(k, v["titulo"], url_for("modulo", mod=k)) for k, v in MODULOS.items()])
 
@@ -77,20 +78,32 @@ def dieta():
     domingo = ref - timedelta(days=(ref.weekday() + 1) % 7)
     corte = C.limite_cafe(p["bedtime"])
     barras = []
-    for titulo, cur, alvo, un, dec, limite in [
-            ("🔥 Calorias", t["kcal"], m["kcal"], "kcal", 0, 0), ("🥩 Proteínas", t["protein"], m["prot"], "g", 1, 0),
-            ("🍚 Carboidratos", t["carbs"], m["carb"], "g", 1, 0), ("🥑 Gorduras", t["fat"], m["gord"], "g", 1, 0),
-            ("💧 Água", t["water"], m["agua"], "ml", 0, 0), ("☕ Café / Cafeína", t["cafe_ml"], m["cafe"], "ml", 0, 1)]:
+    # Cada cartão com a cor da versão original (barra e fundo do cartão).
+    for titulo, cur, alvo, un, dec, limite, cor, fundo in [
+            ("🔥 Calorias", t["kcal"], m["kcal"], "kcal", 0, 0,
+             "bg-gradient-to-r from-pink-500 to-purple-600", "from-pink-50/70 via-white to-purple-50/60"),
+            ("🥩 Proteínas", t["protein"], m["prot"], "g", 1, 0,
+             "bg-gradient-to-r from-rose-500 to-pink-600", "from-rose-50/70 via-white to-pink-50/50"),
+            ("🍚 Carboidratos", t["carbs"], m["carb"], "g", 1, 0,
+             "bg-gradient-to-r from-purple-500 to-indigo-500", "from-purple-50/70 via-white to-indigo-50/50"),
+            ("🥑 Gorduras", t["fat"], m["gord"], "g", 1, 0,
+             "bg-gradient-to-r from-amber-500 to-orange-500", "from-amber-50/60 via-white to-orange-50/50"),
+            ("💧 Água", t["water"], m["agua"], "ml", 0, 0,
+             "bg-gradient-to-r from-emerald-500 to-teal-500", "from-emerald-50/70 via-white to-teal-50/60"),
+            ("☕ Café / Cafeína", t["cafe_ml"], m["cafe"], "ml", 0, 1,
+             "bg-gradient-to-r from-amber-600 to-yellow-600", "from-amber-50/75 via-white to-yellow-50/60")]:
         dif = alvo - cur
-        barras.append(dict(titulo=titulo, cur=cur, alvo=alvo, un=un, dec=dec, limite=limite, estourou=limite and dif < 0,
-                           pct=min(100, round(cur / alvo * 100)) if alvo else 0, dif=abs(dif), falta=dif > 0))
+        estourou = bool(limite and dif < 0)
+        barras.append(dict(titulo=titulo, cur=cur, alvo=alvo, un=un, dec=dec, limite=limite, estourou=estourou,
+                           pct=min(100, round(cur / alvo * 100)) if alvo else 0, dif=abs(dif), falta=dif > 0,
+                           cor="bg-rose-600" if estourou else cor, fundo=fundo))
     grupos = {}
     for i in items: grupos.setdefault(i.get("meal", "Outros"), []).append(i)
     ordem = ["Café da Manhã", "Almoço", "Lanche", "Jantar", "Ceia", "Hidratação"]
     refeicoes = [(n, grupos[n], C.totais(grupos[n])) for n in ordem + [g for g in grupos if g not in ordem] if n in grupos]
     sexta = ref.weekday() == 4 and (p["fri_no_meat"] or p["fri_fast"])
     return render_template("dieta.html", aba="dieta", d=d, m=m, barras=barras, refeicoes=refeicoes, n_itens=len(items),
-                           treino=treinos.get(d), jejum=any(i["id"] == f"jejum_{d}" for i in items),
+                           treino=treinos.get(d), jejum=any(i["id"] == f"{p['id']}_jejum_{d}" for i in items),
                            dieta_atual=C.seq_atual(oks, ref), dieta_rec=C.seq_recorde(oks), dieta_ok=ref in oks,
                            treino_atual=C.seq_atual(tr, ref), treino_rec=C.seq_recorde(tr),
                            treino_semana=sum(1 for i in range(7) if domingo + timedelta(days=i) in tr),
@@ -119,7 +132,7 @@ def dieta_add():
 def dieta_rapido(tipo):
     p, d = perfil(), dia_sel()
     desc, agua, cafe, carb, kcal = QUICK[tipo]
-    db.save_record(p["id"], "dieta", "refeicao", d, dict(meal="Hidratação", desc=desc, qty=f"{agua or cafe} ml",
+    db.save_record(p["id"], "dieta", "refeicao", d, dict(meal="Hidratação", desc=desc, qty=f"{agua} ml" if agua else f"{cafe} ml eq.",
                    kcal=kcal, protein=0, carbs=carb, fat=0, water=agua, cafe_ml=cafe))
     flash(f"+ {desc} registrado!"); return volta(d=d)
 
@@ -155,23 +168,55 @@ def dieta_limpar():
 def trocar():
     session["pid"] = request.form["pid"]; return redirect(request.referrer or url_for("dieta"))
 
+def _num(nome, padrao, tipo=float):
+    """Número do formulário; vazio ou inválido vira o padrão (como na versão original)."""
+    try: return tipo(float(request.form.get(nome) or ""))
+    except ValueError: return padrao
+
+def _hora(nome, padrao):
+    v = request.form.get(nome) or ""
+    return v if len(v) == 5 and v[2] == ":" else padrao
+
+def _dados(p):
+    """Só as medidas e metas do perfil (sem id/nome), para gravar."""
+    return {k: p[k] for k in C.DEFAULT}
+
 @app.route("/perfil", methods=["GET", "POST"])
 def perfil_page():
     p = perfil()
     if request.method == "POST":
-        f = request.form
-        dados = dict(weight=float(f["weight"]), goal=float(f["goal"]), height=float(f["height"]), age=int(f["age"]),
-                     sex=f["sex"], train_min=int(f["train_min"]), train_days=int(f["train_days"]), surplus=float(f["surplus"]),
-                     bedtime=f["bedtime"], fri_no_meat="fri_no_meat" in f, fri_fast="fri_fast" in f, fri_start=f["fri_start"])
-        db.save_profile(p["id"], f["name"].strip() or "Meu Perfil", dados); flash("✨ Perfil salvo e metas recalculadas!")
+        f, D = request.form, C.DEFAULT
+        dados = dict(weight=_num("weight", D["weight"]), goal=_num("goal", D["goal"]), height=_num("height", D["height"]),
+                     age=_num("age", D["age"], int), sex="Masculino" if f.get("sex") == "Masculino" else "Feminino",
+                     train_min=_num("train_min", 0, int), train_days=min(7, _num("train_days", 0, int)),
+                     surplus=_num("surplus", 0), bedtime=_hora("bedtime", D["bedtime"]),
+                     fri_no_meat="fri_no_meat" in f, fri_fast="fri_fast" in f, fri_start=_hora("fri_start", D["fri_start"]))
+        db.save_profile(p["id"], f.get("name", "").strip() or "Meu Perfil", dados); flash("✨ Perfil salvo e metas recalculadas!")
         return redirect(url_for("perfil_page"))
     return render_template("perfil.html", aba="perfil", m=C.metas(p), corte=C.limite_cafe(p["bedtime"]), fim=C.mais_4h(p["fri_start"]))
+
+@app.post("/perfil/restaurar")
+def perfil_restaurar():
+    p = perfil()
+    db.save_profile(p["id"], p["name"], dict(C.DEFAULT)); flash("Medidas restauradas para o padrão.", "info")
+    return redirect(url_for("perfil_page"))
 
 @app.post("/perfil/novo")
 def perfil_novo():
     pid = f"profile_{uuid.uuid4().hex[:8]}"
-    db.save_profile(pid, request.form["name"].strip() or "Novo", {**C.DEFAULT, "weight": 60.0, "goal": 62.0, "height": 165, "age": 20})
-    session["pid"] = pid; flash("👩‍👧‍👧 Perfil criado! Ajuste as medidas abaixo."); return redirect(url_for("perfil_page"))
+    dados = {**C.DEFAULT, "weight": _num("weight", 60.0), "goal": _num("goal", 62.0), "height": _num("height", 165),
+             "age": _num("age", 20, int), "sex": "Masculino" if request.form.get("sex") == "Masculino" else "Feminino",
+             "surplus": _num("surplus", 300), "bedtime": _hora("bedtime", "22:30")}
+    nome = request.form.get("name", "").strip() or "Novo"
+    db.save_profile(pid, nome, dados)
+    session["pid"] = pid; flash(f'👩‍👧‍👧 Perfil "{nome}" criado!'); return redirect(url_for("dieta"))
+
+@app.post("/dieta/sexta")
+def dieta_sexta():
+    """Muda o início do jejum de sexta direto da tela Hoje."""
+    p, d = perfil(), dia_sel()
+    db.save_profile(p["id"], p["name"], {**_dados(p), "fri_start": _hora("fri_start", p["fri_start"])})
+    return volta(d=d)
 
 @app.post("/perfil/excluir")
 def perfil_excluir():
@@ -202,6 +247,31 @@ def modulo_add(mod, kind):
 
 @app.route("/backup.sqlite")
 def backup(): return send_file(db.PATH, as_attachment=True, download_name=f"diario_{hoje()}.sqlite")
+
+@app.post("/importar")
+def importar():
+    """Troca o banco por um .sqlite baixado antes. O atual fica guardado ao lado, como cópia."""
+    arq = request.files.get("arquivo")
+    if not arq or not arq.filename:
+        flash("Escolha um arquivo .sqlite.", "err"); return redirect(url_for("historico"))
+    tmp = db.PATH + ".importando"
+    arq.save(tmp)
+    try:
+        con = sqlite3.connect(tmp)
+        tabelas = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        con.close()
+    except sqlite3.DatabaseError:
+        tabelas = set()
+    if not {"profiles", "records"} <= tabelas:
+        os.remove(tmp)
+        flash("O arquivo .sqlite selecionado não contém tabelas válidas deste aplicativo.", "err")
+        return redirect(url_for("historico"))
+    db.close()
+    copia = db.PATH.replace(".sqlite", "") + f"_antes_importar_{time.strftime('%Y%m%d_%H%M%S')}.sqlite"
+    shutil.copy2(db.PATH, copia)
+    os.replace(tmp, db.PATH)
+    session.pop("pid", None)
+    flash("✨ Banco de dados .sqlite importado com sucesso!"); return redirect(url_for("historico"))
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

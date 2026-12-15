@@ -1,16 +1,60 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card">
-  <div class="row between"><div><h2>✨ Histórico de constância</h2><span class="muted">{{ dias|length }} dia(s) registrado(s)</span></div>
-    <a class="btn btn-mint" href="{{ url_for('backup') }}">⬇️ Baixar .sqlite</a></div>
-  {% for x in dias %}
-  <div class="meal row between" style="margin-top:.7rem">
-    <div><b>{{ x.d|dbr }}</b>
-      {% if x.ok %}<span class="pill hot">🔥 Dieta + Água OK</span>{% endif %}
-      {% if x.treino %}<span class="pill ok">💪 {{ x.treino.note }}</span>{% endif %}
-      <div class="muted num"><b>{{ x.t.kcal|br }}</b> / {{ m.kcal|br }} kcal · {{ x.t.protein|br(1) }}g P · {{ x.t.carbs|br(1) }}g C · {{ x.t.fat|br(1) }}g G · 💧{{ x.t.water|br }} ml</div></div>
-    <a class="btn" href="{{ url_for('dieta', d=x.d) }}">Ver / Editar dia</a>
+<section class="space-y-5">
+  <div class="glass-card rounded-3xl p-4 sm:p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">✨ Histórico de Constância &amp; Ofensivas</h2>
+        <p class="text-xs sm:text-sm text-rose-900/75">
+          Comparativo diário de calorias, macronutrientes, água e treinos realizados.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200/80">🗄️ SQLite Ativo</span>
+        <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-pink-100 to-emerald-100 text-pink-950 border border-pink-200/80">
+          {{ dias|length }} {{ 'dia registrado' if dias|length == 1 else 'dias registrados' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Barra de backup e restauração do banco SQLite -->
+    <div class="mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50/90 via-white to-emerald-50/90 border border-pink-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="text-xs text-slate-700 leading-relaxed">
+        <strong class="text-slate-900 block">🗄️ Banco de Dados no Servidor</strong>
+        Seus dados ficam guardados no servidor, então são os mesmos no celular e no computador. Você também pode baixar ou restaurar um arquivo <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-900 font-semibold">.sqlite</code>.
+      </div>
+      <form method="post" action="{{ url_for('importar') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="{{ url_for('backup') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition cursor-pointer shadow-xs">⬇️ Baixar .sqlite</a>
+        <label for="input-import-sqlite" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-pink-50 text-pink-900 border border-pink-200 transition cursor-pointer shadow-2xs">⬆️ Importar .sqlite</label>
+        <input type="file" id="input-import-sqlite" name="arquivo" accept=".sqlite,.db,application/x-sqlite3,application/octet-stream" class="hidden" onchange="if (this.files.length && confirm('Importar este arquivo substitui todos os dados atuais (o banco atual fica guardado como cópia). Continuar?')) this.form.submit(); else this.value = '';" />
+      </form>
+    </div>
+
+    <div class="space-y-3.5">
+      {% for x in dias %}
+      <div class="rounded-2xl border border-pink-200/80 bg-white/90 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-extrabold text-slate-900">{{ x.d|dbr }}</span>
+            {% if x.ok %}<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-900">🔥 Dieta + Água OK</span>{% endif %}
+            {% if x.treino %}<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">💪 {{ x.treino.note or 'Treino feito' }}</span>{% endif %}
+          </div>
+          <div class="text-xs text-slate-600 tabular-nums">
+            <strong>{{ x.t.kcal|br }}</strong> / {{ m.kcal|br }} kcal •
+            <strong>{{ x.t.protein|br(1) }}g</strong> P •
+            <strong>{{ x.t.carbs|br(1) }}g</strong> C •
+            <strong>{{ x.t.fat|br(1) }}g</strong> G •
+            💧 <strong>{{ x.t.water|br }}</strong> ml{% if x.t.cafe_ml %} • ☕ <strong>{{ x.t.cafe_ml|br }}</strong> ml{% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('dieta', d=x.d) }}" class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 transition shrink-0">Ver / Editar dia</a>
+      </div>
+      {% else %}
+      <div class="rounded-2xl border border-dashed border-pink-200 bg-pink-50/40 p-6 text-center text-xs text-slate-600">
+        Ainda não há dias registrados no histórico deste perfil.
+      </div>
+      {% endfor %}
+    </div>
   </div>
-  {% else %}<p class="muted">Ainda não há dias registrados.</p>{% endfor %}
 </section>
 {% endblock %}
