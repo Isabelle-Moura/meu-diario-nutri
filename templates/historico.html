@@ -22,11 +22,12 @@
       <div class="text-xs text-slate-700 leading-relaxed">
         <strong class="text-slate-900 block">🗄️ Banco de Dados no Servidor</strong>
         Seus dados ficam guardados no servidor, então são os mesmos no celular e no computador. Você também pode baixar ou restaurar um arquivo <code class="px-1.5 py-0.5 rounded bg-pink-100/80 text-pink-900 font-semibold">.sqlite</code>.
+        O arquivo baixado da versão antiga (página única) também é aceito: os dados dele entram junto com os atuais.
       </div>
       <form method="post" action="{{ url_for('importar') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2 shrink-0">
         <a href="{{ url_for('backup') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition cursor-pointer shadow-xs">⬇️ Baixar .sqlite</a>
         <label for="input-import-sqlite" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-pink-50 text-pink-900 border border-pink-200 transition cursor-pointer shadow-2xs">⬆️ Importar .sqlite</label>
-        <input type="file" id="input-import-sqlite" name="arquivo" accept=".sqlite,.db,application/x-sqlite3,application/octet-stream" class="hidden" onchange="if (this.files.length && confirm('Importar este arquivo substitui todos os dados atuais (o banco atual fica guardado como cópia). Continuar?')) this.form.submit(); else this.value = '';" />
+        <input type="file" id="input-import-sqlite" name="arquivo" accept=".sqlite,.db,application/x-sqlite3,application/octet-stream" class="hidden" onchange="if (this.files.length && confirm('Importar este arquivo? Um .sqlite desta versão substitui os dados atuais; um da versão antiga entra junto com eles. O banco atual fica guardado como cópia.')) this.form.submit(); else this.value = '';" />
       </form>
     </div>
 

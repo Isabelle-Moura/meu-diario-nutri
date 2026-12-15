@@ -1,7 +1,7 @@
 import os, shutil, sqlite3, time, uuid
 from datetime import date, timedelta
 from flask import Flask, flash, redirect, render_template, request, send_file, session, url_for
-import db, calculos as C
+import db, calculos as C, importar_antigo
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "troque-esta-chave")
@@ -262,13 +262,25 @@ def importar():
         con.close()
     except sqlite3.DatabaseError:
         tabelas = set()
-    if not {"profiles", "records"} <= tabelas:
+    novo = {"profiles", "records"} <= tabelas
+    antigo = importar_antigo.TABELAS_ANTIGAS <= tabelas
+    if not (novo or antigo):
         os.remove(tmp)
         flash("O arquivo .sqlite selecionado não contém tabelas válidas deste aplicativo.", "err")
         return redirect(url_for("historico"))
+    db.conn()  # garante que o banco atual existe antes da cópia
     db.close()
     copia = db.PATH.replace(".sqlite", "") + f"_antes_importar_{time.strftime('%Y%m%d_%H%M%S')}.sqlite"
     shutil.copy2(db.PATH, copia)
+    if antigo and not novo:
+        # Arquivo da versão antiga (página única): converte e junta com o que já existe.
+        try:
+            n = importar_antigo.mesclar(tmp, db.conn())
+        finally:
+            os.remove(tmp)
+        session.pop("pid", None)
+        flash(f"✨ Versão antiga importada: {n['perfis']} perfil(is), {n['itens']} item(ns) e {n['treinos']} treino(s).")
+        return redirect(url_for("historico"))
     os.replace(tmp, db.PATH)
     session.pop("pid", None)
     flash("✨ Banco de dados .sqlite importado com sucesso!"); return redirect(url_for("historico"))
